@@ -113,12 +113,7 @@ class ClaudeLanguageModel:
             raise InvalidAnswer(f"The answer has the wrong structure: {error}", usage) from error
 
     def highest_cost(self, request: Request[object]) -> Decimal:
-        price = PRICES[self._model]
-        # No text takes a token for less than about 2 characters, except for those outside ASCII,
-        # which can take one per byte. Writing to the cache costs most.
-        text = _input_text(request)
-        tokens = len(text) // 2 + len(text.encode()) - len(text) + 300
-        return price.cost(0, request.max_output_tokens, cache_write=tokens)
+        return highest_cost(request, PRICES[self._model])
 
     def _usage(self, usage: anthropic.types.Usage) -> Usage:
         written = usage.cache_creation_input_tokens or 0
@@ -130,6 +125,14 @@ class ClaudeLanguageModel:
                 usage.input_tokens, usage.output_tokens, written, read
             ),
         )
+
+
+def highest_cost(request: Request[object], price: Price) -> Decimal:
+    # No text takes a token for less than about 2 characters, except for those outside ASCII,
+    # which can take one per byte. Writing to the cache costs most.
+    text = _input_text(request)
+    tokens = len(text) // 2 + len(text.encode()) - len(text) + 300
+    return price.cost(0, request.max_output_tokens, cache_write=tokens)
 
 
 def estimate_input_tokens(request: Request[object]) -> int:

@@ -38,6 +38,7 @@ from scouting_search.infrastructure.trait_review_file import (
     write_review,
 )
 from scouting_search.infrastructure.wyscout import WyscoutOpenDataset
+from scouting_search.presentation.evaluation import Options, run_evaluation
 from scouting_search.presentation.settings import Settings
 
 # Assumptions until real reports have been paid for: about 200 words with their structure, some
@@ -47,6 +48,9 @@ ESTIMATED_DRAFTS_PER_REPORT = Decimal("1.2")
 # Likewise for traits: about six of them, some reasoning, and one rejected answer in ten.
 ESTIMATED_TRAIT_OUTPUT_TOKENS = 500
 ESTIMATED_ANSWERS_PER_REPORT = Decimal("1.1")
+
+EVALUATION = Path("../evaluation")
+"""Relative to backend/, where the commands of the README run."""
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
@@ -86,6 +90,26 @@ def main(arguments: Sequence[str] | None = None) -> None:
     sample.add_argument("--reports", type=int, default=DEFAULT_SAMPLE, help="default: %(default)s")
     rate = commands.add_parser("rate-traits", help="compute the quality from the reviewed file")
     rate.add_argument("file", type=Path)
+    evaluate = commands.add_parser(
+        "evaluate",
+        help="measure the quality of the search: estimate the cost, rank without a language model, "
+        "and measure the rest if --max-cost is given or all answers are saved",
+    )
+    evaluate.add_argument(
+        "--max-cost", type=Decimal, metavar="USD", help="ask Claude, and stop before exceeding this"
+    )
+    evaluate.add_argument(
+        "--queries", type=Path, default=EVALUATION / "queries.toml", help="the evaluation set"
+    )
+    evaluate.add_argument(
+        "--answers", type=Path, default=EVALUATION / "answers", help="where answers are saved"
+    )
+    evaluate.add_argument(
+        "--claims-sample", type=Path, metavar="FILE", help="write claims for a person to judge"
+    )
+    evaluate.add_argument(
+        "--expected-results", type=Path, metavar="FILE", help="write the expected results to review"
+    )
     parsed = parser.parse_args(arguments)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -136,6 +160,22 @@ def main(arguments: Sequence[str] | None = None) -> None:
             _export_sample(repository, parsed.file, parsed.reports)
         case "rate-traits":
             _rate(parsed.file)
+        case "evaluate":
+            embedding_model.download(settings.embedding_model_directory)
+            run_evaluation(
+                Options(
+                    queries=parsed.queries,
+                    answers=parsed.answers,
+                    max_cost=parsed.max_cost,
+                    claims_sample=parsed.claims_sample,
+                    expected_results=parsed.expected_results,
+                ),
+                repository,
+                OnnxEmbedder(settings.embedding_model_directory),
+                settings.claude_model,
+                # As for a search, and because a repeated request could be billed unnoticed.
+                lambda: _language_model(settings, max_retries=0),
+            )
 
 
 def _print_estimate(
@@ -255,7 +295,9 @@ def _percent(share: float | None) -> str:
     return "unknown" if share is None else f"{share:.0%}"
 
 
-def _language_model(settings: Settings) -> LanguageModel:
+def _language_model(settings: Settings, max_retries: int = 2) -> LanguageModel:
     if not settings.claude_api_key:
         raise SystemExit("Set CLAUDE_API_KEY in the .env file of the repository, see the README")
-    return ClaudeLanguageModel(settings.claude_api_key.get_secret_value(), settings.claude_model)
+    return ClaudeLanguageModel(
+        settings.claude_api_key.get_secret_value(), settings.claude_model, max_retries=max_retries
+    )

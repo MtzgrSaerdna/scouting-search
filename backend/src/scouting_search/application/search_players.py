@@ -152,11 +152,15 @@ def search_players(
 
 
 def interpret(query: str, model: LanguageModel) -> SearchCriteria:
-    content = json.dumps(query, ensure_ascii=False)
-    criteria = model.ask(Request(_INTERPRET, content, SearchCriteria, MAX_CRITERIA_TOKENS)).value
+    criteria = model.ask(interpretation_request(query)).value
     if criteria.is_empty:
         raise NothingToSearchFor(criteria)
     return criteria
+
+
+def interpretation_request(query: str) -> Request[SearchCriteria]:
+    content = json.dumps(query, ensure_ascii=False)
+    return Request(_INTERPRET, content, SearchCriteria, MAX_CRITERIA_TOKENS)
 
 
 def find_candidates(
@@ -171,10 +175,24 @@ def justify(
     query: str, criteria: SearchCriteria, candidates: Sequence[Candidate], model: LanguageModel
 ) -> tuple[ShortlistedPlayer, ...]:
     """Adds the rationales, except for those that their evidence does not support."""
-    evidence = {
-        number: _with_keys(number, available_evidence(candidate, criteria))
-        for number, candidate in enumerate(candidates, start=1)
-    }
+    answer = model.ask(justification_request(query, criteria, candidates)).value
+    # If there are several for the same player, the last one counts. It is checked like any other.
+    drafts = {rationale.player: rationale.claims for rationale in answer.rationales}
+
+    evidence = _supplied_evidence(criteria, candidates)
+    shortlist = []
+    for number, candidate in enumerate(candidates, start=1):
+        claims = drafts.get(number, ())
+        problem = _find_problem(claims, evidence[number])
+        rationale = None if problem else _to_rationale(claims, evidence[number])
+        shortlist.append(ShortlistedPlayer(candidate, rationale, problem))
+    return tuple(shortlist)
+
+
+def justification_request(
+    query: str, criteria: SearchCriteria, candidates: Sequence[Candidate]
+) -> Request[Justification]:
+    evidence = _supplied_evidence(criteria, candidates)
     document = {
         "scouting_query": query,
         "wanted_style": criteria.style,
@@ -189,17 +207,17 @@ def justify(
         ],
     }
     content = json.dumps(document, ensure_ascii=False)
-    answer = model.ask(Request(_JUSTIFY, content, Justification, MAX_RATIONALES_TOKENS)).value
-    # If there are several for the same player, the last one counts. It is checked like any other.
-    drafts = {rationale.player: rationale.claims for rationale in answer.rationales}
+    return Request(_JUSTIFY, content, Justification, MAX_RATIONALES_TOKENS)
 
-    shortlist = []
-    for number, candidate in enumerate(candidates, start=1):
-        claims = drafts.get(number, ())
-        problem = _find_problem(claims, evidence[number])
-        rationale = None if problem else _to_rationale(claims, evidence[number])
-        shortlist.append(ShortlistedPlayer(candidate, rationale, problem))
-    return tuple(shortlist)
+
+def _supplied_evidence(
+    criteria: SearchCriteria, candidates: Sequence[Candidate]
+) -> dict[int, dict[str, Evidence]]:
+    """By the number of the player."""
+    return {
+        number: _with_keys(number, available_evidence(candidate, criteria))
+        for number, candidate in enumerate(candidates, start=1)
+    }
 
 
 def _with_keys(number: int, evidence: Sequence[Evidence]) -> dict[str, Evidence]:
