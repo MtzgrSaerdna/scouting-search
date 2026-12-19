@@ -33,6 +33,12 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://scouting:${POSTGRES_PASSWORD:?Set it in .env}@db:5432/scouting
+      # Without a key, everything but the search works.
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-}
+      # Take the address of the client from the X-Forwarded-For header, for the rate limit. Only the
+      # proxy can reach the backend, and it overwrites whatever the client sent in this header.
+      FORWARDED_ALLOW_IPS: "*"
     networks: [web, data]
     depends_on:
       db:
