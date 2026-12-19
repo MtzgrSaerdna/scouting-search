@@ -71,7 +71,7 @@ Midfielders and forwards cannot be filtered more finely, for example by wing or 
 
 Import, report generation and report embedding run offline on a development machine. Only aggregated profiles, reports and embeddings are loaded onto the server; raw events are not.
 
-**Reports:** 200 synthetic reports in English, spread evenly across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). Within a position and competition the choice is arbitrary but reproducible, except that all 13 left-backs under 23 are included for the example query. In the MVP, only players with a report are searchable. A report whose profile has changed since is outdated and not searched.
+**Reports:** 200 synthetic reports in English, spread evenly across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). Within a position and competition the choice is arbitrary but reproducible, except that all 13 left-backs under 23 are selected for the example query. A selected player whose drafts are all rejected has no report: this left 198, and 12 of those left-backs. In the MVP, only players with a report are searchable. A report whose profile has changed since is outdated and not searched.
 
 A report consists of passages, each linked to the statistics it is based on. The application rejects a report if a number does not match a linked statistic, or if it touches on subjects that the statistics do not cover. It cannot check whether the words around a number interpret it correctly; that needs a reader, and the evaluation.
 
