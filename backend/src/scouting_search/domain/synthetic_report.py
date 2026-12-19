@@ -1,12 +1,12 @@
 """Generated reports, and the rules of ADR 0002 that can be checked automatically."""
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.domain.statistics import Statistic
+from scouting_search.domain.statistics import Statistic, StatisticValue
 
 SYNTHETIC_LABEL = "Synthetic report, generated from match statistics. Not written by a scout."
 """Must accompany a report, or a part of it, wherever it is shown."""
@@ -92,6 +92,32 @@ _UNSUPPORTED = re.compile(
 )
 
 
+_LOW_IS_GOOD = (
+    Statistic.DANGEROUS_LOSSES_PER_90,
+    Statistic.FOULS_PER_90,
+    Statistic.GOALS_CONCEDED_PER_90,
+)
+_RARE = re.compile(
+    r"\b(?:rare|rarely|few|seldom|only|just|little|careful\w*|secure\w*|safe\w*|low)\b",
+    re.IGNORECASE,
+)
+
+
+def _inverted_claims(
+    text: str, cited: Mapping[Statistic, StatisticValue]
+) -> Iterable[tuple[Statistic, str]]:
+    """Sentences that call a value low although most others have a lower one. Language models
+    tend to turn a high percentile of something undesirable into praise."""
+    for statistic in _LOW_IS_GOOD:
+        value = cited.get(statistic)
+        if value is None or value.percentile < 50:
+            continue
+        stated = re.compile(rf"(?<![\d.]){re.escape(str(value.value))}(?![\d]|\.\d)")
+        for sentence in re.split(r"(?<=[.;!])\s", text):
+            if stated.search(sentence) and (rare := _RARE.search(sentence)):
+                yield statistic, rare[0]
+
+
 def _passage_problems(passage: Passage, profile: PlayerProfile) -> Iterable[str]:
     if not passage.statistics:
         yield "cites no statistic"
@@ -120,6 +146,12 @@ def _passage_problems(passage: Passage, profile: PlayerProfile) -> Iterable[str]
             yield f'states "{match[0]}", which no statistic that it cites contains in this form'
     for statistic in cited.keys() - stated:
         yield f"cites {statistic} without stating its value or percentile"
+
+    for statistic, word in _inverted_claims(passage.text, cited):
+        yield (
+            f'says "{word}" about {statistic}, but a percentile of {cited[statistic].percentile} '
+            "means more of them than most players in the position, which is a weakness"
+        )
 
     for match in _NUMBER_WORD.finditer(text):
         yield f'contains "{match[0]}": numbers must be copied from the statistics as digits'
