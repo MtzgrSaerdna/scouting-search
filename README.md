@@ -325,7 +325,9 @@ The 11 queries above are the [Development Set](GLOSSARY.md). Their results are k
 use the same percentiles as the ranking, so they only show regressions. Whether a new version of the
 ranking is better is decided by a person, who judges the players that both versions find for the
 [Test Set](evaluation/test-set/queries.toml) without knowing who they are, where they were ranked, or
-which version found them. **The Test Set is not complete yet, and nothing has been measured with it.**
+which version found them. The Test Set is fixed, and what the
+current ranking finds for it was recorded on 2026-12-19 as `before`. **Nobody has judged it yet, so there is
+no result.**
 
 ```sh
 cd backend

@@ -9,7 +9,7 @@
 # the result. It only shows whether the search admits what it cannot cover.
 
 # Set this to true once the set is complete. From then on, no query may change.
-fixed = false
+fixed = true
 
 [[query]]
 name = "young-finisher"
