@@ -321,12 +321,13 @@ release with the same schema has been deployed. The export contains the profiles
 reports with their embeddings, and the traits, so this does not call Claude:
 
 ```sh
-scripts/export-data.sh > data/export.sql
-ssh deploy@<host> docker compose -p scouting-search exec -T db \
-  psql --username scouting --single-transaction --set ON_ERROR_STOP=1 < data/export.sql
+scripts/export-data.sh data/export.sql &&
+  ssh deploy@<host> docker compose -p scouting-search exec -T db \
+    psql --username scouting --single-transaction --set ON_ERROR_STOP=1 < data/export.sql
 ```
 
-This replaces the data on the server completely, or leaves it untouched if anything fails.
+This replaces the data on the server completely, or fails and leaves it untouched. A failed export
+leaves no file behind, and an incomplete file is refused.
 
 ### Rate limit and IPv6
 
