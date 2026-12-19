@@ -20,6 +20,14 @@ _Avoid_: Database, feed
 A Player's master data and aggregated statistics for one competition season.
 _Avoid_: Stats, player card
 
+**Position**:
+Where a Player mostly played in a season: goalkeeper, left-back, right-back, centre-back, midfielder or forward.
+_Avoid_: Role (the coarser value in a Data Source)
+
+**Percentile**:
+The share of the other Player Profiles in the same Position, across all competitions, with a lower value of a statistic. It says how high a value is, not how good.
+_Avoid_: Rank, rating
+
 **Reference Date**:
 The date on which a Player's age is calculated, tied to the season of the data rather than to today.
 _Avoid_: Current date

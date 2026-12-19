@@ -24,7 +24,7 @@ Out of scope: Football Manager data, Transfermarkt scraping, additional LLM prov
 ## How search works
 
 1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood.
-2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played and, where available, preferred foot and height.
+2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played, preferred foot and height.
 3. **Rank.** Vector similarity between the style description and the reports is combined with the relevant statistics, expressed as percentiles within the position.
 4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The application rejects references to evidence that was not supplied.
 
@@ -51,8 +51,23 @@ Only these ports exist in the MVP: `PlayerDataSource`, `LanguageModel`, `Embedde
 
 - The MVP covers the 2017/18 season of the Bundesliga, Premier League, La Liga, Serie A and Ligue 1.
 - Ages use the reference date 30 June 2018. The UI states that the data is historical.
-- Players need at least 900 minutes to be searchable.
-- The available player fields must be confirmed during import, before filters are finalised.
+- Players need at least 900 minutes in one competition to be searchable. Minutes and statistics for several clubs in the same competition are added up, those from different competitions are not. This gives 1,628 profiles.
+- Minutes do not include stoppage time, so a full match counts as 90.
+
+**Available filters**, confirmed during import:
+
+| Filter | Source |
+|---|---|
+| Competition, minutes | Matches |
+| Age, preferred foot, height | Player fields, complete for every profile |
+| Goalkeeper, midfielder, forward | Player field |
+| Left-back, right-back, centre-back | Derived, because the dataset only knows defenders |
+
+Midfielders and forwards cannot be filtered more finely, for example by wing or by defensive midfield.
+
+**Defender positions** are derived from where a defender touches the ball. In each match of at least 30 minutes and 15 touches, the median distance from the left touchline decides: up to 20% of the pitch width is a left-back, from 80% a right-back, and anything between a centre-back. The position with the most minutes wins, and the profile keeps its share of the minutes. The rule gave the expected position for 98% of 99 well-known defenders, but they were labelled by hand and also used to choose the threshold. It is least reliable for defenders who play several positions (41 have a share below 60%) and for the outer centre-backs of a back three. Wing-backs whom the dataset lists as midfielders stay midfielders.
+
+**Statistics** are counts per 90 minutes and rates in percent. A rate is left out below 10 attempts, and duels without a winner do not count towards it. A percentile is the share of the other profiles in the same position, across all five competitions, with a lower value. It says how high a value is, not how good: for fouls or goals conceded, low is better. Some totals differ by a goal or an assist from official records, because they count what the dataset recorded.
 
 Import, report generation and report embedding run offline on a development machine. Only aggregated profiles, reports and embeddings are loaded onto the server; raw events are not.
 
