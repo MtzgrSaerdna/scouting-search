@@ -30,6 +30,23 @@ class MatchingPlayer:
 
 
 @dataclass(frozen=True)
+class Score:
+    """Why a player is ranked where he is. All values are between 0 and 1, and more is better."""
+
+    total: float
+    style: float | None
+    """None if no style is wanted."""
+    statistics: tuple[float, ...]
+    """One for each statistic in the criteria, in their order."""
+
+
+@dataclass(frozen=True)
+class RankedPlayer:
+    player: MatchingPlayer
+    score: Score
+
+
+@dataclass(frozen=True)
 class StatisticEvidence:
     statistic: Statistic
     value: StatisticValue
@@ -51,7 +68,7 @@ class Rationale:
 
 def rank(
     players: Sequence[MatchingPlayer], criteria: SearchCriteria, length: int = SHORTLIST_LENGTH
-) -> list[MatchingPlayer]:
+) -> list[RankedPlayer]:
     """The best players, best first.
 
     The score combines two values between 0 and 1. The style counts as the share of the other
@@ -60,22 +77,26 @@ def rank(
     """
     similarities = [p.similarity for p in players if p.similarity is not None]
 
-    def score(player: MatchingPlayer) -> float:
+    def score(player: MatchingPlayer) -> Score:
         parts = []
+        style = None
         if player.similarity is not None:
             less_similar = sum(other < player.similarity for other in similarities)
-            parts.append((STYLE_WEIGHT, less_similar / max(len(similarities) - 1, 1)))
-        if criteria.statistics:
-            fits = [_fit(player.profile, preference) for preference in criteria.statistics]
+            style = less_similar / max(len(similarities) - 1, 1)
+            parts.append((STYLE_WEIGHT, style))
+        fits = tuple(_fit(player.profile, preference) for preference in criteria.statistics)
+        if fits:
             parts.append((STATISTICS_WEIGHT, sum(fits) / len(fits)))
         total = sum(weight for weight, _ in parts)
-        return sum(weight * value for weight, value in parts) / total if total else 0.0
+        combined = sum(weight * value for weight, value in parts) / total if total else 0.0
+        return Score(combined, style, fits)
 
     # Those who played more come first if the score is equal, and the order never varies.
-    return sorted(
-        players,
-        key=lambda p: (-score(p), -p.profile.minutes, p.profile.player.id, p.profile.competition),
-    )[:length]
+    def order(ranked: RankedPlayer) -> tuple[float, int, int, str]:
+        profile = ranked.player.profile
+        return -ranked.score.total, -profile.minutes, profile.player.id, profile.competition
+
+    return sorted((RankedPlayer(player, score(player)) for player in players), key=order)[:length]
 
 
 def available_evidence(player: MatchingPlayer, criteria: SearchCriteria) -> list[Evidence]:

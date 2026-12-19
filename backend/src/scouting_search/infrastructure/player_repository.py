@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import asdict
-from typing import Any
+from typing import Any, LiteralString
 
 import psycopg
 from psycopg.rows import DictRow, dict_row
@@ -17,6 +17,39 @@ from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 from scouting_search.domain.trait import FoundTrait, PlayerTraits, Trait
 
 _SEASONS = {season.name: season for season in (SEASON_2017_18,)}
+
+
+_MATCHING: LiteralString = """
+FROM current_synthetic_report
+JOIN player_profile USING (player_id, competition, season)
+JOIN player ON player_id = id
+WHERE embedding IS NOT NULL AND embedding_model = %(embedder)s
+    AND (%(positions)s::text[] = '{}' OR position = ANY(%(positions)s))
+    AND (%(competitions)s::text[] = '{}' OR competition = ANY(%(competitions)s))
+    AND (%(feet)s::text[] = '{}' OR foot = ANY(%(feet)s))
+    AND (%(min_age)s::numeric IS NULL OR age >= %(min_age)s)
+    AND (%(max_age)s::numeric IS NULL OR age <= %(max_age)s)
+    AND (%(min_height_cm)s::numeric IS NULL OR height_cm >= %(min_height_cm)s)
+    AND (%(max_height_cm)s::numeric IS NULL OR height_cm <= %(max_height_cm)s)
+    AND (%(min_minutes)s::numeric IS NULL OR minutes >= %(min_minutes)s)
+    AND (%(max_minutes)s::numeric IS NULL OR minutes <= %(max_minutes)s)
+"""
+"""Everyone who passes the filters. Needs _matching_parameters()."""
+
+
+def _matching_parameters(criteria: SearchCriteria, embedder: str) -> dict[str, Any]:
+    return {
+        "embedder": embedder,
+        "positions": [str(position) for position in criteria.positions],
+        "competitions": [str(competition) for competition in criteria.competitions],
+        "feet": [str(foot) for foot in criteria.feet],
+        "min_age": criteria.min_age,
+        "max_age": criteria.max_age,
+        "min_height_cm": criteria.min_height_cm,
+        "max_height_cm": criteria.max_height_cm,
+        "min_minutes": criteria.min_minutes,
+        "max_minutes": criteria.max_minutes,
+    }
 
 
 class PostgresPlayerRepository:
@@ -131,35 +164,22 @@ class PostgresPlayerRepository:
             rows = connection.execute(
                 """
                 SELECT *, 1 - (embedding <=> %(style)s::vector) AS similarity
-                FROM current_synthetic_report
-                JOIN player_profile USING (player_id, competition, season)
-                JOIN player ON player_id = id
-                WHERE embedding IS NOT NULL AND embedding_model = %(embedder)s
-                    AND (%(positions)s::text[] = '{}' OR position = ANY(%(positions)s))
-                    AND (%(competitions)s::text[] = '{}' OR competition = ANY(%(competitions)s))
-                    AND (%(feet)s::text[] = '{}' OR foot = ANY(%(feet)s))
-                    AND (%(min_age)s::numeric IS NULL OR age >= %(min_age)s)
-                    AND (%(max_age)s::numeric IS NULL OR age <= %(max_age)s)
-                    AND (%(min_height_cm)s::numeric IS NULL OR height_cm >= %(min_height_cm)s)
-                    AND (%(max_height_cm)s::numeric IS NULL OR height_cm <= %(max_height_cm)s)
-                    AND (%(min_minutes)s::numeric IS NULL OR minutes >= %(min_minutes)s)
-                    AND (%(max_minutes)s::numeric IS NULL OR minutes <= %(max_minutes)s)
-                """,
+                """
+                + _MATCHING,
                 {
                     "style": None if style is None else str(list(style)),
-                    "embedder": embedder,
-                    "positions": [str(position) for position in criteria.positions],
-                    "competitions": [str(competition) for competition in criteria.competitions],
-                    "feet": [str(foot) for foot in criteria.feet],
-                    "min_age": criteria.min_age,
-                    "max_age": criteria.max_age,
-                    "min_height_cm": criteria.min_height_cm,
-                    "max_height_cm": criteria.max_height_cm,
-                    "min_minutes": criteria.min_minutes,
-                    "max_minutes": criteria.max_minutes,
+                    **_matching_parameters(criteria, embedder),
                 },
             )
             return [MatchingPlayer(_report_from_row(row), row["similarity"]) for row in rows]
+
+    def count_matches(self, criteria: SearchCriteria, embedder: str) -> int:
+        with psycopg.connect(self._database_url) as connection:
+            row = connection.execute(
+                "SELECT count(*) " + _MATCHING, _matching_parameters(criteria, embedder)
+            ).fetchone()
+        assert row
+        return int(row[0])
 
     def reports_without_traits(self) -> list[SyntheticReport]:
         finished = {traits.report.profile.key for traits in self.current_traits()}

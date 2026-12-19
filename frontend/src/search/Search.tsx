@@ -1,6 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { fetchAvailability, search, type Availability, type SearchResult } from "./api";
+import {
+  fetchAvailability,
+  search,
+  type Availability,
+  type SearchResult,
+  type SearchStep,
+} from "./api";
 import { CriteriaView } from "./CriteriaView";
+import { SearchSteps } from "./SearchSteps";
 import { Shortlist } from "./Shortlist";
 import "./search.css";
 
@@ -14,6 +21,7 @@ export function Search() {
   const [availability, setAvailability] = useState<Availability>();
   const [query, setQuery] = useState("");
   const [state, setState] = useState<State>({ step: "idle" });
+  const [steps, setSteps] = useState<SearchStep[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,11 +34,14 @@ export function Search() {
   const unavailable = availability?.available === false;
   const searching = state.step === "searching";
 
+  const interpreted = steps.find((step) => step.type === "interpreted");
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (searching || !query.trim()) return;
     setState({ step: "searching" });
-    search(query).then(
+    setSteps([]);
+    search(query, (step) => setSteps((finished) => [...finished, step])).then(
       (result) => setState({ step: "done", result }),
       (error: Error) => setState({ step: "failed", message: error.message }),
     );
@@ -69,12 +80,9 @@ export function Search() {
           {state.message}
         </p>
       )}
-      {state.step === "done" && (
-        <>
-          <CriteriaView criteria={state.result.criteria} />
-          <Shortlist result={state.result} />
-        </>
-      )}
+      {(searching || steps.length > 0) && <SearchSteps steps={steps} running={searching} />}
+      {interpreted && <CriteriaView criteria={interpreted.criteria} />}
+      {state.step === "done" && <Shortlist result={state.result} />}
     </div>
   );
 }

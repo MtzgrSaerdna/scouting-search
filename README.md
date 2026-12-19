@@ -59,6 +59,10 @@ server](#loading-data). The [evaluation](#evaluation) also runs there.
    rejects those that refer to other evidence or state other numbers.
 6. The frontend shows how the query was understood, and the shortlist with its evidence.
 
+The backend reports each step as soon as it is finished, and the frontend shows it: the players left
+after each filter, the points behind the ranking, and the tokens, cost and time. The graph of strengths
+and weaknesses plays no part in a search.
+
 Before both requests to Claude, the backend reserves their highest cost from the daily budget, which is
 kept in Postgres. Exploring traits only reads from Postgres. The
 [specification](docs/specs/mvp.md#how-search-works) explains the steps in detail.

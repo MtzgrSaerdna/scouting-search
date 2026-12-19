@@ -1,7 +1,10 @@
 import logging
+import time
+from collections.abc import Iterator
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, StringConstraints
 
 from scouting_search.application.embedder import Embedder
@@ -10,16 +13,29 @@ from scouting_search.application.language_model import (
     InvalidAnswer,
     LanguageModel,
     LanguageModelUnavailable,
+    Usage,
 )
 from scouting_search.application.search_players import (
     MAX_QUERY_LENGTH,
+    Filtered,
+    Interpreted,
+    Justified,
     NothingToSearchFor,
+    Ranked,
+    SearchResult,
     ShortlistedPlayer,
+    Step,
     search_players,
+    search_step_by_step,
 )
 from scouting_search.domain.player import Foot, Position
-from scouting_search.domain.search_criteria import SearchCriteria
-from scouting_search.domain.shortlist import Evidence, StatisticEvidence
+from scouting_search.domain.search_criteria import Filter, SearchCriteria
+from scouting_search.domain.shortlist import (
+    STATISTICS_WEIGHT,
+    STYLE_WEIGHT,
+    Evidence,
+    StatisticEvidence,
+)
 from scouting_search.domain.statistics import Statistic
 from scouting_search.domain.synthetic_report import SYNTHETIC_LABEL
 from scouting_search.infrastructure import embedding_model
@@ -90,6 +106,67 @@ class ResultOut(BaseModel):
     """Why nobody on the shortlist has a rationale."""
 
 
+class UsageOut(BaseModel):
+    model: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+
+
+class StepOut(BaseModel):
+    seconds: float
+    """How long the step took."""
+
+
+class InterpretedOut(StepOut):
+    type: Literal["interpreted"] = "interpreted"
+    criteria: SearchCriteria
+    usage: UsageOut
+
+
+class RemainingOut(BaseModel):
+    filter: Filter
+    remaining: int
+
+
+class FilteredOut(StepOut):
+    type: Literal["filtered"] = "filtered"
+    searchable: int
+    filters: list[RemainingOut]
+
+
+class ScoreOut(BaseModel):
+    name: str
+    competition: str
+    total: float
+    style: float | None
+    statistics: list[float]
+
+
+class RankedOut(StepOut):
+    type: Literal["ranked"] = "ranked"
+    embedder: str | None
+    style_weight: float = STYLE_WEIGHT
+    statistics_weight: float = STATISTICS_WEIGHT
+    players: list[ScoreOut]
+
+
+class JustifiedOut(StepOut):
+    type: Literal["justified"] = "justified"
+    usage: UsageOut
+    accepted: int
+
+
+class FinishedOut(BaseModel):
+    type: Literal["finished"] = "finished"
+    result: ResultOut
+
+
+class FailedOut(BaseModel):
+    type: Literal["failed"] = "failed"
+    message: str
+
+
 def search_router(
     settings: Settings, language_model: LanguageModel | None, embedder: Embedder | None
 ) -> APIRouter:
@@ -136,32 +213,99 @@ def search_router(
         message = why_unavailable()
         return Availability(available=message is None, message=message)
 
-    @router.post("/search", dependencies=[Depends(limit_rate)])
-    def search(body: ScoutingQuery) -> ResultOut:
-        """Errors have a detail that can be shown to the scout."""
+    def require_available() -> None:
         if reason := why_unavailable():
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, reason)
+
+    @router.post("/search", dependencies=[Depends(limit_rate), Depends(require_available)])
+    def search(body: ScoutingQuery) -> ResultOut:
+        """Errors have a detail that can be shown to the scout."""
         assert budgeted and embedder
         try:
             result = search_players(body.query, budgeted, embedder, repository)
         except NothingToSearchFor as error:
             raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, _nothing_to_search_for(error.criteria)
+                status.HTTP_422_UNPROCESSABLE_CONTENT, _explain_failure(error)
             ) from error
         except (LanguageModelUnavailable, InvalidAnswer) as error:
             raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, f"Search failed. {_explain(error)}"
+                status.HTTP_503_SERVICE_UNAVAILABLE, _explain_failure(error)
             ) from error
-        message = None
-        if result.justification_error:
-            message = f"The rationales are missing. {_explain(result.justification_error)}"
-        return ResultOut(
-            criteria=result.criteria,
-            shortlist=[_player(player) for player in result.shortlist],
-            message=message,
-        )
+        return _result(result)
+
+    @router.post("/search/steps", dependencies=[Depends(limit_rate), Depends(require_available)])
+    def search_with_steps(body: ScoutingQuery) -> StreamingResponse:
+        """The same search, but each step is sent as a line of JSON as soon as it is finished. The
+        last line has the type "finished" or "failed"."""
+        assert budgeted and embedder
+        steps = search_step_by_step(body.query, budgeted, embedder, repository)
+        return StreamingResponse(_lines(steps), media_type="application/x-ndjson")
 
     return router
+
+
+def _lines(steps: Iterator[Step | SearchResult]) -> Iterator[str]:
+    started = time.monotonic()
+    try:
+        for step in steps:
+            now = time.monotonic()
+            yield _step(step, round(now - started, 2)).model_dump_json() + "\n"
+            started = now
+    except (NothingToSearchFor, LanguageModelUnavailable, InvalidAnswer) as error:
+        yield FailedOut(message=_explain_failure(error)).model_dump_json() + "\n"
+
+
+def _step(step: Step | SearchResult, seconds: float) -> BaseModel:
+    match step:
+        case Interpreted():
+            usage = _usage(step.model, step.usage)
+            return InterpretedOut(seconds=seconds, criteria=step.criteria, usage=usage)
+        case Filtered():
+            filters = [RemainingOut(filter=name, remaining=left) for name, left in step.remaining]
+            return FilteredOut(seconds=seconds, searchable=step.searchable, filters=filters)
+        case Ranked():
+            players = [
+                ScoreOut(
+                    name=ranked.player.profile.player.name,
+                    competition=ranked.player.profile.competition,
+                    total=ranked.score.total,
+                    style=ranked.score.style,
+                    statistics=list(ranked.score.statistics),
+                )
+                for ranked in step.shortlist
+            ]
+            return RankedOut(seconds=seconds, embedder=step.embedder, players=players)
+        case Justified():
+            usage = _usage(step.model, step.usage)
+            return JustifiedOut(seconds=seconds, usage=usage, accepted=step.accepted)
+        case SearchResult():
+            return FinishedOut(result=_result(step))
+
+
+def _usage(model: str, usage: Usage) -> UsageOut:
+    return UsageOut(
+        model=model,
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        cost_usd=float(usage.cost_usd),
+    )
+
+
+def _result(result: SearchResult) -> ResultOut:
+    message = None
+    if result.justification_error:
+        message = f"The rationales are missing. {_explain(result.justification_error)}"
+    return ResultOut(
+        criteria=result.criteria,
+        shortlist=[_player(player) for player in result.shortlist],
+        message=message,
+    )
+
+
+def _explain_failure(error: NothingToSearchFor | LanguageModelUnavailable | InvalidAnswer) -> str:
+    if isinstance(error, NothingToSearchFor):
+        return _nothing_to_search_for(error.criteria)
+    return f"Search failed. {_explain(error)}"
 
 
 def _nothing_to_search_for(criteria: SearchCriteria) -> str:
