@@ -31,8 +31,16 @@ class Answer[T]:
 
 
 class LanguageModelUnavailable(Exception):
-    """The model cannot be used at the moment, and nothing was billed as far as we know. The message
-    says why."""
+    """The model cannot be used at the moment. The message says why."""
+
+    def __init__(self, reason: str, *, possibly_billed: bool = False) -> None:
+        super().__init__(reason)
+        self.possibly_billed = possibly_billed
+        """Whether the model may have worked on the request, although no answer arrived."""
+
+
+class BudgetSpent(LanguageModelUnavailable):
+    """The request was not sent, because it could cost more than is left of a budget."""
 
 
 class InvalidAnswer(Exception):

@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -115,6 +115,14 @@ def test_the_highest_cost_is_known_before_asking() -> None:
     assert Decimal("0.01") < highest < Decimal("0.02")
 
 
+def test_the_highest_cost_allows_for_characters_that_take_several_tokens() -> None:
+    model = answering(response())
+    emojis = replace(REQUEST, content="\N{SOCCER BALL}" * 1000)
+
+    # 1,000 characters of 3 bytes, at $5 per million tokens for writing to the cache
+    assert model.highest_cost(emojis) - model.highest_cost(REQUEST) > Decimal("0.010")
+
+
 @pytest.mark.parametrize(
     ("body", "reason"),
     [
@@ -136,16 +144,31 @@ def test_an_unusable_answer_is_reported_with_what_it_cost(
 def test_errors_of_the_service_mean_that_the_model_is_unavailable(status: int) -> None:
     body = {"type": "error", "error": {"type": "some_error", "message": "Credit is too low"}}
 
-    with pytest.raises(LanguageModelUnavailable, match="Credit is too low"):
+    with pytest.raises(LanguageModelUnavailable, match="Credit is too low") as error:
         answering(body, status).ask(REQUEST)
 
+    assert not error.value.possibly_billed
 
-def test_a_failed_connection_means_that_the_model_is_unavailable() -> None:
+
+@pytest.mark.parametrize(
+    ("failure", "possibly_billed"),
+    [
+        (httpx2.ConnectError, False),
+        (httpx2.ConnectTimeout, False),
+        (httpx2.ReadTimeout, True),
+        (httpx2.ReadError, True),
+    ],
+)
+def test_a_failed_connection_means_that_the_model_is_unavailable(
+    failure: type[httpx2.TransportError], possibly_billed: bool
+) -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
-        raise httpx2.ConnectError("no route", request=request)
+        raise failure("failed", request=request)
 
-    with pytest.raises(LanguageModelUnavailable):
+    with pytest.raises(LanguageModelUnavailable) as error:
         claude(handler).ask(REQUEST)
+
+    assert error.value.possibly_billed == possibly_billed
 
 
 def test_a_model_without_a_known_price_is_refused() -> None:
