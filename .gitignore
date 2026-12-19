@@ -1,0 +1,21 @@
+# Secrets and local configuration
+.env
+
+# Downloaded datasets and exported data
+/data/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Agent worktrees
+.claude/worktrees/

@@ -23,12 +23,12 @@ Out of scope: Football Manager data, Transfermarkt scraping, additional LLM prov
 
 ## How search works
 
-1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood.
-2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played and, where available, preferred foot and height.
-3. **Rank.** Vector similarity between the style description and the reports is combined with the relevant statistics, expressed as percentiles within the position.
-4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The application rejects references to evidence that was not supplied.
+1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood, including every wish that could not be applied. Words without a clear limit, such as "young", are listed there instead of becoming a filter.
+2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played, preferred foot and height.
+3. **Rank.** Vector similarity between the style description and the reports is combined with the relevant statistics, expressed as percentiles within the position. Both count equally until the evaluation suggests otherwise. The similarities are close together, so each counts as the share of the other matching players whose report is less similar. A statistic with too few attempts counts as not fitting. The shortlist has at most ten players.
+4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The evidence consists of the statistics in the search criteria and the passages of the player's report, and the LLM is not told who the player is. The application rejects a rationale that refers to evidence that was not supplied, that states a number which its evidence does not contain in the same unit, or that writes a number as a word. For a percentage of players, such as "more than 81% of the other left-backs", the percentile counts. The check covers English and German, and is shared with the validation of reports. It cannot tell which statistic a number is about. The player then stays on the shortlist without a rationale.
 
-If the LLM is unavailable or the budget is spent, the app says so clearly. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
+If the LLM is unavailable or the budget is spent, the app says so clearly. If that happens only after the ranking, the shortlist is shown without rationales. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
 
 ## Architecture
 
@@ -51,12 +51,38 @@ Only these ports exist in the MVP: `PlayerDataSource`, `LanguageModel`, `Embedde
 
 - The MVP covers the 2017/18 season of the Bundesliga, Premier League, La Liga, Serie A and Ligue 1.
 - Ages use the reference date 30 June 2018. The UI states that the data is historical.
-- Players need at least 900 minutes to be searchable.
-- The available player fields must be confirmed during import, before filters are finalised.
+- Players need at least 900 minutes in one competition to be searchable. Minutes and statistics for several clubs in the same competition are added up, those from different competitions are not. This gives 1,628 profiles.
+- Minutes do not include stoppage time, so a full match counts as 90.
+
+**Available filters**, confirmed during import:
+
+| Filter | Source |
+|---|---|
+| Competition, minutes | Matches |
+| Age, preferred foot, height | Player fields, complete for every profile |
+| Goalkeeper, midfielder, forward | Player field |
+| Left-back, right-back, centre-back | Derived, because the dataset only knows defenders |
+
+Midfielders and forwards cannot be filtered more finely, for example by wing or by defensive midfield.
+
+**Defender positions** are derived from where a defender touches the ball. In each match of at least 30 minutes and 15 touches, the median distance from the left touchline decides: up to 20% of the pitch width is a left-back, from 80% a right-back, and anything between a centre-back. The position with the most minutes wins, and the profile keeps its share of the minutes. The rule gave the expected position for 98% of 99 well-known defenders, but they were labelled by hand and also used to choose the threshold. It is least reliable for defenders who play several positions (41 have a share below 60%) and for the outer centre-backs of a back three. Wing-backs whom the dataset lists as midfielders stay midfielders.
+
+**Statistics** are counts per 90 minutes and rates in percent. A rate is left out below 10 attempts, and duels without a winner do not count towards it. A percentile is the share of the other profiles in the same position, across all five competitions, with a lower value. It says how high a value is, not how good: for fouls or goals conceded, low is better. Some totals differ by a goal or an assist from official records, because they count what the dataset recorded.
 
 Import, report generation and report embedding run offline on a development machine. Only aggregated profiles, reports and embeddings are loaded onto the server; raw events are not.
 
-**Reports:** about 200 synthetic reports in English, spread across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). In the MVP, only players with a report are searchable.
+**Reports:** 200 synthetic reports in English, spread evenly across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). Within a position and competition the choice is arbitrary but reproducible, except that all 13 left-backs under 23 are selected for the example query. A selected player whose drafts are all rejected has no report: this left 198, and 12 of those left-backs. In the MVP, only players with a report are searchable. A report whose profile has changed since is outdated and not searched.
+
+A report consists of passages, each linked to the statistics it is based on. The application rejects a report if a number does not match a linked statistic, or if it touches on subjects that the statistics do not cover. It cannot check whether the words around a number interpret it correctly; that needs a reader, and the evaluation.
+
+## Trait graph
+
+The LLM labels each report with traits from a controlled vocabulary of 25 strengths and weaknesses, and links each trait to the passage that expresses it. Players who share a trait are connected through it, and the UI leads from one to the next.
+
+- A percentile says how high a value is, not how good, so the vocabulary only contains statistics for which that is clear. Success rates can be a strength or a weakness, and so can fouls and dangerous losses, for which low is good. Contributions such as goals, assists or progressive passes can only be a strength, because contributing little can be due to a player's task.
+- Mere activity, such as many crosses, interceptions or saves, is not a trait. Nor are goals conceded, which depend on the team.
+- The application rejects a trait if its passage does not cite the right statistic, or if the percentile is not at least the 70th for high or below the 30th for low. Whether the passage really expresses the trait needs a reader, so precision and recall are measured on a sample reviewed by hand.
+- Traits compare players within their position: the same trait in another position does not mean the same level.
 
 ## Evaluation
 
@@ -79,9 +105,19 @@ Results are published in the README, including weaknesses. They come from synthe
 - Only SSH, HTTP and HTTPS are reachable from the internet; Postgres is not.
 - Deployment uses a dedicated SSH key, stored with all other secrets outside the repository.
 
-**Limits:** €1 per day, enforced by the application, and €10 per month, set as a spending limit with the provider. Requests are rate limited per IP address.
+**Cost limits:**
 
-**Memory:** the server has 4 GB. The embedding model must be small enough to run beside Postgres and the app, confirmed by measurement before it is fixed.
+- All searches together may cost €1 per day, enforced by the application. In addition, €10 per month is set as a spending limit with the provider.
+- The commands `generate-reports`, `extract-traits` and `evaluate` are outside the daily budget. Each run has its own cap in US dollars, `--max-cost`. Without it, they only estimate the cost.
+- Before each request, the most it can cost has to fit into what is left. A request that may have been billed although no answer arrived counts with this highest cost. Failed requests are therefore never repeated automatically.
+
+**Rate limit:** an IP address can search 10 times in 10 minutes. Nothing else is rate limited: not reading traits, which costs nothing, and not failed logins, so the shared password has to be long and random.
+
+The limit uses the address that the proxy sees. Over IPv6, Docker may replace it with an address of its own, and all these visitors then share one limit. Leaving out the `AAAA` record, or giving the Compose network IPv6, avoids this.
+
+**Memory:** the server has 4 GB. The embedding model is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) with 8-bit weights, run by ONNX Runtime. With it loaded, the backend container uses 0.5 GB, and 0.75 GB at most while embedding four long texts at once. Postgres peaked at 0.14 GB and the proxy at 0.02 GB, so about 0.9 GB of the 4 GB are used. This was measured on a development machine with 200 reports, and each additional web worker would load the model again.
+
+It finds English reports less reliably for German descriptions than for English ones, so the style description should reach it in English whatever the language of the query.
 
 ## Done when
 
