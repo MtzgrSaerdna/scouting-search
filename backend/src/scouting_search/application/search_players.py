@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from scouting_search.application.embedder import Embedder
 from scouting_search.application.language_model import (
+    Answer,
     InvalidAnswer,
     LanguageModel,
     LanguageModelUnavailable,
@@ -57,17 +58,23 @@ Style
 - style: one to three English sentences, also if the query is in German, that describe the wanted \
 playing style in the words of a scouting report, such as "He crosses a lot and is reliable in \
 build-up play." Add nothing that the query does not ask for. Empty if it only contains filters.
-- statistics: the few statistics that show this style best, each with whether a high or a low \
-value is wanted. For fouls, dangerous losses and goals conceded, low is usually better. Values \
-named per_90 are counts per 90 minutes, the others are rates in percent. Available for \
-goalkeepers: {", ".join(statistics_for(Position.GOALKEEPER))}. For all others: \
+- wishes: the same playing style, split into the single things that the query asks for, each \
+named in a few words in the language of the query. The example consists of two wishes. A player \
+has to fulfil every wish, so do not split one thing into several, and add none.
+- statistics of a wish: the one or two that show it directly, the most direct one first, each \
+with whether a high or a low value is wanted. Directly means that the value itself says whether \
+the wish is fulfilled. Leave out what only often goes along with it: clearances do not show that \
+a player dominates in the air. If no statistic shows the wish directly, leave the list empty. \
+For fouls, dangerous losses and goals conceded, low is usually better. Values named per_90 are \
+counts per 90 minutes, the others are rates in percent. Available for goalkeepers: \
+{", ".join(statistics_for(Position.GOALKEEPER))}. For all others: \
 {", ".join(statistics_for(Position.MIDFIELDER))}.
 
 Everything else
-- not_applied: every wish that the filters, the style and the statistics do not cover, or cover \
-only roughly, in the language of the query and in a few words each. Examples: the side of a \
-winger, defensive midfield, nationality, clubs, names, price, contract, speed, character, \
-injuries. The scout relies on this list to see what was ignored."""
+- not_applied: everything else that the query asks for and that neither a filter nor a wish above \
+covers, or that a filter covers only roughly, in the language of the query and in a few words \
+each. Examples: the side of a winger, defensive midfield, nationality, clubs, names, price, \
+contract, speed, character, injuries. The scout relies on this list to see what was ignored."""
 
 _JUSTIFY = """\
 You explain to a football scout why players are on a shortlist. The message is a JSON document \
@@ -187,7 +194,7 @@ def search_step_by_step(
 ) -> Iterator[Step | SearchResult]:
     """Does the same as search_players(), but also tells what each step did as soon as it is
     finished. The result comes last."""
-    interpretation = model.ask(interpretation_request(query))
+    interpretation = _ask_for_criteria(query, model)
     criteria = interpretation.value
     yield Interpreted(criteria, model.name, interpretation.usage)
     _require_criteria(criteria)
@@ -220,9 +227,14 @@ def search_step_by_step(
 
 
 def interpret(query: str, model: LanguageModel) -> SearchCriteria:
-    criteria = model.ask(interpretation_request(query)).value
+    criteria = _ask_for_criteria(query, model).value
     _require_criteria(criteria)
     return criteria
+
+
+def _ask_for_criteria(query: str, model: LanguageModel) -> Answer[SearchCriteria]:
+    answer = model.ask(interpretation_request(query))
+    return Answer(answer.value.with_usable_wishes(), answer.usage)
 
 
 def _require_criteria(criteria: SearchCriteria) -> None:

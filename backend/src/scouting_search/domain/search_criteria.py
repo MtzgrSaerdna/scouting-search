@@ -4,13 +4,27 @@ from typing import Any
 
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Foot, Position
-from scouting_search.domain.statistics import Level, Statistic
+from scouting_search.domain.statistics import Level, Statistic, statistics_for
 
 
 @dataclass(frozen=True)
 class StatisticPreference:
     statistic: Statistic
     preferred: Level
+
+
+MAX_STATISTICS_PER_WISH = 2
+
+
+@dataclass(frozen=True)
+class Wish:
+    """One thing that is asked for beyond the filters."""
+
+    wish: str
+    """In the language of the query."""
+    statistics: tuple[StatisticPreference, ...]
+    """Those that show it directly, at most MAX_STATISTICS_PER_WISH, the most direct one first.
+    Empty if none does."""
 
 
 class Filter(StrEnum):
@@ -40,12 +54,52 @@ class SearchCriteria:
     max_minutes: int | None
 
     style: str
-    """The playing style in English, whatever the language of the query. Influences the ranking."""
-    statistics: tuple[StatisticPreference, ...]
-    """The statistics that show the playing style. They influence the ranking, too."""
+    """The playing style in English, whatever the language of the query. Only breaks ties in the
+    ranking, unless it ranks alone."""
+    wishes: tuple[Wish, ...]
+    """What the playing style consists of. Their statistics decide the ranking."""
 
     not_applied: tuple[str, ...]
     """The parts of the query that nothing above covers, so that the scout learns about them."""
+
+    @property
+    def covered_wishes(self) -> tuple[Wish, ...]:
+        """Those that at least one statistic shows."""
+        return tuple(wish for wish in self.wishes if wish.statistics)
+
+    @property
+    def statistics(self) -> tuple[StatisticPreference, ...]:
+        """Those of all wishes, each only once."""
+        return tuple(dict.fromkeys(s for wish in self.wishes for s in wish.statistics))
+
+    @property
+    def style_ranks_alone(self) -> bool:
+        """Whether a style is wanted, but no statistic covers any wish."""
+        return bool(self.style.strip()) and not self.statistics
+
+    def with_usable_wishes(self) -> "SearchCriteria":
+        """Leaves each wish only the statistics that can count: those that a wanted position has,
+        and not too many. A wish that then influences nothing is listed as not applied instead."""
+        available = {s for position in self.positions or Position for s in statistics_for(position)}
+
+        def usable(wish: Wish) -> Wish:
+            distinct = dict.fromkeys(s for s in wish.statistics if s.statistic in available)
+            return replace(wish, statistics=tuple(distinct)[:MAX_STATISTICS_PER_WISH])
+
+        criteria = replace(self, wishes=tuple(usable(wish) for wish in self.wishes))
+        if criteria.style_ranks_alone:
+            return criteria
+        listed = {text.casefold() for text in self.not_applied}
+        uncovered = tuple(
+            wish.wish
+            for wish in criteria.wishes
+            if not wish.statistics and wish.wish.casefold() not in listed
+        )
+        return replace(
+            criteria,
+            wishes=criteria.covered_wishes,
+            not_applied=(*self.not_applied, *uncovered),
+        )
 
     def filter_by_filter(self) -> list[tuple[Filter, "SearchCriteria"]]:
         """The filters that are set, each with the criteria that contain it and those before it."""
@@ -98,7 +152,7 @@ NO_CRITERIA = SearchCriteria(
     min_minutes=None,
     max_minutes=None,
     style="",
-    statistics=(),
+    wishes=(),
     not_applied=(),
 )
 """Every player matches."""

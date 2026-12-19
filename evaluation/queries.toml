@@ -14,7 +14,8 @@
 # that at most ten players are expected, because a shortlist has no room for more.
 #
 # criteria is what a correct interpretation contains. Its filters must match exactly. Its style and
-# statistics are one good answer among several, used to rank without a language model.
+# wishes are one good answer among several, used to rank without a language model. A wish has at most
+# two statistics, and only those that show it directly (ADR 0004).
 #
 # unsupported lists the wishes that must be reported as not applied, each with words of which at
 # least one has to appear in that report. Upper and lower case do not matter.
@@ -32,7 +33,10 @@ note = "The example of the specification. Comfortable in build-up play is read a
 positions = ["left_back"]
 max_age = 22
 style = "He crosses a lot and is comfortable in build-up play."
-statistics = { crosses_per_90 = "high", pass_accuracy = "high", progressive_passes_per_90 = "high" }
+wishes = [
+  { wish = "crosses a lot", statistics = { crosses_per_90 = "high" } },
+  { wish = "is comfortable in build-up play", statistics = { pass_accuracy = "high", progressive_passes_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { crosses_per_90 = "high", pass_accuracy = "high" }
@@ -50,7 +54,9 @@ note = "The German height has a decimal comma."
 positions = ["centre_back"]
 min_height_cm = 188
 style = "He dominates in the air and wins most of his aerial duels."
-statistics = { aerial_duel_win_rate = "high", aerial_duels_per_90 = "high" }
+wishes = [
+  { wish = "dominates in the air", statistics = { aerial_duel_win_rate = "high", aerial_duels_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { aerial_duel_win_rate = "high" }
@@ -74,7 +80,10 @@ note = "Full-back means both sides. The foot must not be mistaken for the side."
 positions = ["left_back", "right_back"]
 feet = ["left"]
 style = "He often takes on opponents and usually gets past them."
-statistics = { dribbles_per_90 = "high", dribble_success_rate = "high" }
+wishes = [
+  { wish = "often takes on opponents", statistics = { dribbles_per_90 = "high" } },
+  { wish = "usually gets past them", statistics = { dribble_success_rate = "high" } },
+]
 
 [query.expected]
 rule = { dribbles_per_90 = "high", dribble_success_rate = "high" }
@@ -98,7 +107,10 @@ german = "Torwart, der mitspielt und zuverlässige Pässe spielt."
 [query.criteria]
 positions = ["goalkeeper"]
 style = "He is involved in build-up play and passes reliably."
-statistics = { passes_per_90 = "high", pass_accuracy = "high", long_pass_accuracy = "high" }
+wishes = [
+  { wish = "is involved in the build-up", statistics = { passes_per_90 = "high" } },
+  { wish = "passes reliably", statistics = { pass_accuracy = "high", long_pass_accuracy = "high" } },
+]
 
 [query.expected]
 rule = { passes_per_90 = "high", pass_accuracy = "high" }
@@ -124,7 +136,9 @@ positions = ["goalkeeper"]
 min_age = 25
 max_age = 30
 style = "He saves a large share of the shots on his goal."
-statistics = { save_rate = "high", goals_conceded_per_90 = "low" }
+wishes = [
+  { wish = "saves a large share of the shots", statistics = { save_rate = "high" } },
+]
 
 [query.expected]
 rule = { save_rate = "high" }
@@ -148,7 +162,10 @@ german = "Mittelfeldspieler aus der Bundesliga, La Liga oder Ligue 1, der seine 
 positions = ["midfielder"]
 competitions = ["Bundesliga", "La Liga", "Ligue 1"]
 style = "He wins his defensive duels and intercepts a lot of passes."
-statistics = { defensive_duel_win_rate = "high", interceptions_per_90 = "high" }
+wishes = [
+  { wish = "wins his defensive duels", statistics = { defensive_duel_win_rate = "high" } },
+  { wish = "intercepts a lot of passes", statistics = { interceptions_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { defensive_duel_win_rate = "high", interceptions_per_90 = "high" }
@@ -175,7 +192,9 @@ note = "The number in the price must not become a filter."
 [query.criteria]
 positions = ["forward"]
 style = "He scores a lot of goals."
-statistics = { goals_per_90 = "high", shots_per_90 = "high" }
+wishes = [
+  { wish = "scores a lot of goals", statistics = { goals_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { goals_per_90 = "high" }
@@ -208,7 +227,10 @@ note = "Experienced has no clear limit, so it must not become an age or more min
 positions = ["midfielder"]
 min_minutes = 1800
 style = "He sets up a lot of shots for teammates and plays through balls."
-statistics = { key_passes_per_90 = "high", through_balls_per_90 = "high", assists_per_90 = "high" }
+wishes = [
+  { wish = "sets up a lot of shots", statistics = { key_passes_per_90 = "high", assists_per_90 = "high" } },
+  { wish = "plays through balls", statistics = { through_balls_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { key_passes_per_90 = "high", through_balls_per_90 = "high" }
@@ -239,7 +261,9 @@ note = "Every right-back with a report is right-footed, so the shortlist must st
 positions = ["right_back"]
 feet = ["left"]
 style = "He joins the attack and crosses often."
-statistics = { crosses_per_90 = "high" }
+wishes = [
+  { wish = "crosses often", statistics = { crosses_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { crosses_per_90 = "high" }
@@ -254,7 +278,11 @@ note = "The German query uses jargon for the same position."
 [query.criteria]
 positions = ["midfielder"]
 style = "He intercepts many passes, rarely commits fouls and passes accurately."
-statistics = { interceptions_per_90 = "high", fouls_per_90 = "low", pass_accuracy = "high" }
+wishes = [
+  { wish = "intercepts many passes", statistics = { interceptions_per_90 = "high" } },
+  { wish = "rarely commits fouls", statistics = { fouls_per_90 = "low" } },
+  { wish = "passes accurately", statistics = { pass_accuracy = "high" } },
+]
 
 [query.expected]
 rule = { interceptions_per_90 = "high", fouls_per_90 = "low", pass_accuracy = "high" }
@@ -284,7 +312,10 @@ note = "Nationality and side cannot be filtered, so players of any nationality a
 positions = ["forward"]
 max_age = 29
 style = "He dribbles a lot and puts in many crosses."
-statistics = { dribbles_per_90 = "high", crosses_per_90 = "high" }
+wishes = [
+  { wish = "dribbles a lot", statistics = { dribbles_per_90 = "high" } },
+  { wish = "puts in many crosses", statistics = { crosses_per_90 = "high" } },
+]
 
 [query.expected]
 rule = { dribbles_per_90 = "high", crosses_per_90 = "high" }

@@ -31,8 +31,8 @@ from scouting_search.application.search_players import (
 from scouting_search.domain.player import Foot, Position
 from scouting_search.domain.search_criteria import Filter, SearchCriteria
 from scouting_search.domain.shortlist import (
-    STATISTICS_WEIGHT,
-    STYLE_WEIGHT,
+    MEAN_WEIGHT,
+    WEAKEST_WISH_WEIGHT,
     Evidence,
     StatisticEvidence,
 )
@@ -104,6 +104,8 @@ class ResultOut(BaseModel):
     shortlist: list[PlayerOut]
     message: str | None
     """Why nobody on the shortlist has a rationale."""
+    warning: str | None
+    """Why the order is less reliable than usual."""
 
 
 class UsageOut(BaseModel):
@@ -135,19 +137,24 @@ class FilteredOut(StepOut):
     filters: list[RemainingOut]
 
 
+class WishScoreOut(BaseModel):
+    total: float
+    statistics: list[float]
+
+
 class ScoreOut(BaseModel):
     name: str
     competition: str
     total: float
     style: float | None
-    statistics: list[float]
+    wishes: list[WishScoreOut]
 
 
 class RankedOut(StepOut):
     type: Literal["ranked"] = "ranked"
     embedder: str | None
-    style_weight: float = STYLE_WEIGHT
-    statistics_weight: float = STATISTICS_WEIGHT
+    weakest_wish_weight: float = WEAKEST_WISH_WEIGHT
+    mean_weight: float = MEAN_WEIGHT
     players: list[ScoreOut]
 
 
@@ -270,7 +277,10 @@ def _step(step: Step | SearchResult, seconds: float) -> BaseModel:
                     competition=ranked.player.profile.competition,
                     total=ranked.score.total,
                     style=ranked.score.style,
-                    statistics=list(ranked.score.statistics),
+                    wishes=[
+                        WishScoreOut(total=wish.total, statistics=list(wish.statistics))
+                        for wish in ranked.score.wishes
+                    ],
                 )
                 for ranked in step.shortlist
             ]
@@ -295,10 +305,18 @@ def _result(result: SearchResult) -> ResultOut:
     message = None
     if result.justification_error:
         message = f"The rationales are missing. {_explain(result.justification_error)}"
+    warning = None
+    if result.shortlist and result.criteria.style_ranks_alone:
+        warning = (
+            "This order is less reliable. No statistic shows directly what the query asks for, so "
+            "the players are only ranked by how similar their synthetic reports are to the "
+            "playing style."
+        )
     return ResultOut(
         criteria=result.criteria,
         shortlist=[_player(player) for player in result.shortlist],
         message=message,
+        warning=warning,
     )
 
 

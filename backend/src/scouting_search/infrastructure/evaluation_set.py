@@ -15,12 +15,22 @@ from scouting_search.domain.evaluation import (
     UnsupportedWish,
 )
 from scouting_search.domain.player import Foot, Position
-from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference
+from scouting_search.domain.search_criteria import (
+    MAX_STATISTICS_PER_WISH,
+    SearchCriteria,
+    StatisticPreference,
+    Wish,
+)
 from scouting_search.domain.statistics import Level, Statistic
 
 
 class _Table(BaseModel):
     model_config = ConfigDict(extra="forbid")  # so that a misspelled key is noticed
+
+
+class _Wish(_Table):
+    wish: str
+    statistics: dict[Statistic, Level] = Field(min_length=1, max_length=MAX_STATISTICS_PER_WISH)
 
 
 class _Criteria(_Table):
@@ -34,7 +44,7 @@ class _Criteria(_Table):
     min_minutes: int | None = None
     max_minutes: int | None = None
     style: str
-    statistics: dict[Statistic, Level]
+    wishes: tuple[_Wish, ...]
 
 
 class _Player(_Table):
@@ -76,14 +86,16 @@ def load_evaluation_set(file: Path) -> EvaluationSet:
 
 
 def _to_query(query: _Query) -> EvaluationQuery:
-    filters = query.criteria.model_dump(exclude={"statistics"})
+    filters = query.criteria.model_dump(exclude={"wishes"})
     return EvaluationQuery(
         name=query.name,
         texts={Language.ENGLISH: query.english, Language.GERMAN: query.german},
         note=query.note,
         criteria=SearchCriteria(
             **filters,
-            statistics=_preferences(query.criteria.statistics),
+            wishes=tuple(
+                Wish(wish.wish, _preferences(wish.statistics)) for wish in query.criteria.wishes
+            ),
             not_applied=tuple(unsupported.wish for unsupported in query.unsupported),
         ),
         rule=_preferences(query.expected.rule),

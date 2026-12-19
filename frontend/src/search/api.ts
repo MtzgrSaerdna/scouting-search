@@ -1,6 +1,13 @@
 export type Position =
   "goalkeeper" | "left_back" | "right_back" | "centre_back" | "midfielder" | "forward";
 
+export interface Wish {
+  /** In the language of the query. */
+  wish: string;
+  /** Empty only if no statistic covers any wish, so that the style ranks alone. */
+  statistics: { statistic: string; preferred: "high" | "low" }[];
+}
+
 export interface Criteria {
   positions: Position[];
   competitions: string[];
@@ -12,7 +19,7 @@ export interface Criteria {
   min_minutes: number | null;
   max_minutes: number | null;
   style: string;
-  statistics: { statistic: string; preferred: "high" | "low" }[];
+  wishes: Wish[];
   not_applied: string[];
 }
 
@@ -45,6 +52,8 @@ export interface SearchResult {
   shortlist: Player[];
   /** Why there are no rationales at all. */
   message: string | null;
+  /** Why the order is less reliable than usual. */
+  warning: string | null;
 }
 
 interface Usage {
@@ -69,15 +78,16 @@ export type SearchStep = { seconds: number } & (
       type: "ranked";
       /** Null if no style is wanted. */
       embedder: string | null;
-      style_weight: number;
-      statistics_weight: number;
-      /** Points are between 0 and 1. The statistics are in the order of the criteria. */
+      weakest_wish_weight: number;
+      mean_weight: number;
+      /** Points are between 0 and 1. The wishes are in the order of the criteria, and empty if the
+       * style ranks alone. */
       players: {
         name: string;
         competition: string;
         total: number;
         style: number | null;
-        statistics: number[];
+        wishes: { total: number; statistics: number[] }[];
       }[];
     }
   | { type: "justified"; usage: Usage; accepted: number }

@@ -52,7 +52,7 @@ const searchResult: SearchResult = {
     min_minutes: null,
     max_minutes: null,
     style: "",
-    statistics: [],
+    wishes: [],
     not_applied: [],
   },
   shortlist: [
@@ -71,6 +71,7 @@ const searchResult: SearchResult = {
     },
   ],
   message: null,
+  warning: null,
 };
 
 let answers: Record<string, Response>;
