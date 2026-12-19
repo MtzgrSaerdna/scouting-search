@@ -1,0 +1,53 @@
+# Scouting Search
+
+Helps a scout find football players by describing, in natural language, who they are looking for.
+
+## Language
+
+**Scout**:
+The person searching for players.
+_Avoid_: User, analyst
+
+**Player**:
+A real footballer contained in a Data Source.
+_Avoid_: Athlete, candidate
+
+**Data Source**:
+A provider of players, matches and events, such as the Wyscout open dataset.
+_Avoid_: Database, feed
+
+**Player Profile**:
+A Player's master data and aggregated statistics for one competition season.
+_Avoid_: Stats, player card
+
+**Reference Date**:
+The date on which a Player's age is calculated, tied to the season of the data rather than to today.
+_Avoid_: Current date
+
+**Synthetic Report**:
+A generated scouting report about a Player, derived only from that Player's Profile and always labelled as synthetic.
+_Avoid_: Scouting report (without qualifier), dummy report
+
+**Scouting Query**:
+The Scout's natural-language description of the player they need, in English or German.
+_Avoid_: Prompt, question
+
+**Search Criteria**:
+The structured interpretation of a Scouting Query: hard filters plus a description of playing style.
+_Avoid_: Parsed query, parameters
+
+**Shortlist**:
+The ranked Players returned for a Scouting Query, each with a Rationale.
+_Avoid_: Results, hits
+
+**Rationale**:
+The explanation of why a Player is on the Shortlist, with every claim backed by Evidence.
+_Avoid_: Summary, explanation
+
+**Evidence**:
+A specific statistic or Synthetic Report passage that supports a claim.
+_Avoid_: Source, citation
+
+**Trait**:
+A named strength or weakness of a Player, extracted from a Synthetic Report and linked to its Evidence.
+_Avoid_: Skill, tag, attribute
