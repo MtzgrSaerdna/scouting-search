@@ -1,14 +1,15 @@
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from decimal import Decimal
 
-from scouting_search.application.language_model import InvalidAnswer, LanguageModel, Request
+from scouting_search.application.language_model import LanguageModel, Request
+from scouting_search.application.paid_run import PaidRun
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.report_selection import select_for_reports
+from scouting_search.domain.statistics import StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport, find_problems
 
-ATTEMPTS = 3
 MAX_OUTPUT_TOKENS = 4000
 
 _INSTRUCTIONS = """\
@@ -72,10 +73,6 @@ class Result:
     cost_usd: Decimal
 
 
-class GenerationStopped(Exception):
-    """The next request could cost more than is left."""
-
-
 def missing_reports(repository: PlayerRepository) -> list[PlayerProfile]:
     """The selected profiles without a report that still describes them, in a fixed order."""
     finished = {_key(report.profile) for report in repository.current_reports()}
@@ -91,35 +88,21 @@ def generate_reports(
 ) -> Iterator[Result]:
     """Generates and saves one report after the other, so that an interruption loses at most one.
 
-    Raises GenerationStopped before the total cost could exceed the maximum, and passes on
+    Raises SpendingCapReached before the total cost could exceed the maximum, and passes on
     LanguageModelUnavailable.
     """
-    spent = Decimal(0)
+    run = PaidRun(model, max_cost_usd)
     for profile in profiles:
-        original = report_request(profile)
-        request = original
-        cost = Decimal(0)
+
+        def problems(draft: Draft, profile: PlayerProfile = profile) -> list[str]:
+            return find_problems(draft.passages, profile)
+
+        outcome = run.ask(report_request(profile), problems)
         report = None
-        problems: list[str] = []
-        for _ in range(ATTEMPTS):
-            if spent + cost + model.highest_cost(request) > max_cost_usd:
-                raise GenerationStopped(f"Spent ${spent + cost:.2f} of at most ${max_cost_usd}")
-            try:
-                answer = model.ask(request)
-            except InvalidAnswer as error:
-                cost += error.usage.cost_usd
-                problems = [str(error)]
-            else:
-                cost += answer.usage.cost_usd
-                passages = answer.value.passages
-                problems = find_problems(passages, profile)
-                if not problems:
-                    report = SyntheticReport(profile, passages, model.name, cost)
-                    repository.save_report(report)
-                    break
-            request = _with_feedback(original, problems)
-        spent += cost
-        yield Result(profile, report, problems, cost)
+        if outcome.value:
+            report = SyntheticReport(profile, outcome.value.passages, model.name, outcome.cost_usd)
+            repository.save_report(report)
+        yield Result(profile, report, outcome.problems, outcome.cost_usd)
 
 
 def report_request(profile: PlayerProfile) -> Request[Draft]:
@@ -133,17 +116,9 @@ def report_request(profile: PlayerProfile) -> Request[Draft]:
     ]
     for statistic, value in profile.statistics.items():
         unit = "%" if statistic.is_rate else ""
-        rank = f"{_ordinal(value.percentile)} percentile, {_level(value.percentile)}"
+        rank = f"{_ordinal(value.percentile)} percentile, {_level(value)}"
         lines.append(f"- {statistic}: {value.value}{unit} ({rank})")
     return Request(_INSTRUCTIONS, "\n".join(lines), Draft, MAX_OUTPUT_TOKENS)
-
-
-def _with_feedback(request: Request[Draft], problems: Sequence[str]) -> Request[Draft]:
-    rejected = "\n".join(f"- {problem}" for problem in problems)
-    return replace(
-        request,
-        content=f"{request.content}\n\nAvoid these problems of a previous draft:\n{rejected}",
-    )
 
 
 def _key(profile: PlayerProfile) -> tuple[int, str, str]:
@@ -157,11 +132,9 @@ def _ordinal(number: int) -> str:
     return f"{number}{suffix}"
 
 
-def _level(percentile: int) -> str:
-    if percentile >= 90:
-        return "very high"
-    if percentile >= 70:
-        return "high"
-    if percentile >= 30:
-        return "average"
-    return "low" if percentile >= 10 else "very low"
+def _level(value: StatisticValue) -> str:
+    if value.is_high:
+        return "very high" if value.percentile >= 90 else "high"
+    if value.is_low:
+        return "very low" if value.percentile < 10 else "low"
+    return "average"

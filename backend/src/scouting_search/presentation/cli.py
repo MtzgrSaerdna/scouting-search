@@ -6,13 +6,13 @@ from pathlib import Path
 
 from scouting_search.application.embed_reports import embed_reports
 from scouting_search.application.generate_reports import (
-    GenerationStopped,
     generate_reports,
     missing_reports,
     report_request,
 )
 from scouting_search.application.import_profiles import import_profiles
 from scouting_search.application.language_model import LanguageModel, LanguageModelUnavailable
+from scouting_search.application.paid_run import SpendingCapReached
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.infrastructure import embedding_model
 from scouting_search.infrastructure.claude import (
@@ -121,7 +121,7 @@ def _generate(
             else:
                 rejected += 1
                 print("Every draft was rejected:", *result.problems, sep="\n- ", flush=True)
-    except (GenerationStopped, LanguageModelUnavailable) as error:
+    except (SpendingCapReached, LanguageModelUnavailable) as error:
         stopped = error
     print(f"\nSaved {saved} reports, rejected {rejected}. Spent ${spent:.2f} on them")
     if stopped or rejected:

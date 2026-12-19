@@ -104,6 +104,14 @@ class StatisticValue:
     It says how high the value is, not how good: for fouls or goals conceded, low is better.
     """
 
+    @property
+    def is_high(self) -> bool:
+        return self.percentile >= 70
+
+    @property
+    def is_low(self) -> bool:
+        return self.percentile < 30
+
 
 MIN_ATTEMPTS = 10
 """A rate of fewer attempts says nothing about the player and is left out."""
