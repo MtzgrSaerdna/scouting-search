@@ -48,7 +48,8 @@ defensive actions can also mean that the team defends a lot, so describe them as
 - Values named per_90 are counts per 90 minutes. The others are rates in percent.
 - key_passes led to a shot, but not to a goal. progressive_passes are accurate and bring the ball \
 clearly closer to the opponent's goal. crosses are from open play only.
-- dangerous_losses are losses of the ball in dangerous areas. accelerations are runs with the ball \
+- dangerous_losses are losses of the ball in dangerous areas. A high percentile is a weakness: he \
+loses the ball there more often than most, never "rarely". accelerations are runs with the ball \
 at an increased tempo, and say nothing about how fast the player is.
 - defensive_duels are against an opponent with the ball. Win rates leave out undecided duels.
 - goalkeeper_exits are actions in which the goalkeeper leaves the goal line."""

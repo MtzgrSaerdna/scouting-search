@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from profiles import profile
 
-from scouting_search.domain.statistics import Statistic
+from scouting_search.domain.statistics import Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport, find_problems
 
 # Its statistics: 3.21 crosses per 90 (81st percentile), 34.5% accurate (72nd), 90% of passes
@@ -102,6 +102,29 @@ def test_claims_that_no_statistic_supports_are_a_problem(claim: str) -> None:
 )
 def test_guessed_reasons_and_intentions_are_a_problem(guess: str) -> None:
     assert len(problems(f"He delivers 3.21 crosses and {guess}.", CROSSES)) == 1
+
+
+LOSSES = Statistic.DANGEROUS_LOSSES_PER_90
+
+
+@pytest.mark.parametrize(
+    ("claim", "percentile", "inverted"),
+    [
+        ("He rarely loses the ball, with 0.31 dangerous losses per 90.", 98, True),
+        ("He has few dangerous losses, 0.31 per 90.", 50, True),
+        ("He rarely loses the ball, with 0.31 dangerous losses per 90.", 12, False),
+        ("He often loses the ball, with 0.31 dangerous losses per 90.", 98, False),
+        ("He rarely shoots. He has 0.31 dangerous losses per 90.", 98, False),
+    ],
+)
+def test_a_high_value_of_something_undesirable_must_not_be_praised_as_rare(
+    claim: str, percentile: int, inverted: bool
+) -> None:
+    careless = replace(PROFILE, statistics={LOSSES: StatisticValue(0.31, percentile)})
+
+    found = find_problems([Passage(f"{claim} {PADDING}", (LOSSES,))], careless)
+
+    assert bool(found) == inverted
 
 
 def test_reports_that_are_too_short_or_too_long_are_a_problem() -> None:
