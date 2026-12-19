@@ -1,5 +1,6 @@
 import type { Criteria, Evidence, Player, SearchResult } from "./api";
 import { activeFilters, positionLabel, statisticLabel } from "./labels";
+import { traitsHref } from "../traits/route";
 
 export function Shortlist({ result }: { result: SearchResult }) {
   const { criteria, shortlist, message } = result;
@@ -61,6 +62,11 @@ function PlayerView({ player }: { player: Player }) {
         {player.name}, {player.clubs.join(" and ")} ({player.competition})
       </h3>
       <p>{facts.filter(Boolean).join(" · ")}</p>
+      <p>
+        <a href={traitsHref({ player_id: player.id, competition: player.competition })}>
+          Strengths and weaknesses of {player.name}
+        </a>
+      </p>
       {player.problem && <p className="hint">{player.problem}</p>}
       {player.rationale?.map((claim, index) => (
         <div key={index} className="claim">

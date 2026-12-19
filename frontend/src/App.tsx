@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { fetchHealth, type Health } from "./health";
 import { Search } from "./search/Search";
+import { TraitExplorer } from "./traits/TraitExplorer";
+import { allTraitsHref, useTraitRoute } from "./traits/route";
 
 export function App() {
   const [message, setMessage] = useState("Checking the backend…");
+  const traitRoute = useTraitRoute();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -20,7 +23,14 @@ export function App() {
       <main>
         <h1>Scouting Search</h1>
         <p role="status">{message}</p>
-        <Search />
+        {/* Only hidden, because a search costs money and its result should not be lost. */}
+        <div hidden={traitRoute !== null}>
+          <p>
+            <a href={allTraitsHref}>Explore strengths and weaknesses</a>
+          </p>
+          <Search />
+        </div>
+        {traitRoute && <TraitExplorer route={traitRoute} />}
       </main>
       <footer>
         <p>
