@@ -14,13 +14,13 @@ from scouting_search.application.search_players import (
     justify,
 )
 from scouting_search.domain.search_criteria import StatisticPreference
-from scouting_search.domain.shortlist import Candidate
+from scouting_search.domain.shortlist import MatchingPlayer
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 
 ACCURACY = Statistic.PASS_ACCURACY
 CROSSES = Statistic.CROSSES_PER_90
-PLAYER = Candidate(
+PLAYER = MatchingPlayer(
     SyntheticReport(
         replace(
             profile(),

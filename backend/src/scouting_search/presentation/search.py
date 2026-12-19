@@ -189,7 +189,7 @@ def _explain(error: LanguageModelUnavailable | InvalidAnswer) -> str:
 
 
 def _player(shortlisted: ShortlistedPlayer) -> PlayerOut:
-    profile = shortlisted.candidate.profile
+    profile = shortlisted.player.profile
     player = profile.player
     rationale = shortlisted.rationale
     return PlayerOut(

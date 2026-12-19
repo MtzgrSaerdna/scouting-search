@@ -17,7 +17,7 @@ decides whether other weights are better."""
 
 
 @dataclass(frozen=True)
-class Candidate:
+class MatchingPlayer:
     """A player who passes the filters."""
 
     report: SyntheticReport
@@ -50,41 +50,41 @@ class Rationale:
 
 
 def rank(
-    candidates: Sequence[Candidate], criteria: SearchCriteria, length: int = SHORTLIST_LENGTH
-) -> list[Candidate]:
-    """The best candidates, best first.
+    players: Sequence[MatchingPlayer], criteria: SearchCriteria, length: int = SHORTLIST_LENGTH
+) -> list[MatchingPlayer]:
+    """The best players, best first.
 
     The score combines two values between 0 and 1. The style counts as the share of the other
-    candidates whose report is less similar to it, because the similarities themselves are all
+    players whose report is less similar to it, because the similarities themselves are all
     close together. The statistics count as the mean of their percentiles.
     """
-    similarities = [c.similarity for c in candidates if c.similarity is not None]
+    similarities = [p.similarity for p in players if p.similarity is not None]
 
-    def score(candidate: Candidate) -> float:
+    def score(player: MatchingPlayer) -> float:
         parts = []
-        if candidate.similarity is not None:
-            less_similar = sum(other < candidate.similarity for other in similarities)
+        if player.similarity is not None:
+            less_similar = sum(other < player.similarity for other in similarities)
             parts.append((STYLE_WEIGHT, less_similar / max(len(similarities) - 1, 1)))
         if criteria.statistics:
-            fits = [_fit(candidate.profile, preference) for preference in criteria.statistics]
+            fits = [_fit(player.profile, preference) for preference in criteria.statistics]
             parts.append((STATISTICS_WEIGHT, sum(fits) / len(fits)))
         total = sum(weight for weight, _ in parts)
         return sum(weight * value for weight, value in parts) / total if total else 0.0
 
     # Those who played more come first if the score is equal, and the order never varies.
     return sorted(
-        candidates,
-        key=lambda c: (-score(c), -c.profile.minutes, c.profile.player.id, c.profile.competition),
+        players,
+        key=lambda p: (-score(p), -p.profile.minutes, p.profile.player.id, p.profile.competition),
     )[:length]
 
 
-def available_evidence(candidate: Candidate, criteria: SearchCriteria) -> list[Evidence]:
+def available_evidence(player: MatchingPlayer, criteria: SearchCriteria) -> list[Evidence]:
     """What a rationale may refer to: the wanted statistics and the passages of the report."""
-    statistics = candidate.profile.statistics
+    statistics = player.profile.statistics
     wanted = dict.fromkeys(preference.statistic for preference in criteria.statistics)
     return [
         *(StatisticEvidence(name, statistics[name]) for name in wanted if name in statistics),
-        *candidate.report.passages,
+        *player.report.passages,
     ]
 
 

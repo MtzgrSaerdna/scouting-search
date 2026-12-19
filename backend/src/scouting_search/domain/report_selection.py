@@ -33,10 +33,10 @@ def select_for_reports(
     selected: list[PlayerProfile] = []
     required = sum(_is_required(profile) for queue in queues for profile in queue)
     for rank in count():
-        candidates = [queue[rank] for queue in queues if rank < len(queue)]
-        if not candidates:
+        next_profiles = [queue[rank] for queue in queues if rank < len(queue)]
+        if not next_profiles:
             break
-        for profile in candidates:
+        for profile in next_profiles:
             if _is_required(profile):
                 required -= 1
                 selected.append(profile)

@@ -58,7 +58,7 @@ at an increased tempo, and say nothing about how fast the player is.
 
 @dataclass(frozen=True)
 class Draft:
-    """A scouting report that consists of passages."""
+    """A scouting report that consists of passages."""  # sent to the model, as part of the schema
 
     passages: tuple[Passage, ...]
 
@@ -113,8 +113,8 @@ def report_request(profile: PlayerProfile) -> Request[Draft]:
     ]
     for statistic, value in profile.statistics.items():
         unit = "%" if statistic.is_rate else ""
-        rank = f"{_ordinal(value.percentile)} percentile, {_level(value)}"
-        lines.append(f"- {statistic}: {value.value}{unit} ({rank})")
+        percentile = f"{_ordinal(value.percentile)} percentile, {_level(value)}"
+        lines.append(f"- {statistic}: {value.value}{unit} ({percentile})")
     return Request(_INSTRUCTIONS, "\n".join(lines), Draft, MAX_OUTPUT_TOKENS)
 
 

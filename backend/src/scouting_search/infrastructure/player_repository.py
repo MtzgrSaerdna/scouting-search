@@ -11,7 +11,7 @@ from scouting_search.domain.competition import SEASON_2017_18, Competition
 from scouting_search.domain.player import Foot, Player, Position
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.search_criteria import SearchCriteria
-from scouting_search.domain.shortlist import Candidate
+from scouting_search.domain.shortlist import MatchingPlayer
 from scouting_search.domain.statistics import Action, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 from scouting_search.domain.trait import FoundTrait, PlayerTraits, Trait
@@ -134,7 +134,7 @@ class PostgresPlayerRepository:
 
     def search(
         self, criteria: SearchCriteria, style: Vector | None, embedder: str
-    ) -> list[Candidate]:
+    ) -> list[MatchingPlayer]:
         with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
             rows = connection.execute(
                 """
@@ -167,7 +167,7 @@ class PostgresPlayerRepository:
                     "max_minutes": criteria.max_minutes,
                 },
             )
-            return [Candidate(_report_from_row(row), row["similarity"]) for row in rows]
+            return [MatchingPlayer(_report_from_row(row), row["similarity"]) for row in rows]
 
     def reports_without_traits(self) -> list[SyntheticReport]:
         finished = {_key(traits.report.profile) for traits in self.current_traits()}

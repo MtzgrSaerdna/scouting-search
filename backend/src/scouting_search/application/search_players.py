@@ -15,9 +15,9 @@ from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player import Position
 from scouting_search.domain.search_criteria import SearchCriteria
 from scouting_search.domain.shortlist import (
-    Candidate,
     Claim,
     Evidence,
+    MatchingPlayer,
     Rationale,
     StatisticEvidence,
     available_evidence,
@@ -112,7 +112,7 @@ class Justification:
 
 @dataclass(frozen=True)
 class ShortlistedPlayer:
-    candidate: Candidate
+    player: MatchingPlayer
     rationale: Rationale | None
     problem: str | None
     """Why there is no rationale."""
@@ -141,13 +141,13 @@ def search_players(
     """Raises NothingToSearchFor, and LanguageModelUnavailable or InvalidAnswer if the query cannot
     be interpreted. If only the rationales fail, the shortlist is returned without them."""
     criteria = interpret(query, model)
-    candidates = find_candidates(criteria, embedder, repository)
-    if not candidates:
+    players = find_players(criteria, embedder, repository)
+    if not players:
         return SearchResult(criteria, ())
     try:
-        return SearchResult(criteria, justify(query, criteria, candidates, model))
+        return SearchResult(criteria, justify(query, criteria, players, model))
     except (LanguageModelUnavailable, InvalidAnswer) as error:
-        shortlist = tuple(ShortlistedPlayer(candidate, None, None) for candidate in candidates)
+        shortlist = tuple(ShortlistedPlayer(player, None, None) for player in players)
         return SearchResult(criteria, shortlist, error)
 
 
@@ -163,36 +163,36 @@ def interpretation_request(query: str) -> Request[SearchCriteria]:
     return Request(_INTERPRET, content, SearchCriteria, MAX_CRITERIA_TOKENS)
 
 
-def find_candidates(
+def find_players(
     criteria: SearchCriteria, embedder: Embedder, repository: PlayerRepository
-) -> list[Candidate]:
+) -> list[MatchingPlayer]:
     """The best players that pass all filters, best first. Does not ask the language model."""
     style = embedder.embed_query(criteria.style) if criteria.style.strip() else None
     return rank(repository.search(criteria, style, embedder.name), criteria)
 
 
 def justify(
-    query: str, criteria: SearchCriteria, candidates: Sequence[Candidate], model: LanguageModel
+    query: str, criteria: SearchCriteria, players: Sequence[MatchingPlayer], model: LanguageModel
 ) -> tuple[ShortlistedPlayer, ...]:
     """Adds the rationales, except for those that their evidence does not support."""
-    answer = model.ask(justification_request(query, criteria, candidates)).value
+    answer = model.ask(justification_request(query, criteria, players)).value
     # If there are several for the same player, the last one counts. It is checked like any other.
     drafts = {rationale.player: rationale.claims for rationale in answer.rationales}
 
-    evidence = _supplied_evidence(criteria, candidates)
+    evidence = _supplied_evidence(criteria, players)
     shortlist = []
-    for number, candidate in enumerate(candidates, start=1):
+    for number, player in enumerate(players, start=1):
         claims = drafts.get(number, ())
         problem = _find_problem(claims, evidence[number])
         rationale = None if problem else _to_rationale(claims, evidence[number])
-        shortlist.append(ShortlistedPlayer(candidate, rationale, problem))
+        shortlist.append(ShortlistedPlayer(player, rationale, problem))
     return tuple(shortlist)
 
 
 def justification_request(
-    query: str, criteria: SearchCriteria, candidates: Sequence[Candidate]
+    query: str, criteria: SearchCriteria, players: Sequence[MatchingPlayer]
 ) -> Request[Justification]:
-    evidence = _supplied_evidence(criteria, candidates)
+    evidence = _supplied_evidence(criteria, players)
     document = {
         "scouting_query": query,
         "wanted_style": criteria.style,
@@ -200,10 +200,10 @@ def justification_request(
         "players": [
             {
                 "player": number,
-                "position": candidate.profile.position,
+                "position": player.profile.position,
                 "evidence": {key: _describe(item) for key, item in evidence[number].items()},
             }
-            for number, candidate in enumerate(candidates, start=1)
+            for number, player in enumerate(players, start=1)
         ],
     }
     content = json.dumps(document, ensure_ascii=False)
@@ -211,12 +211,12 @@ def justification_request(
 
 
 def _supplied_evidence(
-    criteria: SearchCriteria, candidates: Sequence[Candidate]
+    criteria: SearchCriteria, players: Sequence[MatchingPlayer]
 ) -> dict[int, dict[str, Evidence]]:
     """By the number of the player."""
     return {
-        number: _with_keys(number, available_evidence(candidate, criteria))
-        for number, candidate in enumerate(candidates, start=1)
+        number: _with_keys(number, available_evidence(player, criteria))
+        for number, player in enumerate(players, start=1)
     }
 
 
