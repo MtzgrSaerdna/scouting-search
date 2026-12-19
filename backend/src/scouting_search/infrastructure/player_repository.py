@@ -10,6 +10,8 @@ from scouting_search.application.embedder import Vector
 from scouting_search.domain.competition import SEASON_2017_18, Competition
 from scouting_search.domain.player import Foot, Player, Position
 from scouting_search.domain.player_profile import PlayerProfile
+from scouting_search.domain.search_criteria import SearchCriteria
+from scouting_search.domain.shortlist import Candidate
 from scouting_search.domain.statistics import Action, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 
@@ -124,6 +126,51 @@ class PostgresPlayerRepository:
                     profile.season.name,
                 ),
             )
+
+    def has_searchable_reports(self, embedder: str) -> bool:
+        with psycopg.connect(self._database_url) as connection:
+            found = connection.execute(
+                "SELECT 1 FROM current_synthetic_report WHERE embedding_model = %s LIMIT 1",
+                [embedder],
+            ).fetchone()
+        return found is not None
+
+    def search(
+        self, criteria: SearchCriteria, style: Vector | None, embedder: str
+    ) -> list[Candidate]:
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            rows = connection.execute(
+                """
+                SELECT *, 1 - (embedding <=> %(style)s::vector) AS similarity
+                FROM current_synthetic_report
+                JOIN player_profile USING (player_id, competition, season)
+                JOIN player ON player_id = id
+                WHERE embedding IS NOT NULL AND embedding_model = %(embedder)s
+                    AND (%(positions)s::text[] = '{}' OR position = ANY(%(positions)s))
+                    AND (%(competitions)s::text[] = '{}' OR competition = ANY(%(competitions)s))
+                    AND (%(feet)s::text[] = '{}' OR foot = ANY(%(feet)s))
+                    AND (%(min_age)s::numeric IS NULL OR age >= %(min_age)s)
+                    AND (%(max_age)s::numeric IS NULL OR age <= %(max_age)s)
+                    AND (%(min_height_cm)s::numeric IS NULL OR height_cm >= %(min_height_cm)s)
+                    AND (%(max_height_cm)s::numeric IS NULL OR height_cm <= %(max_height_cm)s)
+                    AND (%(min_minutes)s::numeric IS NULL OR minutes >= %(min_minutes)s)
+                    AND (%(max_minutes)s::numeric IS NULL OR minutes <= %(max_minutes)s)
+                """,
+                {
+                    "style": None if style is None else str(list(style)),
+                    "embedder": embedder,
+                    "positions": [str(position) for position in criteria.positions],
+                    "competitions": [str(competition) for competition in criteria.competitions],
+                    "feet": [str(foot) for foot in criteria.feet],
+                    "min_age": criteria.min_age,
+                    "max_age": criteria.max_age,
+                    "min_height_cm": criteria.min_height_cm,
+                    "max_height_cm": criteria.max_height_cm,
+                    "min_minutes": criteria.min_minutes,
+                    "max_minutes": criteria.max_minutes,
+                },
+            )
+            return [Candidate(_report_from_row(row), row["similarity"]) for row in rows]
 
     def _current_report_rows(self) -> list[DictRow]:
         with psycopg.connect(self._database_url, row_factory=dict_row) as connection:

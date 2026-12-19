@@ -95,7 +95,13 @@ class ClaudeLanguageModel:
                 f"Claude answered with an error ({error.status_code}): {error.message}"
             ) from error
         except anthropic.APIError as error:
-            raise LanguageModelUnavailable(f"Claude cannot be reached: {error}") from error
+            raise LanguageModelUnavailable(
+                f"Claude cannot be reached: {error}",
+                # Once connected, Claude may finish the answer even if nobody waits for it.
+                possibly_billed=not isinstance(
+                    error.__cause__, httpx2.ConnectError | httpx2.ConnectTimeout
+                ),
+            ) from error
 
         usage = self._usage(message.usage)
         if message.stop_reason != "end_turn":
@@ -108,8 +114,10 @@ class ClaudeLanguageModel:
 
     def highest_cost(self, request: Request[object]) -> Decimal:
         price = PRICES[self._model]
-        # No text takes a token for less than about 2 characters. Writing to the cache costs most.
-        tokens = len(_input_text(request)) // 2 + 300
+        # No text takes a token for less than about 2 characters, except for those outside ASCII,
+        # which can take one per byte. Writing to the cache costs most.
+        text = _input_text(request)
+        tokens = len(text) // 2 + len(text.encode()) - len(text) + 300
         return price.cost(0, request.max_output_tokens, cache_write=tokens)
 
     def _usage(self, usage: anthropic.types.Usage) -> Usage:

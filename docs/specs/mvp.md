@@ -23,12 +23,12 @@ Out of scope: Football Manager data, Transfermarkt scraping, additional LLM prov
 
 ## How search works
 
-1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood.
+1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood, including every wish that could not be applied. Words without a clear limit, such as "young", are listed there instead of becoming a filter.
 2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played, preferred foot and height.
-3. **Rank.** Vector similarity between the style description and the reports is combined with the relevant statistics, expressed as percentiles within the position.
-4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The application rejects references to evidence that was not supplied.
+3. **Rank.** Vector similarity between the style description and the reports is combined with the relevant statistics, expressed as percentiles within the position. Both count equally until the evaluation suggests otherwise. The similarities are close together, so each counts as the share of the other matching players whose report is less similar. A statistic with too few attempts counts as not fitting. The shortlist has at most ten players.
+4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The evidence consists of the statistics in the search criteria and the passages of the player's report, and the LLM is not told who the player is. The application rejects a rationale that refers to evidence that was not supplied, or that states a number which its evidence does not contain. The player then stays on the shortlist without a rationale.
 
-If the LLM is unavailable or the budget is spent, the app says so clearly. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
+If the LLM is unavailable or the budget is spent, the app says so clearly. If that happens only after the ranking, the shortlist is shown without rationales. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
 
 ## Architecture
 
@@ -96,7 +96,7 @@ Results are published in the README, including weaknesses. They come from synthe
 - Only SSH, HTTP and HTTPS are reachable from the internet; Postgres is not.
 - Deployment uses a dedicated SSH key, stored with all other secrets outside the repository.
 
-**Limits:** €1 per day, enforced by the application, and €10 per month, set as a spending limit with the provider. Requests are rate limited per IP address.
+**Limits:** €1 per day, enforced by the application, and €10 per month, set as a spending limit with the provider. Searches are rate limited per IP address. What generating reports costs is limited separately, per run.
 
 **Memory:** the server has 4 GB. The embedding model is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) with 8-bit weights, run by ONNX Runtime. With it loaded, the backend container uses 0.5 GB, and 0.75 GB at most while embedding four long texts at once. Postgres peaked at 0.14 GB and the proxy at 0.02 GB, so about 0.9 GB of the 4 GB are used. This was measured on a development machine with 200 reports, and each additional web worker would load the model again.
 

@@ -3,6 +3,8 @@ from typing import Protocol
 
 from scouting_search.application.embedder import Vector
 from scouting_search.domain.player_profile import PlayerProfile
+from scouting_search.domain.search_criteria import SearchCriteria
+from scouting_search.domain.shortlist import Candidate
 from scouting_search.domain.synthetic_report import SyntheticReport
 
 
@@ -31,4 +33,15 @@ class PlayerRepository(Protocol):
 
     def save_embedding(self, report: SyntheticReport, vector: Vector, embedder: str) -> None:
         """Replaces the embedding of a saved report."""
+        ...
+
+    def has_searchable_reports(self, embedder: str) -> bool:
+        """Whether search() can find anyone at all."""
+        ...
+
+    def search(
+        self, criteria: SearchCriteria, style: Vector | None, embedder: str
+    ) -> list[Candidate]:
+        """Everyone who passes the filters and has a current report that the embedder of this name
+        has embedded, in no particular order."""
         ...

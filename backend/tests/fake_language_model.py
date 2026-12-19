@@ -1,4 +1,4 @@
-"""Stands in for the language model in tests. What it returns must never be shown as a report."""
+"""Stands in for the language model in tests. What it returns must never be shown as real."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field

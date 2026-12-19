@@ -95,6 +95,28 @@ load_data() {
 }
 players_are() { [[ $(sql 'SELECT name FROM player ORDER BY name' | xargs) == "$1" ]]; }
 
+# Searches from this machine, claiming to be a different client each time. Prints the status codes.
+search_as_many_clients() {
+  local url client
+  url="https://localhost:$(in_project port proxy 443 | sed 's/.*://')/api/search"
+  for client in {1..11}; do
+    curl --silent --output /dev/null --write-out '%{http_code}\n' --user scout:scout \
+      --header "X-Forwarded-For: 192.0.2.$client" --json '{"query": "left-back"}' "$url"
+  done
+}
+only_the_last_search_is_refused() {
+  [[ $(search_as_many_clients | uniq --count | xargs) == "10 503 1 429" ]]
+}
+# From inside the proxy, and so from another address. There is no API key, hence the 503.
+another_client_may_search() {
+  local answer
+  answer=$(in_project exec -T proxy wget --no-check-certificate -S -O /dev/null \
+    --header "Authorization: Basic $(printf scout:scout | base64)" \
+    --header 'Content-Type: application/json' --post-data '{"query": "left-back"}' \
+    https://localhost/api/search 2>&1) || true # wget fails because of the 503
+  [[ $answer == *"HTTP/1.1 503"* ]]
+}
+
 deploy_again() { "$server/current/deploy.sh" >"$server/log" 2>&1; }
 
 IMAGE_TAG=good docker compose --env-file .env.example build --quiet
@@ -127,6 +149,8 @@ check "the data survived all of this" data_is_kept
 check "the images of the previous release are kept" has_image two
 check "older images are removed" fails has_image one
 check "only HTTP and HTTPS are published, not Postgres" only_web_ports_are_published
+check "a client cannot avoid the rate limit by claiming other addresses" only_the_last_search_is_refused
+check "... and does not use up the limit of others" another_client_may_search
 check "the running release can be deployed again to apply a changed .env" deploy_again
 check "... and the previous release is still available" has_image two
 

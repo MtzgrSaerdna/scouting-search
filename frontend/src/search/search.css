@@ -1,0 +1,65 @@
+body {
+  font-family: system-ui, sans-serif;
+}
+
+.search {
+  max-width: 48rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.search form {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.search textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+.search button {
+  font: inherit;
+}
+
+.search .hint,
+.search figcaption {
+  margin: 0;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.search .notice {
+  padding: 0.5rem 1rem;
+  border-left: 4px solid #b45309;
+  background: #fef3c7;
+}
+
+.search dl > div {
+  margin-bottom: 0.5rem;
+}
+
+.search dt {
+  font-weight: 600;
+}
+
+.search dd {
+  margin: 0;
+}
+
+.search .claim {
+  margin-bottom: 1rem;
+}
+
+.search .claim > p,
+.search figure,
+.search blockquote {
+  margin: 0;
+}
+
+.search blockquote {
+  padding-left: 0.75rem;
+  border-left: 2px solid #ccc;
+}

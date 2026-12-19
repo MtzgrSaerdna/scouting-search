@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchHealth, type Health } from "./health";
+import { Search } from "./search/Search";
 
 export function App() {
   const [message, setMessage] = useState("Checking the backend…");
@@ -19,6 +20,7 @@ export function App() {
       <main>
         <h1>Scouting Search</h1>
         <p role="status">{message}</p>
+        <Search />
       </main>
       <footer>
         <p>
