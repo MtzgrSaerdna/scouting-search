@@ -47,3 +47,38 @@ english = "Defender without a weakness"
 name = "kroos-like-playmaker"
 german = "Starker Mittelfeldregisseur à la Toni Kroos"
 english = "Strong midfield playmaker in the style of Toni Kroos"
+
+[[query]]
+name = "fast-tall-centre-back"
+german = "Schneller, großer IV mit Zweikampfstärke"
+english = "Fast, tall centre-back who is strong in duels"
+
+[[query]]
+name = "solid-full-back"
+german = "Solider AV in Kernwerten"
+english = "Full-back who is solid in the core statistics"
+
+[[query]]
+name = "creative-number-ten"
+german = "Kreativer Zehner"
+english = "Creative number ten"
+
+[[query]]
+name = "all-round-number-eight"
+german = "Allrounder Achter"
+english = "All-round number eight"
+
+[[query]]
+name = "low-budget-goalscorer"
+german = "Low-Budget-Stürmer mit Torgarantie"
+english = "Low-budget striker who guarantees goals"
+
+[[query]]
+name = "self-creating-striker"
+german = "Stürmer, der sich Chancen selbst erspielt"
+english = "Striker who creates his own chances"
+
+[[query]]
+name = "press-resistant-build-up-player"
+german = "Pressingresistenter Aufbauspieler"
+english = "Press-resistant build-up player"
