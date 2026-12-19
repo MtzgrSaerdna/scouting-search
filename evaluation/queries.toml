@@ -1,4 +1,6 @@
-# The evaluation set: 11 scouting queries, each in English and in German.
+# The Development Set: 11 scouting queries, each in English and in German. Their results are known and
+# may be inspected at any time, so they show regressions, but not whether the ranking has become
+# better. That is what the Test Set in test-set/queries.toml is for.
 #
 # Written before the ranking was run for any of these queries. Change it only for a reason that does
 # not come from a ranking, and say so in the commit.

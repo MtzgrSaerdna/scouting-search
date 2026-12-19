@@ -319,6 +319,40 @@ with a low number of crosses as evidence would pass. A person has to judge that.
 - **Expected players come from rules, not from scouts.** A player just below a limit counts as wrong,
   however well he fits.
 
+### Comparing versions of the ranking
+
+The 11 queries above are the [Development Set](GLOSSARY.md). Their results are known, and their rules
+use the same percentiles as the ranking, so they only show regressions. Whether a new version of the
+ranking is better is decided by a person, who judges the players that both versions find for the
+[Test Set](evaluation/test-set/queries.toml) without knowing who they are, where they were ranked, or
+which version found them. **The Test Set is not complete yet, and nothing has been measured with it.**
+
+```sh
+cd backend
+export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
+
+# Before the ranking changes, and again afterwards with another name
+uv run scouting-search save-shortlists before                 # estimates the cost
+uv run scouting-search save-shortlists before --max-cost 1    # records, without showing who was found
+
+uv run scouting-search export-judgements ../data/judgements.csv before after
+uv run scouting-search rate-judgements ../data/judgements.csv before after
+```
+
+Open the exported file in a spreadsheet, and enter a verdict in each row: 2 if the player fits the
+query, 1 if he partly fits, 0 if he does not. The question is whether you would keep watching him for
+this query. Then save it as CSV.
+
+- A version gets the mean of these points over the ten places and the queries, as a share of the
+  maximum. Empty places count 0.
+- The new version is adopted only if its mean is higher **and** it wins more queries than it loses.
+- Only the German shortlists are judged. How far they overlap with the English ones is measured without
+  judgements.
+- A query with `judged = false` asks for something that the data does not contain. It does not count, and
+  only shows whether the search admits that.
+- Each version is recorded once. As soon as single results of the Test Set are used to change the
+  ranking, its queries move to the Development Set, and the next version needs new ones.
+
 ## Deployment
 
 A merge to `main` runs the checks, publishes both images to GitHub Container Registry, tagged with
