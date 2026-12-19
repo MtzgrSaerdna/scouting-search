@@ -1,0 +1,54 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Starker Mittelfeldregisseur à la Toni Kroos\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is a deep-lying playmaker who dictates the tempo with a high volume of precise passes. He switches play with accurate long balls and progresses the ball reliably without losing possession.",
+    "statistics": [
+      {
+        "statistic": "passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "long_pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "key_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dangerous_losses_per_90",
+        "preferred": "low"
+      }
+    ],
+    "not_applied": [
+      "à la Toni Kroos (Vergleich mit Spieler)",
+      "stark"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2795,
+    "output_tokens": 330,
+    "cost_usd": "0.0072768"
+  }
+}

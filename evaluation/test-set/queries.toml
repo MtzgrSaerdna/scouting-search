@@ -1,0 +1,84 @@
+# The Test Set: scouting queries that show whether a change to the ranking makes the search better.
+#
+# The maintainer wrote them in German without looking at what the search finds for them. The English
+# texts are translations that the maintainer has checked. Only obvious typing errors were corrected.
+# Do not change a query because of how the search handles it, and do not add queries written by
+# someone who knows the weaknesses of the ranking, such as an agent.
+#
+# judged = false means that nobody can tell from the data who fits. Such a query has no influence on
+# the result. It only shows whether the search admits what it cannot cover.
+
+# Set this to true once the set is complete. From then on, no query may change.
+fixed = true
+
+[[query]]
+name = "young-finisher"
+german = "Junger Stürmer mit vielen Chancen pro Spiel und guter Verwertung"
+english = "Young striker who gets many chances per game and finishes them well"
+
+[[query]]
+name = "tall-goalkeeper"
+german = "Großer Torhüter, der viele sichere Tore verhindert"
+english = "Tall goalkeeper who prevents many certain goals"
+
+[[query]]
+name = "fast-intelligent-runner"
+german = "Schneller Spieler mit intelligenten Laufwegen"
+english = "Fast player who makes intelligent runs"
+judged = false
+note = "The data contains neither speed nor runs without the ball."
+
+[[query]]
+name = "heading-striker"
+german = "Großer Stürmer mit vielen Kopfballtoren"
+english = "Tall striker who scores many headed goals"
+
+[[query]]
+name = "successful-crosser"
+german = "Spieler, der viele erfolgreiche Flanken schlägt"
+english = "Player who delivers many successful crosses"
+
+[[query]]
+name = "complete-defender"
+german = "Abwehrspieler ohne Schwäche"
+english = "Defender without a weakness"
+
+[[query]]
+name = "kroos-like-playmaker"
+german = "Starker Mittelfeldregisseur à la Toni Kroos"
+english = "Strong midfield playmaker in the style of Toni Kroos"
+
+[[query]]
+name = "fast-tall-centre-back"
+german = "Schneller, großer IV mit Zweikampfstärke"
+english = "Fast, tall centre-back who is strong in duels"
+
+[[query]]
+name = "solid-full-back"
+german = "Solider AV in Kernwerten"
+english = "Full-back who is solid in the core statistics"
+
+[[query]]
+name = "creative-number-ten"
+german = "Kreativer Zehner"
+english = "Creative number ten"
+
+[[query]]
+name = "all-round-number-eight"
+german = "Allrounder Achter"
+english = "All-round number eight"
+
+[[query]]
+name = "low-budget-goalscorer"
+german = "Low-Budget-Stürmer mit Torgarantie"
+english = "Low-budget striker who guarantees goals"
+
+[[query]]
+name = "self-creating-striker"
+german = "Stürmer, der sich Chancen selbst erspielt"
+english = "Striker who creates his own chances"
+
+[[query]]
+name = "press-resistant-build-up-player"
+german = "Pressingresistenter Aufbauspieler"
+english = "Press-resistant build-up player"

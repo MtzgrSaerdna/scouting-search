@@ -41,6 +41,12 @@ from scouting_search.infrastructure.trait_review_file import (
 from scouting_search.infrastructure.wyscout import WyscoutOpenDataset
 from scouting_search.presentation.evaluation import Options, run_evaluation
 from scouting_search.presentation.settings import Settings
+from scouting_search.presentation.test_set import (
+    Files,
+    export_judgements,
+    rate_judgements,
+    save_shortlists,
+)
 
 # Assumptions until real reports have been paid for: about 200 words with their structure, some
 # reasoning, and one rejected draft in five.
@@ -111,6 +117,30 @@ def main(arguments: Sequence[str] | None = None) -> None:
     evaluate.add_argument(
         "--expected-results", type=Path, metavar="FILE", help="write the expected results to review"
     )
+    shortlists = commands.add_parser(
+        "save-shortlists",
+        help="record what the current version of the search finds for the test set, without "
+        "showing it: estimate the cost, and ask Claude if --max-cost is given",
+    )
+    shortlists.add_argument("version", help="a name for the current version of the search")
+    shortlists.add_argument(
+        "--max-cost", type=Decimal, metavar="USD", help="ask Claude, and stop before exceeding this"
+    )
+    export = commands.add_parser(
+        "export-judgements",
+        help="write the players that two versions find to a new CSV file for a blind judgement",
+    )
+    judge = commands.add_parser(
+        "rate-judgements", help="compare two versions of the search by the judged file"
+    )
+    for command in (export, judge):
+        command.add_argument("file", type=Path)
+        command.add_argument("before", help="name of the earlier version")
+        command.add_argument("after", help="name of the later version")
+    for command in (shortlists, export, judge):
+        command.add_argument(
+            "--test-set", type=Path, default=EVALUATION / "test-set", help="its directory"
+        )
     parsed = parser.parse_args(arguments)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -176,6 +206,27 @@ def main(arguments: Sequence[str] | None = None) -> None:
                 settings.claude_model,
                 lambda: _language_model(settings),
             )
+        case "save-shortlists":
+            embedding_model.download(settings.embedding_model_directory)
+            save_shortlists(
+                parsed.version,
+                Files(parsed.test_set),
+                parsed.max_cost,
+                repository,
+                OnnxEmbedder(settings.embedding_model_directory),
+                settings.claude_model,
+                lambda: _language_model(settings),
+            )
+        case "export-judgements":
+            export_judgements(
+                parsed.file,
+                parsed.before,
+                parsed.after,
+                Files(parsed.test_set),
+                repository,
+            )
+        case "rate-judgements":
+            rate_judgements(parsed.file, parsed.before, parsed.after, Files(parsed.test_set))
 
 
 def _print_estimate(

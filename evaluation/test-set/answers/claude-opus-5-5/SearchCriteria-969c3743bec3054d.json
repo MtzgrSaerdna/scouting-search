@@ -1,0 +1,47 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Press-resistant build-up player\"",
+  "answer": {
+    "positions": [],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is press-resistant and keeps the ball under pressure. He is reliable and involved in build-up play.",
+    "statistics": [
+      {
+        "statistic": "passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dangerous_losses_per_90",
+        "preferred": "low"
+      },
+      {
+        "statistic": "dribble_success_rate",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": [
+      "press resistance"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2782,
+    "output_tokens": 254,
+    "cost_usd": "0.0057048"
+  }
+}

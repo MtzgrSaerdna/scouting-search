@@ -1,0 +1,49 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"All-round number eight\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "A box-to-box midfielder who contributes in all phases: he is involved in build-up play, carries the ball forward and creates chances, and also wins the ball back in defensive duels.",
+    "statistics": [
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "key_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "defensive_duels_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "interceptions_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": [
+      "number eight (central midfield role)"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2778,
+    "output_tokens": 290,
+    "cost_usd": "0.0064088"
+  }
+}

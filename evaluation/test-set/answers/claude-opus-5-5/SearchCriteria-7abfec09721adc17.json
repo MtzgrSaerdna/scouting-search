@@ -1,0 +1,49 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Pressingresistenter Aufbauspieler\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is a press-resistant playmaker who stays calm on the ball under pressure. He builds play from deep with reliable and progressive passing.",
+    "statistics": [
+      {
+        "statistic": "passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dangerous_losses_per_90",
+        "preferred": "low"
+      },
+      {
+        "statistic": "dribble_success_rate",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": [
+      "Position Aufbauspieler nur grob als Mittelfeldspieler erfasst"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2788,
+    "output_tokens": 295,
+    "cost_usd": "0.0065488"
+  }
+}
