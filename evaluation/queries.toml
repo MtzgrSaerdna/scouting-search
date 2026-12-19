@@ -18,7 +18,7 @@
 # least one has to appear in that report. Upper and lower case do not matter.
 
 # Set this to true once the maintainer has reviewed the expected results, see expected-results.md.
-reviewed = false
+reviewed = true
 
 [[query]]
 name = "young-crossing-left-back"

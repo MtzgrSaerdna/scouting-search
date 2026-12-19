@@ -1,6 +1,6 @@
 # Expected results of the evaluation
 
-Generated from [queries.toml](queries.toml) by `scouting-search evaluate --expected-results`. Edit that file, not this one. State: **not reviewed yet**.
+Generated from [queries.toml](queries.toml) by `scouting-search evaluate --expected-results`. Edit that file, not this one. State: reviewed.
 
 For each query, please check:
 
