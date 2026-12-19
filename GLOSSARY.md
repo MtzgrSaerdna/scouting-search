@@ -44,6 +44,10 @@ _Avoid_: Prompt, question
 The structured interpretation of a Scouting Query: hard filters plus a description of playing style.
 _Avoid_: Parsed query, parameters
 
+**Wish**:
+One thing a Scouting Query asks for beyond the hard filters, such as "is reliable in build-up play". One or more statistics can show it, or none.
+_Avoid_: Requirement, preference, criterion
+
 **Shortlist**:
 The ranked Players returned for a Scouting Query, each with a Rationale.
 _Avoid_: Results, hits
@@ -59,3 +63,15 @@ _Avoid_: Source, citation
 **Trait**:
 A named strength or weakness of a Player, extracted from a Synthetic Report and linked to its Evidence.
 _Avoid_: Skill, tag, attribute
+
+**Relevance Judgement**:
+A person's verdict on how well a Player fits a Scouting Query: fits, partly fits or does not fit. It is made without knowing where the Player was ranked.
+_Avoid_: Rating, label, expected result
+
+**Development Set**:
+Scouting Queries whose results may be inspected at any time while the ranking is being changed. They show regressions, not how good the search is.
+_Avoid_: Training set, evaluation set (without qualifier)
+
+**Test Set**:
+Scouting Queries fixed before a change to the ranking and evaluated once per version of it. Only they show whether the ranking has become better.
+_Avoid_: Evaluation set (without qualifier), benchmark
