@@ -1,0 +1,47 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Experienced midfielder with at least 1800 minutes who sets up a lot of shots and plays through balls.\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": 1800,
+    "max_minutes": null,
+    "style": "He creates many shooting chances for his teammates and regularly plays through balls.",
+    "wishes": [
+      {
+        "wish": "sets up a lot of shots",
+        "statistics": [
+          {
+            "statistic": "key_passes_per_90",
+            "preferred": "high"
+          }
+        ]
+      },
+      {
+        "wish": "plays through balls",
+        "statistics": [
+          {
+            "statistic": "through_balls_per_90",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "experienced"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3150,
+    "output_tokens": 218,
+    "cost_usd": "0.0051496"
+  }
+}

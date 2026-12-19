@@ -1,0 +1,56 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Defensive midfielder who intercepts many passes, rarely commits fouls and passes accurately.\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He intercepts many passes and rarely commits fouls. He passes accurately.",
+    "wishes": [
+      {
+        "wish": "Intercepts many passes",
+        "statistics": [
+          {
+            "statistic": "interceptions_per_90",
+            "preferred": "high"
+          }
+        ]
+      },
+      {
+        "wish": "Rarely commits fouls",
+        "statistics": [
+          {
+            "statistic": "fouls_per_90",
+            "preferred": "low"
+          }
+        ]
+      },
+      {
+        "wish": "Passes accurately",
+        "statistics": [
+          {
+            "statistic": "pass_accuracy",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "Defensive midfield"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3147,
+    "output_tokens": 267,
+    "cost_usd": "0.0061176"
+  }
+}

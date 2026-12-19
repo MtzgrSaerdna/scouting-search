@@ -51,10 +51,13 @@ server](#loading-data). The [evaluation](#evaluation) also runs there.
 **A search** goes through these steps:
 
 1. The frontend sends the scouting query to the backend, which checks the rate limit.
-2. Claude turns the query into search criteria: filters, a style description and statistics.
+2. Claude turns the query into search criteria: filters, a style description and
+   [wishes](GLOSSARY.md), each with at most two statistics that show it directly.
 3. The embedding model, which runs in the backend, turns the style description into a vector.
 4. Postgres applies the filters and computes how similar each remaining report is to that vector. The
-   backend combines this with the statistics into a ranking of at most ten players.
+   backend ranks at most ten players by the statistics: half of the score is the weakest wish, and half
+   the mean of all wishes. The similarity only breaks ties, or ranks alone if no statistic covers any
+   wish. The app then says that the result is less reliable.
 5. Claude writes the rationales from the statistics and report passages of these players. The backend
    rejects those that refer to other evidence or state other numbers.
 6. The frontend shows how the query was understood, and the shortlist with its evidence.
@@ -169,8 +172,9 @@ These limits apply:
 
 Before each request, the most that it can cost is reserved from the budget, and replaced by the actual
 cost afterwards. Claude charges in US dollars, and a dollar counts as a full euro, without taxes. What
-`generate-reports`, `extract-traits` and `evaluate` spend is not part of this budget. How strongly
-style and statistics count in the ranking is defined in `domain/shortlist.py`.
+`generate-reports`, `extract-traits` and `evaluate` spend is not part of this budget. The ranking is
+defined in `domain/shortlist.py`, and [ADR 0004](docs/adr/0004-statistics-rank-and-the-weakest-wish-counts.md)
+gives the reasons for it.
 
 ### Traits
 
@@ -237,20 +241,26 @@ that use statistics and master data, but neither the ranking nor the reports.
 
 ### Results
 
+These queries only show regressions. The high recall does not show that the ranking is good, because it
+uses the same percentiles as the rules behind the expected results. Whether it is better than the
+previous one is decided by the [Test Set](#comparing-versions-of-the-ranking), which nobody has judged
+yet.
+
 **Whole search**, measured on 2026-12-19 with Claude Opus 5.5, after the maintainer had reviewed the
-expected results. The ranking is untuned. The run cost $1.11.
+expected results. The weights of the ranking are not tuned. The run cost $1.07.
 
 | | English | German | Language gap |
 |---|---|---|---|
 | Criteria accuracy: queries with all filters right and none added | 11 of 11 | 11 of 11 | 0 |
 | Unsupported wishes reported as not applied | 7 of 7 | 7 of 7 | 0 |
 | Statistics of the rule chosen | 19 of 19 | 19 of 19 | 0 |
-| Mean recall@10 of the 10 queries with expected players | 71% | 74% | +4 points |
+| Mean recall@10 of the 10 queries with expected players | 97% | 97% | 0 |
 | Shortlist stays empty if no player matches | 1 of 1 | 1 of 1 | 0 |
-| Evidence validity: rationales accepted | 99 of 100 | 100 of 100 | +1 point |
+| Evidence validity: rationales accepted | 100 of 100 | 100 of 100 | 0 |
 
-The language gap is German minus English, computed before rounding. It comes from two queries, so it does
-not show that German works better. Of the players that either language finds, both find 75%.
+The language gap is German minus English. Of the players that either language finds, both find 98%. With
+the previous ranking, mean recall was 71% in English and 74% in German, and both languages found 75%. No
+query has a lower recall than before in either language.
 
 Evidence validity covers references and numbers only. No person has judged yet whether the evidence
 supports the words of the claims.
@@ -260,9 +270,15 @@ compare the ranking with simpler ones.
 
 | Mean recall@10 of the 10 queries with expected players | |
 |---|---|
-| Ranking as it is | 77% |
-| Same ranking by report similarity only, without statistics | 60% |
+| Ranking as it is | 95% |
+| Previous ranking, half report similarity and half the mean of all statistics | 77% |
+| Report similarity only, without statistics | 60% |
 | Random order of the players who pass the filters | 45% |
+
+The criteria were adapted to the new ranking: each wish has only the statistics that show it directly.
+One query got worse, the centre-back who dominates in the air, from 100% to 86%. The rule only asks for a
+high share of duels won, while the ranking also looks at how many there are. S. de Vrij wins more of his
+aerial duels than 80% of the other centre-backs, but has fewer of them than any other, and drops out.
 
 The example query, "Left-back under 23 who crosses a lot and is comfortable in build-up play", says
 little about the ranking: only 12 players pass its filters, and only one is expected.
@@ -302,19 +318,22 @@ with a low number of crosses as evidence would pass. A person has to judge that.
 
 ### Weaknesses and limits
 
-- **The ranking is the weakest part.** Claude understood every query, but about a quarter of the expected
-  players are missing from the shortlists. The left-footed full-back who dribbles is worst, with a recall
-  of 44% in both languages, close to the 37% of a random order.
-- **The wording of a query changes the shortlist.** For the goalkeeper who is involved in the build-up,
-  recall is 44% in English and 67% in German, although the filters are the same.
-- **Recall is optimistic.** In every query, the rule and the ranking share statistics, so the expected
-  players have an advantage by construction. Claude may choose other statistics. The result by report
-  similarity avoids this only in part, because the reports restate the same statistics.
+- **Recall says little about the ranking.** In every query, the rule and the ranking share statistics, so
+  the expected players have an advantage by construction. The ranking follows the statistics more closely
+  than before, so recall had to rise. The result by report similarity avoids this only in part, because
+  the reports restate the same statistics.
+- **The choice of statistics decides.** The style only breaks ties, so a wish counts as the one or two
+  statistics that Claude picks for it. It should leave out those that do not show the wish directly, but
+  does not always: in English it took accelerations for "joins the attack", while in German it correctly
+  listed the wish as not applied.
+- **The reports hardly influence the ranking.** A search for something that only they could tell is not
+  better than their [similarity](docs/adr/0004-statistics-rank-and-the-weakest-wish-counts.md), and the app
+  says that such a result is less reliable.
 - **Synthetic reports are easier than real ones.** They describe every player with the same
   vocabulary, and leave out what real scouts write about. The results do not predict the quality on
   real reports.
 - **The set is small.** With 10 queries per language, one query more or less changes the mean recall by
-  up to 10 points, and small language gaps mean nothing. Half of the queries have at most 22 matching
+  up to 10 points. Half of the queries have at most 22 matching
   players, of whom ten are shown anyway.
 - **Expected players come from rules, not from scouts.** A player just below a limit counts as wrong,
   however well he fits.
@@ -348,6 +367,7 @@ this query. Then save it as CSV.
 - A version gets the mean of these points over the ten places and the queries, as a share of the
   maximum. Empty places count 0.
 - The new version is adopted only if its mean is higher **and** it wins more queries than it loses.
+- 13 queries are judged. That shows a tendency, not proof.
 - Only the German shortlists are judged. How far they overlap with the English ones is measured without
   judgements.
 - A query with `judged = false` asks for something that the data does not contain. It does not count, and
