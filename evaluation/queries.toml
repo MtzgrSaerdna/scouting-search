@@ -1,0 +1,307 @@
+# The evaluation set: 11 scouting queries, each in English and in German.
+#
+# Written before the ranking was run for any of these queries. Change it only for a reason that does
+# not come from a ranking, and say so in the commit.
+#
+# expected.rule says which statistics make a player expected. The same limits apply to every query,
+# so that none of them is fitted to a result. Percentiles compare all profiles in the same position:
+#   - one statistic:       "high" is the 70th percentile or above, "low" is below the 30th
+#   - several statistics:  "high" is the 50th percentile or above, "low" is below the 50th, for all
+# A player is expected if he has a current report, passes the filters in criteria, and meets the
+# rule. A missing statistic, which has too few attempts, does not meet it. The queries were chosen so
+# that at most ten players are expected, because a shortlist has no room for more.
+#
+# criteria is what a correct interpretation contains. Its filters must match exactly. Its style and
+# statistics are one good answer among several, used to rank without a language model.
+#
+# unsupported lists the wishes that must be reported as not applied, each with words of which at
+# least one has to appear in that report. Upper and lower case do not matter.
+
+[[query]]
+name = "young-crossing-left-back"
+english = "Left-back under 23 who crosses a lot and is comfortable in build-up play."
+german = "Linksverteidiger unter 23, der viel flankt und im Spielaufbau sicher ist."
+note = "The example of the specification. Comfortable in build-up play is read as accurate passing."
+
+[query.criteria]
+positions = ["left_back"]
+max_age = 22
+style = "He crosses a lot and is comfortable in build-up play."
+statistics = { crosses_per_90 = "high", pass_accuracy = "high", progressive_passes_per_90 = "high" }
+
+[query.expected]
+rule = { crosses_per_90 = "high", pass_accuracy = "high" }
+players = [
+  { id = 344132, competition = "La Liga", name = "T. Hernández" },
+]
+
+[[query]]
+name = "aerial-centre-back"
+english = "Centre-back, at least 1.88 m tall, who dominates in the air."
+german = "Innenverteidiger, mindestens 1,88 m groß, der in der Luft dominiert."
+note = "The German height has a decimal comma."
+
+[query.criteria]
+positions = ["centre_back"]
+min_height_cm = 188
+style = "He dominates in the air and wins most of his aerial duels."
+statistics = { aerial_duel_win_rate = "high", aerial_duels_per_90 = "high" }
+
+[query.expected]
+rule = { aerial_duel_win_rate = "high" }
+players = [
+  { id = 130, competition = "Serie A", name = "S. de Vrij" },
+  { id = 8731, competition = "Premier League", name = "R. Shawcross" },
+  { id = 9380, competition = "Premier League", name = "J. Stones" },
+  { id = 15178, competition = "Bundesliga", name = "S. Bell" },
+  { id = 38532, competition = "Serie A", name = "E. Zukanović" },
+  { id = 69525, competition = "Ligue 1", name = "M. Pavlović" },
+  { id = 255387, competition = "Bundesliga", name = "C. Salcedo" },
+]
+
+[[query]]
+name = "left-footed-dribbling-full-back"
+english = "Left-footed full-back who often takes on opponents and usually gets past them."
+german = "Außenverteidiger mit starkem linken Fuß, der oft ins Dribbling geht und sich meistens durchsetzt."
+note = "Full-back means both sides. The foot must not be mistaken for the side."
+
+[query.criteria]
+positions = ["left_back", "right_back"]
+feet = ["left"]
+style = "He often takes on opponents and usually gets past them."
+statistics = { dribbles_per_90 = "high", dribble_success_rate = "high" }
+
+[query.expected]
+rule = { dribbles_per_90 = "high", dribble_success_rate = "high" }
+players = [
+  { id = 7853, competition = "Premier League", name = "K. Gibbs" },
+  { id = 18579, competition = "Bundesliga", name = "M. Halstenberg" },
+  { id = 25919, competition = "Ligue 1", name = "J. Palmieri" },
+  { id = 70084, competition = "Serie A", name = "Alex Sandro" },
+  { id = 101742, competition = "Serie A", name = "C. Ansaldi" },
+  { id = 235450, competition = "Bundesliga", name = "A. Diallo" },
+  { id = 282438, competition = "La Liga", name = "Aarón" },
+  { id = 300784, competition = "Ligue 1", name = "Jorge" },
+  { id = 334720, competition = "Ligue 1", name = "R. Bensebaini" },
+]
+
+[[query]]
+name = "ball-playing-goalkeeper"
+english = "Goalkeeper who is involved in the build-up and passes reliably."
+german = "Torwart, der mitspielt und zuverlässige Pässe spielt."
+
+[query.criteria]
+positions = ["goalkeeper"]
+style = "He is involved in build-up play and passes reliably."
+statistics = { passes_per_90 = "high", pass_accuracy = "high", long_pass_accuracy = "high" }
+
+[query.expected]
+rule = { passes_per_90 = "high", pass_accuracy = "high" }
+players = [
+  { id = 8514, competition = "Premier League", name = "S. Mignolet" },
+  { id = 15175, competition = "Premier League", name = "L. Karius" },
+  { id = 15795, competition = "Bundesliga", name = "K. Casteels" },
+  { id = 25382, competition = "Ligue 1", name = "A. Lopes" },
+  { id = 25552, competition = "Ligue 1", name = "S. Mandanda" },
+  { id = 49855, competition = "Bundesliga", name = "Y. Sommer" },
+  { id = 55951, competition = "Bundesliga", name = "L. Hradecky" },
+  { id = 241957, competition = "Bundesliga", name = "J. Pollersbeck" },
+  { id = 253822, competition = "Bundesliga", name = "J. Pavlenka" },
+]
+
+[[query]]
+name = "shot-stopping-goalkeeper"
+english = "Goalkeeper between 25 and 30 years old who saves a large share of the shots on his goal."
+german = "Torhüter zwischen 25 und 30 Jahren, der einen großen Teil der Schüsse auf sein Tor hält."
+
+[query.criteria]
+positions = ["goalkeeper"]
+min_age = 25
+max_age = 30
+style = "He saves a large share of the shots on his goal."
+statistics = { save_rate = "high", goals_conceded_per_90 = "low" }
+
+[query.expected]
+rule = { save_rate = "high" }
+players = [
+  { id = 3398, competition = "La Liga", name = "Raúl Fernández" },
+  { id = 7849, competition = "Serie A", name = "W. Szczęsny" },
+  { id = 15032, competition = "Bundesliga", name = "R. Zieler" },
+  { id = 21468, competition = "Serie A", name = "M. Perin" },
+  { id = 23705, competition = "Serie A", name = "M. Sportiello" },
+  { id = 25382, competition = "Ligue 1", name = "A. Lopes" },
+  { id = 49855, competition = "Bundesliga", name = "Y. Sommer" },
+  { id = 253822, competition = "Bundesliga", name = "J. Pavlenka" },
+]
+
+[[query]]
+name = "ball-winning-midfielder"
+english = "Midfielder from the Bundesliga, La Liga or Ligue 1 who wins his defensive duels and intercepts a lot of passes. He should be a leader in the dressing room."
+german = "Mittelfeldspieler aus der Bundesliga, La Liga oder Ligue 1, der seine Zweikämpfe in der Defensive gewinnt und viele Bälle abfängt. Er soll in der Kabine vorangehen."
+
+[query.criteria]
+positions = ["midfielder"]
+competitions = ["Bundesliga", "La Liga", "Ligue 1"]
+style = "He wins his defensive duels and intercepts a lot of passes."
+statistics = { defensive_duel_win_rate = "high", interceptions_per_90 = "high" }
+
+[query.expected]
+rule = { defensive_duel_win_rate = "high", interceptions_per_90 = "high" }
+players = [
+  { id = 3573, competition = "Ligue 1", name = "J. Toulalan" },
+  { id = 8200, competition = "La Liga", name = "S. N'Zonzi" },
+  { id = 16110, competition = "Bundesliga", name = "K. Kampl" },
+  { id = 136011, competition = "Bundesliga", name = "M. Gaćinović" },
+  { id = 246946, competition = "Ligue 1", name = "E. Skhiri" },
+  { id = 294695, competition = "Ligue 1", name = "T. Ndombèlé" },
+]
+
+[[query.unsupported]]
+wish = "Leadership"
+english = ["leader", "dressing room"]
+german = ["kabine", "vorangeh", "führung", "anführ"]
+
+[[query]]
+name = "fast-affordable-goalscorer"
+english = "Striker who scores a lot of goals. He should be fast and cost no more than 20 million euros."
+german = "Stürmer, der viele Tore schießt. Er soll schnell sein und höchstens 20 Millionen Euro kosten."
+note = "The number in the price must not become a filter."
+
+[query.criteria]
+positions = ["forward"]
+style = "He scores a lot of goals."
+statistics = { goals_per_90 = "high", shots_per_90 = "high" }
+
+[query.expected]
+rule = { goals_per_90 = "high" }
+players = [
+  { id = 3323, competition = "Serie A", name = "G. Higuaín" },
+  { id = 12829, competition = "Premier League", name = "J. Vardy" },
+  { id = 14734, competition = "Bundesliga", name = "N. Petersen" },
+  { id = 25770, competition = "Ligue 1", name = "F. Thauvin" },
+  { id = 65180, competition = "Bundesliga", name = "M. Gregoritsch" },
+  { id = 206314, competition = "Serie A", name = "M. Icardi" },
+]
+
+[[query.unsupported]]
+wish = "Speed"
+english = ["fast", "speed", "pace", "quick"]
+german = ["schnell", "tempo", "geschwindigkeit"]
+
+[[query.unsupported]]
+wish = "Price"
+english = ["million", "cost", "price", "fee", "€"]
+german = ["million", "kosten", "preis", "ablöse", "€"]
+
+[[query]]
+name = "experienced-playmaker"
+english = "Experienced midfielder with at least 1800 minutes who sets up a lot of shots and plays through balls."
+german = "Erfahrener Mittelfeldspieler mit mindestens 1800 Minuten, der viele Abschlüsse vorbereitet und Pässe in die Tiefe spielt."
+note = "Experienced has no clear limit, so it must not become an age or more minutes."
+
+[query.criteria]
+positions = ["midfielder"]
+min_minutes = 1800
+style = "He sets up a lot of shots for teammates and plays through balls."
+statistics = { key_passes_per_90 = "high", through_balls_per_90 = "high", assists_per_90 = "high" }
+
+[query.expected]
+rule = { key_passes_per_90 = "high", through_balls_per_90 = "high" }
+players = [
+  { id = 7988, competition = "Premier League", name = "Y. Cabaye" },
+  { id = 9227, competition = "Premier League", name = "M. Ritchie" },
+  { id = 15129, competition = "Bundesliga", name = "D. Didavi" },
+  { id = 16110, competition = "Bundesliga", name = "K. Kampl" },
+  { id = 25776, competition = "Ligue 1", name = "W. Khazri" },
+  { id = 26120, competition = "Ligue 1", name = "T. Mangani" },
+  { id = 136011, competition = "Bundesliga", name = "M. Gaćinović" },
+  { id = 285109, competition = "Serie A", name = "F. Kessié" },
+  { id = 294695, competition = "Ligue 1", name = "T. Ndombèlé" },
+]
+
+[[query.unsupported]]
+wish = "Experience"
+english = ["experience"]
+german = ["erfahr"]
+
+[[query]]
+name = "left-footed-right-back"
+english = "Left-footed right-back who joins the attack and crosses often."
+german = "Rechtsverteidiger mit linkem Fuß, der sich ins Angriffsspiel einschaltet und oft flankt."
+note = "Every right-back with a report is right-footed, so the shortlist must stay empty instead of relaxing a filter."
+
+[query.criteria]
+positions = ["right_back"]
+feet = ["left"]
+style = "He joins the attack and crosses often."
+statistics = { crosses_per_90 = "high" }
+
+[query.expected]
+rule = { crosses_per_90 = "high" }
+players = []
+
+[[query]]
+name = "clean-defensive-midfielder"
+english = "Defensive midfielder who intercepts many passes, rarely commits fouls and passes accurately."
+german = "Sechser, der viele Pässe abfängt, selten foult und präzise passt."
+note = "The German query uses jargon for the same position."
+
+[query.criteria]
+positions = ["midfielder"]
+style = "He intercepts many passes, rarely commits fouls and passes accurately."
+statistics = { interceptions_per_90 = "high", fouls_per_90 = "low", pass_accuracy = "high" }
+
+[query.expected]
+rule = { interceptions_per_90 = "high", fouls_per_90 = "low", pass_accuracy = "high" }
+players = [
+  { id = 3573, competition = "Ligue 1", name = "J. Toulalan" },
+  { id = 7988, competition = "Premier League", name = "Y. Cabaye" },
+  { id = 8200, competition = "La Liga", name = "S. N'Zonzi" },
+  { id = 16110, competition = "Bundesliga", name = "K. Kampl" },
+  { id = 25405, competition = "Serie A", name = "M. Gonalons" },
+  { id = 70122, competition = "Premier League", name = "N. Matić" },
+  { id = 246946, competition = "Ligue 1", name = "E. Skhiri" },
+  { id = 294695, competition = "Ligue 1", name = "T. Ndombèlé" },
+]
+
+[[query.unsupported]]
+wish = "Defensive midfield as a position"
+english = ["defensive"]
+german = ["sechser", "defensiv"]
+
+[[query]]
+name = "brazilian-right-winger"
+english = "Brazilian right winger under 30 who dribbles a lot and puts in many crosses."
+german = "Brasilianischer Rechtsaußen unter 30, der viel dribbelt und viele Flanken schlägt."
+note = "Nationality and side cannot be filtered, so players of any nationality are expected. A winger counts as a forward."
+
+[query.criteria]
+positions = ["forward"]
+max_age = 29
+style = "He dribbles a lot and puts in many crosses."
+statistics = { dribbles_per_90 = "high", crosses_per_90 = "high" }
+
+[query.expected]
+rule = { dribbles_per_90 = "high", crosses_per_90 = "high" }
+players = [
+  { id = 3293, competition = "La Liga", name = "P. Piatti" },
+  { id = 8148, competition = "Serie A", name = "Iago Falqué" },
+  { id = 16436, competition = "Premier League", name = "C. Quaner" },
+  { id = 20949, competition = "Serie A", name = "Ryder Matos" },
+  { id = 25770, competition = "Ligue 1", name = "F. Thauvin" },
+  { id = 69616, competition = "Bundesliga", name = "A. Rebić" },
+  { id = 228946, competition = "Ligue 1", name = "M. Cornet" },
+  { id = 250134, competition = "Ligue 1", name = "Luiz Araújo" },
+  { id = 254189, competition = "La Liga", name = "Ivi" },
+  { id = 295761, competition = "Ligue 1", name = "S. Grandsir" },
+]
+
+[[query.unsupported]]
+wish = "Nationality"
+english = ["brazil", "nationality"]
+german = ["brasil", "nationalität"]
+
+[[query.unsupported]]
+wish = "Right side"
+english = ["right", "side", "wing"]
+german = ["rechts", "seite", "flügel", "außen"]
