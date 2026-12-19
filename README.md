@@ -345,8 +345,8 @@ use the same percentiles as the ranking, so they only show regressions. Whether 
 ranking is better is decided by a person, who judges the players that both versions find for the
 [Test Set](evaluation/test-set/queries.toml) without knowing who they are, where they were ranked, or
 which version found them. The Test Set is fixed, and what the
-current ranking finds for it was recorded on 2026-12-19 as `before`. **Nobody has judged it yet, so there is
-no result.**
+previous ranking and the current one find for it was recorded on 2026-12-19 as `before` and `after`.
+**Nobody has judged them yet, so there is no result.**
 
 ```sh
 cd backend

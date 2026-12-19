@@ -1,0 +1,33 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"All-round number eight\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is an all-round central midfielder who contributes in every phase, both in possession and out of it.",
+    "wishes": [
+      {
+        "wish": "All-round number eight",
+        "statistics": []
+      }
+    ],
+    "not_applied": [
+      "number eight role (central midfield)"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3122,
+    "output_tokens": 159,
+    "cost_usd": "0.0038576"
+  }
+}

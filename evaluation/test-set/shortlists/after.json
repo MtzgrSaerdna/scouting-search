@@ -1,0 +1,1709 @@
+{
+  "model": "claude-opus-5-5",
+  "queries": {
+    "young-finisher": {
+      "english": "Young striker who gets many chances per game and finishes them well",
+      "german": "Junger Stürmer mit vielen Chancen pro Spiel und guter Verwertung"
+    },
+    "tall-goalkeeper": {
+      "english": "Tall goalkeeper who prevents many certain goals",
+      "german": "Großer Torhüter, der viele sichere Tore verhindert"
+    },
+    "fast-intelligent-runner": {
+      "english": "Fast player who makes intelligent runs",
+      "german": "Schneller Spieler mit intelligenten Laufwegen"
+    },
+    "heading-striker": {
+      "english": "Tall striker who scores many headed goals",
+      "german": "Großer Stürmer mit vielen Kopfballtoren"
+    },
+    "successful-crosser": {
+      "english": "Player who delivers many successful crosses",
+      "german": "Spieler, der viele erfolgreiche Flanken schlägt"
+    },
+    "complete-defender": {
+      "english": "Defender without a weakness",
+      "german": "Abwehrspieler ohne Schwäche"
+    },
+    "kroos-like-playmaker": {
+      "english": "Strong midfield playmaker in the style of Toni Kroos",
+      "german": "Starker Mittelfeldregisseur à la Toni Kroos"
+    },
+    "fast-tall-centre-back": {
+      "english": "Fast, tall centre-back who is strong in duels",
+      "german": "Schneller, großer IV mit Zweikampfstärke"
+    },
+    "solid-full-back": {
+      "english": "Full-back who is solid in the core statistics",
+      "german": "Solider AV in Kernwerten"
+    },
+    "creative-number-ten": {
+      "english": "Creative number ten",
+      "german": "Kreativer Zehner"
+    },
+    "all-round-number-eight": {
+      "english": "All-round number eight",
+      "german": "Allrounder Achter"
+    },
+    "low-budget-goalscorer": {
+      "english": "Low-budget striker who guarantees goals",
+      "german": "Low-Budget-Stürmer mit Torgarantie"
+    },
+    "self-creating-striker": {
+      "english": "Striker who creates his own chances",
+      "german": "Stürmer, der sich Chancen selbst erspielt"
+    },
+    "press-resistant-build-up-player": {
+      "english": "Press-resistant build-up player",
+      "german": "Pressingresistenter Aufbauspieler"
+    }
+  },
+  "found": [
+    {
+      "query": "young-finisher",
+      "language": "english",
+      "players": [
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14734,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          214654,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3290,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          115933,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "young"
+      ]
+    },
+    {
+      "query": "young-finisher",
+      "language": "german",
+      "players": [
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14734,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          214654,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3290,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          115933,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "jung"
+      ]
+    },
+    {
+      "query": "tall-goalkeeper",
+      "language": "english",
+      "players": [
+        [
+          26583,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          21468,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3398,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          253822,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          49855,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          15032,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          25930,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          8826,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          21494,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          20633,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "tall"
+      ]
+    },
+    {
+      "query": "tall-goalkeeper",
+      "language": "german",
+      "players": [
+        [
+          7849,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          15032,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          26583,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          21468,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          23705,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          253822,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          25382,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3398,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          15175,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3785,
+          "La Liga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "groß"
+      ]
+    },
+    {
+      "query": "fast-intelligent-runner",
+      "language": "english",
+      "players": [
+        [
+          14718,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          228946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          254,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          70086,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          20550,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14796,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          25405,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          334720,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          15178,
+          "Bundesliga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "fast",
+        "position unspecified"
+      ]
+    },
+    {
+      "query": "fast-intelligent-runner",
+      "language": "german",
+      "players": [
+        [
+          14718,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          228946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          254,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          70086,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          20550,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14796,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          25405,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          334720,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          15178,
+          "Bundesliga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "Schnelligkeit"
+      ]
+    },
+    {
+      "query": "heading-striker",
+      "language": "english",
+      "players": [
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          214654,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          9127,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3290,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          14734,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          25512,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          12829,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "tall",
+        "headed goals specifically"
+      ]
+    },
+    {
+      "query": "heading-striker",
+      "language": "german",
+      "players": [
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          295761,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          115933,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          254189,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          25512,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          8148,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "groß"
+      ]
+    },
+    {
+      "query": "successful-crosser",
+      "language": "english",
+      "players": [
+        [
+          3293,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          15139,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          101742,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          295761,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          105619,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          190167,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          8148,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          28529,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          38532,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    },
+    {
+      "query": "successful-crosser",
+      "language": "german",
+      "players": [
+        [
+          3293,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          15139,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          101742,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          295761,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          105619,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          190167,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          8148,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          28529,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          25532,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    },
+    {
+      "query": "complete-defender",
+      "language": "english",
+      "players": [
+        [
+          334720,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          70959,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          20550,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          14718,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          41363,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          9380,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3460,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          213124,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          70086,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          225022,
+          "La Liga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "without a weakness"
+      ]
+    },
+    {
+      "query": "complete-defender",
+      "language": "german",
+      "players": [
+        [
+          138408,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          28908,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          70959,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          7885,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          254,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          28529,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          25726,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          167145,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          130,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          9285,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "ohne Schwäche"
+      ]
+    },
+    {
+      "query": "kroos-like-playmaker",
+      "language": "english",
+      "players": [
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          26120,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          3344,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          105334,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3414,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          25532,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "in the style of Toni Kroos"
+      ]
+    },
+    {
+      "query": "kroos-like-playmaker",
+      "language": "german",
+      "players": [
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          8200,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          25405,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          70122,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          3344,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3573,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          114,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "à la Toni Kroos (Spielervergleich)",
+        "stark"
+      ]
+    },
+    {
+      "query": "fast-tall-centre-back",
+      "language": "english",
+      "players": [
+        [
+          3531,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          25397,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          21639,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          344068,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          25864,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          70086,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          38532,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          9380,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          14917,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          70507,
+          "La Liga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "fast",
+        "tall"
+      ]
+    },
+    {
+      "query": "fast-tall-centre-back",
+      "language": "german",
+      "players": [
+        [
+          3531,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          25397,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          344068,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          15010,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          25864,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          70507,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          21639,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          138408,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          14917,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          70086,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "schnell",
+        "groß"
+      ]
+    },
+    {
+      "query": "solid-full-back",
+      "language": "english",
+      "players": [
+        [
+          28908,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          7885,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          254,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          28529,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          167145,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          9285,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          14922,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3827,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          393284,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          26265,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "solid in the core statistics"
+      ]
+    },
+    {
+      "query": "solid-full-back",
+      "language": "german",
+      "players": [
+        [
+          14718,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          26196,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          8945,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3827,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          364850,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          286825,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          14922,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          344132,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          3340,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          28908,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    },
+    {
+      "query": "creative-number-ten",
+      "language": "english",
+      "players": [
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          26120,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          412897,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          9227,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          105334,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3344,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "Number ten role (attacking midfield)"
+      ]
+    },
+    {
+      "query": "creative-number-ten",
+      "language": "german",
+      "players": [
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          26120,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          412897,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          9227,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          105334,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3344,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          294695,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "Zehnerposition (offensives Mittelfeld)"
+      ]
+    },
+    {
+      "query": "all-round-number-eight",
+      "language": "english",
+      "players": [
+        [
+          114,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          8284,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          8620,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          9227,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3414,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3573,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          412897,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "number eight role (central midfield)"
+      ]
+    },
+    {
+      "query": "all-round-number-eight",
+      "language": "german",
+      "players": [
+        [
+          8620,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          15129,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          412897,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          114,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          3414,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          3573,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          105334,
+          "Serie A",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "Achter (zentrales Mittelfeld)"
+      ]
+    },
+    {
+      "query": "low-budget-goalscorer",
+      "language": "english",
+      "players": [
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14734,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          12829,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          64995,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14763,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "low budget",
+        "striker (forwards not divided further)"
+      ]
+    },
+    {
+      "query": "low-budget-goalscorer",
+      "language": "german",
+      "players": [
+        [
+          206314,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14734,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          12829,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          65180,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          64995,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14763,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "Low-Budget"
+      ]
+    },
+    {
+      "query": "self-creating-striker",
+      "language": "english",
+      "players": [
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3360,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          250134,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          228946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          69616,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          115933,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          295761,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": [
+        "striker rather than winger"
+      ]
+    },
+    {
+      "query": "self-creating-striker",
+      "language": "german",
+      "players": [
+        [
+          25770,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          3360,
+          "Premier League",
+          "2017/18"
+        ],
+        [
+          3323,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          250134,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          228946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          14945,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          69616,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          338201,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          115933,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          295761,
+          "Ligue 1",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    },
+    {
+      "query": "press-resistant-build-up-player",
+      "language": "english",
+      "players": [
+        [
+          14718,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          8200,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          20550,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          228946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          114,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          364850,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          138408,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          22313,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          9380,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    },
+    {
+      "query": "press-resistant-build-up-player",
+      "language": "german",
+      "players": [
+        [
+          3345,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          8200,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          114,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          25532,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          26120,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          105334,
+          "Serie A",
+          "2017/18"
+        ],
+        [
+          16110,
+          "Bundesliga",
+          "2017/18"
+        ],
+        [
+          3563,
+          "La Liga",
+          "2017/18"
+        ],
+        [
+          246946,
+          "Ligue 1",
+          "2017/18"
+        ],
+        [
+          7988,
+          "Premier League",
+          "2017/18"
+        ]
+      ],
+      "not_applied": []
+    }
+  ]
+}

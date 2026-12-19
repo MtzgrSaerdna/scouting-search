@@ -1,0 +1,42 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Strong midfield playmaker in the style of Toni Kroos\"",
+  "answer": {
+    "positions": [
+      "midfielder"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is a playmaker who dictates the game from midfield with his passing.",
+    "wishes": [
+      {
+        "wish": "Strong playmaker",
+        "statistics": [
+          {
+            "statistic": "progressive_passes_per_90",
+            "preferred": "high"
+          },
+          {
+            "statistic": "key_passes_per_90",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "in the style of Toni Kroos"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3137,
+    "output_tokens": 204,
+    "cost_usd": "0.0048176"
+  }
+}
