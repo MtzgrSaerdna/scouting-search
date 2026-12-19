@@ -105,7 +105,15 @@ Results are published in the README, including weaknesses. They come from synthe
 - Only SSH, HTTP and HTTPS are reachable from the internet; Postgres is not.
 - Deployment uses a dedicated SSH key, stored with all other secrets outside the repository.
 
-**Limits:** €1 per day, enforced by the application, and €10 per month, set as a spending limit with the provider. Searches are rate limited per IP address. What generating reports costs is limited separately, per run.
+**Cost limits:**
+
+- All searches together may cost €1 per day, enforced by the application. In addition, €10 per month is set as a spending limit with the provider.
+- The commands `generate-reports`, `extract-traits` and `evaluate` are outside the daily budget. Each run has its own cap in US dollars, `--max-cost`. Without it, they only estimate the cost.
+- Before each request, the most it can cost has to fit into what is left. A request that may have been billed although no answer arrived counts with this highest cost. Failed requests are therefore never repeated automatically.
+
+**Rate limit:** an IP address can search 10 times in 10 minutes. Nothing else is rate limited: not reading traits, which costs nothing, and not failed logins, so the shared password has to be long and random.
+
+The limit uses the address that the proxy sees. Over IPv6, Docker may replace it with an address of its own, and all these visitors then share one limit. Leaving out the `AAAA` record, or giving the Compose network IPv6, avoids this.
 
 **Memory:** the server has 4 GB. The embedding model is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) with 8-bit weights, run by ONNX Runtime. With it loaded, the backend container uses 0.5 GB, and 0.75 GB at most while embedding four long texts at once. Postgres peaked at 0.14 GB and the proxy at 0.02 GB, so about 0.9 GB of the 4 GB are used. This was measured on a development machine with 200 reports, and each additional web worker would load the model again.
 
