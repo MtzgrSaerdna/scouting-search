@@ -22,6 +22,47 @@ yet, see [Evaluation](#evaluation). See also the [MVP specification](docs/specs/
 A backend layer may only import the layers after it in this order: `presentation`,
 `infrastructure`, `application`, `domain`. `lint-imports` checks this.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph offline["Offline, on a development machine"]
+        wyscout[("Wyscout open dataset")] -->|import-wyscout| profiles["Player profiles"]
+        profiles -->|generate-reports| reports["Synthetic reports"]
+        reports -->|embed-reports| embeddings["Embeddings"]
+        reports -->|extract-traits| traits["Traits"]
+    end
+
+    subgraph server["Server, Docker Compose"]
+        proxy["Proxy: Caddy<br/>HTTPS, login, React app"] -->|"/api"| backend["Backend: FastAPI<br/>with the embedding model"]
+        backend <--> db[("Postgres<br/>with pgvector")]
+    end
+
+    offline -->|"export-data.sh"| db
+    scout(["Scout's browser"]) --> proxy
+    backend <-->|"interpret, justify"| claude["Claude API"]
+    offline <-->|"reports, traits"| claude
+```
+
+**Offline**, commands of the backend turn raw match events into profiles, reports, embeddings and
+traits, and keep them in a local Postgres. Only this finished data is [loaded onto the
+server](#loading-data). The [evaluation](#evaluation) also runs there.
+
+**A search** goes through these steps:
+
+1. The frontend sends the scouting query to the backend, which checks the rate limit.
+2. Claude turns the query into search criteria: filters, a style description and statistics.
+3. The embedding model, which runs in the backend, turns the style description into a vector.
+4. Postgres applies the filters and computes how similar each remaining report is to that vector. The
+   backend combines this with the statistics into a ranking of at most ten players.
+5. Claude writes the rationales from the statistics and report passages of these players. The backend
+   rejects those that refer to other evidence or state other numbers.
+6. The frontend shows how the query was understood, and the shortlist with its evidence.
+
+Before both requests to Claude, the backend reserves their highest cost from the daily budget, which is
+kept in Postgres. Exploring traits only reads from Postgres. The
+[specification](docs/specs/mvp.md#how-search-works) explains the steps in detail.
+
 ## Local setup
 
 You need Docker with Compose, [uv](https://docs.astral.sh/uv/) and Node.js 24.
@@ -103,10 +144,9 @@ state how much it may cost.
 `--max-cost` is in US dollars and applies to one run. Failed requests are not repeated
 automatically, and one that Claude may have billed without an answer counts with the most that it can
 cost. Every report is saved as soon as it is finished, so after an interruption, run the same command
-again: it only asks for what is missing. A report
-becomes outdated, and is generated again, when an import changes the profile it describes. To discard
-reports, for example after changing the instructions for Claude, delete them from the table
-`synthetic_report`.
+again: it only asks for what is missing. A report becomes outdated, and is generated again, when an
+import changes the profile it describes. To discard reports, for example after changing the
+instructions for Claude, delete them from the table `synthetic_report`.
 
 ### Searching
 
