@@ -1,0 +1,210 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "{\"scouting_query\": \"Goalkeeper between 25 and 30 years old who saves a large share of the shots on his goal.\", \"wanted_style\": \"He is a reliable shot-stopper who saves a large share of the shots on his goal.\", \"wanted_statistics\": {\"save_rate\": \"high\", \"goals_conceded_per_90\": \"low\"}, \"players\": [{\"player\": 1, \"position\": \"goalkeeper\", \"evidence\": {\"1.save_rate\": \"75.0%, percentile 87\", \"1.goals_conceded_per_90\": \"0.53 per 90 minutes, percentile 0\", \"1.passage_1\": \"As a shot-stopper, the goalkeeper saves a high share of the shots he faces, with a save rate of 75.0% (87th percentile). He makes few saves per game, only 1.59 per 90 minutes (0th percentile), which is very low for the position.\", \"1.passage_2\": \"He concedes very few goals, with 0.53 goals conceded per 90 minutes (0th percentile). That is among the lowest figures for goalkeepers in his position.\", \"1.passage_3\": \"With the ball at his feet he is very reliable in build-up play. His pass accuracy of 90.4% (94th percentile) is very high, although his volume of 18.35 passes per 90 minutes (49th percentile) is average.\", \"1.passage_4\": \"He plays few long passes, 5.76 per 90 minutes (14th percentile), which is low. Those that he does play are accurate, with a long pass accuracy of 70.4% (80th percentile).\"}}, {\"player\": 2, \"position\": \"goalkeeper\", \"evidence\": {\"2.save_rate\": \"76.6%, percentile 90\", \"2.goals_conceded_per_90\": \"1.06 per 90 minutes, percentile 17\", \"2.passage_1\": \"As a shot-stopper, the goalkeeper stands out with a save rate of 76.6% (90th percentile), which is very high for the position. He makes 3.47 saves per 90 minutes (68th percentile), an average volume.\", \"2.passage_2\": \"He concedes 1.06 goals per 90 minutes (17th percentile), a low figure, which is a good result for a goalkeeper.\", \"2.passage_3\": \"In distribution he is very active. He plays 25.09 passes per 90 minutes (88th percentile) and 14.18 long passes per 90 minutes (97th percentile), a very high number of long balls. He completes 71.0% of his long passes (84th percentile), which is high. His overall pass accuracy of 82.8% (41st percentile) is average.\", \"2.passage_4\": \"He leaves his goal line 1.62 times per 90 minutes (50th percentile), which is average for the position.\"}}, {\"player\": 3, \"position\": \"goalkeeper\", \"evidence\": {\"3.save_rate\": \"76.0%, percentile 88\", \"3.goals_conceded_per_90\": \"1.18 per 90 minutes, percentile 27\", \"3.passage_1\": \"As a shot-stopper, the goalkeeper stands out. He saves 76.0% of the shots he faces (88th percentile) and makes 3.74 saves per 90 minutes (81st percentile), both high for the position.\", \"3.passage_2\": \"He concedes 1.18 goals per 90 minutes (27th percentile), which is a low figure for a goalkeeper and a good one, since low is better for this statistic.\", \"3.passage_3\": \"In distribution he is involved a lot, with 21.79 passes per 90 minutes (70th percentile). His long passing is reliable, with an accuracy of 69.8% (76th percentile), while his volume of long passes, 10.03 per 90 minutes (68th percentile), is average.\", \"3.passage_4\": \"His overall pass accuracy of 85.0% (58th percentile) is average. His goalkeeper exits are also average, at 1.5 per 90 minutes (47th percentile).\"}}, {\"player\": 4, \"position\": \"goalkeeper\", \"evidence\": {\"4.save_rate\": \"74.1%, percentile 81\", \"4.goals_conceded_per_90\": \"1.04 per 90 minutes, percentile 16\", \"4.passage_1\": \"As a shot-stopper, the goalkeeper has a high save rate of 74.1% (81st percentile). His 1.04 goals conceded per 90 minutes (16th percentile) is low, which is a good return for a goalkeeper. The 2.98 saves per 90 minutes (38th percentile) is average.\", \"4.passage_2\": \"In build-up play he is reliable with the ball at his feet. His pass accuracy of 88.1% (85th percentile) is high, while his 17.87 passes per 90 minutes (44th percentile) is average for the position.\", \"4.passage_3\": \"He plays few long passes, only 5.9 per 90 minutes (15th percentile), which is low. His long pass accuracy of 67.6% (60th percentile) is average.\", \"4.passage_4\": \"He is an active goalkeeper off his line, with 1.97 exits per 90 minutes (80th percentile), which is high for the position.\"}}, {\"player\": 5, \"position\": \"goalkeeper\", \"evidence\": {\"5.save_rate\": \"73.2%, percentile 76\", \"5.goals_conceded_per_90\": \"1.44 per 90 minutes, percentile 57\", \"5.passage_1\": \"As a shot-stopper he stands out. He makes 3.94 saves per 90 minutes (91st percentile), which is very high for a goalkeeper, and his save rate of 73.2% (76th percentile) is also high.\", \"5.passage_2\": \"He is very involved in build-up play. He plays 30.7 passes per 90 minutes (97th percentile) and completes 87.8% of them (81st percentile), so he is reliable in possession.\", \"5.passage_3\": \"He plays a lot of long passes, with 11.03 per 90 minutes (80th percentile). His long pass accuracy of 68.3% (67th percentile) is average.\", \"5.passage_4\": \"He is active off his line, with 1.95 goalkeeper exits per 90 minutes (79th percentile), which is high. His goals conceded figure of 1.44 per 90 minutes (57th percentile) is average.\"}}, {\"player\": 6, \"position\": \"goalkeeper\", \"evidence\": {\"6.save_rate\": \"74.1%, percentile 83\", \"6.goals_conceded_per_90\": \"1.12 per 90 minutes, percentile 24\", \"6.passage_1\": \"The goalkeeper is a strong shot-stopper by rate. He saves 74.1% of the shots he faces (83rd percentile), which is high for the position. His 1.12 goals conceded per 90 minutes (24th percentile) is low, a good value for a goalkeeper.\", \"6.passage_2\": \"He is reliable in short distribution. His pass accuracy is 87.9% (84th percentile), which is high for a goalkeeper, while his 18.94 passes per 90 minutes (55th percentile) is an average volume.\", \"6.passage_3\": \"Long distribution is a clear weakness. He completes 57.2% of his long passes (5th percentile) and plays 4.88 long passes per 90 minutes (8th percentile), both very low for the position.\", \"6.passage_4\": \"He is not very active off his line. He makes 1.26 goalkeeper exits per 90 minutes (25th percentile), which is low.\"}}, {\"player\": 7, \"position\": \"goalkeeper\", \"evidence\": {\"7.save_rate\": \"76.9%, percentile 91\", \"7.goals_conceded_per_90\": \"1.14 per 90 minutes, percentile 25\", \"7.passage_1\": \"As a shot-stopper, the goalkeeper stands out. His save rate is 76.9% (91st percentile) and he makes 3.78 saves per 90 minutes (85th percentile), both high for the position.\", \"7.passage_2\": \"He concedes 1.14 goals per 90 minutes (25th percentile), which is low, and low is good for this statistic.\", \"7.passage_3\": \"His distribution over long distances is a strength. He completes 68.9% of his long passes (71st percentile), a high value, while he plays 10.08 long passes per 90 minutes (69th percentile), which is average.\", \"7.passage_4\": \"In general passing he is average: 82.8% pass accuracy (42nd percentile) and 19.22 passes per 90 minutes (58th percentile). His goalkeeper exits are also average at 1.59 per 90 minutes (50th percentile).\"}}, {\"player\": 8, \"position\": \"goalkeeper\", \"evidence\": {\"8.save_rate\": \"68.2%, percentile 34\", \"8.goals_conceded_per_90\": \"0.74 per 90 minutes, percentile 4\", \"8.passage_1\": \"As a shot-stopper the goalkeeper makes 1.58 saves per 90 minutes (0th percentile), which is very low for the position. His save rate of 68.2% (34th percentile) is average.\", \"8.passage_2\": \"He concedes 0.74 goals per 90 minutes (4th percentile), a very low figure and a good one, since low is good for this statistic.\", \"8.passage_3\": \"He is reliable in build-up play. He completes 89.5% of his passes (89th percentile) and plays 23.95 passes per 90 minutes (84th percentile), both high for a goalkeeper.\", \"8.passage_4\": \"His long passing is accurate, with a long pass accuracy of 70.3% (80th percentile). He plays 7.79 long passes per 90 minutes (42nd percentile), which is average.\", \"8.passage_5\": \"He is low in activity off his line, with 1.26 goalkeeper exits per 90 minutes (24th percentile).\"}}, {\"player\": 9, \"position\": \"goalkeeper\", \"evidence\": {\"9.save_rate\": \"69.2%, percentile 42\", \"9.goals_conceded_per_90\": \"1.32 per 90 minutes, percentile 43\", \"9.passage_1\": \"With the ball, this goalkeeper is very active in distribution. He plays 26.03 passes per 90 minutes (90th percentile), and his pass accuracy of 87.6% (79th percentile) is high. He is reliable in build-up play.\", \"9.passage_2\": \"He goes long often and does it well. He plays 11.06 long passes per 90 minutes (82nd percentile), and 75.3% of them are accurate (97th percentile), a very high figure for a goalkeeper.\", \"9.passage_3\": \"As a shot-stopper he is average. He makes 2.97 saves per 90 minutes (36th percentile) with a save rate of 69.2% (42nd percentile), and concedes 1.32 goals per 90 minutes (43rd percentile).\", \"9.passage_4\": \"His activity off the line is average, at 1.76 goalkeeper exits per 90 minutes (66th percentile).\"}}, {\"player\": 10, \"position\": \"goalkeeper\", \"evidence\": {\"10.save_rate\": \"74.1%, percentile 82\", \"10.goals_conceded_per_90\": \"1.36 per 90 minutes, percentile 47\", \"10.passage_1\": \"As a shot-stopper, the goalkeeper stands out. He makes 3.91 saves per 90 minutes (90th percentile) and saves 74.1% of the shots he faces (82nd percentile), both high for the position.\", \"10.passage_2\": \"His long distribution is very accurate. He completes 74.8% of his long passes (95th percentile), a very high value, while the number of long passes, 9.36 per 90 minutes (60th percentile), is average.\", \"10.passage_3\": \"In short build-up play he is less involved. He attempts 13.09 passes per 90 minutes (4th percentile), a very low volume, and his overall pass accuracy of 80.6% (25th percentile) is low for a goalkeeper.\", \"10.passage_4\": \"Results on goals conceded and sweeping are average. He concedes 1.36 goals per 90 minutes (47th percentile) and makes 1.73 exits per 90 minutes (61st percentile).\"}}]}",
+  "answer": {
+    "rationales": [
+      {
+        "player": 1,
+        "claims": [
+          {
+            "text": "He saves a high share of the shots on his goal.",
+            "evidence": [
+              "1.save_rate",
+              "1.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes very few goals for a goalkeeper.",
+            "evidence": [
+              "1.goals_conceded_per_90",
+              "1.passage_2"
+            ]
+          },
+          {
+            "text": "He makes very few saves per game.",
+            "evidence": [
+              "1.passage_1"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "claims": [
+          {
+            "text": "His save rate is very high for the position.",
+            "evidence": [
+              "2.save_rate",
+              "2.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes few goals.",
+            "evidence": [
+              "2.goals_conceded_per_90",
+              "2.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "claims": [
+          {
+            "text": "He saves a high share of the shots he faces.",
+            "evidence": [
+              "3.save_rate",
+              "3.passage_1"
+            ]
+          },
+          {
+            "text": "His goals conceded figure is low.",
+            "evidence": [
+              "3.goals_conceded_per_90",
+              "3.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "claims": [
+          {
+            "text": "He has a high save rate.",
+            "evidence": [
+              "4.save_rate",
+              "4.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes few goals.",
+            "evidence": [
+              "4.goals_conceded_per_90",
+              "4.passage_1"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "claims": [
+          {
+            "text": "His save rate is high and he makes many saves per game.",
+            "evidence": [
+              "5.save_rate",
+              "5.passage_1"
+            ]
+          },
+          {
+            "text": "His goals conceded figure is only average.",
+            "evidence": [
+              "5.goals_conceded_per_90",
+              "5.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "claims": [
+          {
+            "text": "He saves a high share of the shots he faces.",
+            "evidence": [
+              "6.save_rate",
+              "6.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes few goals.",
+            "evidence": [
+              "6.goals_conceded_per_90",
+              "6.passage_1"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "claims": [
+          {
+            "text": "His save rate is very high and he makes many saves.",
+            "evidence": [
+              "7.save_rate",
+              "7.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes few goals.",
+            "evidence": [
+              "7.goals_conceded_per_90",
+              "7.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "claims": [
+          {
+            "text": "His save rate is only average, so he does not fully match the query.",
+            "evidence": [
+              "8.save_rate",
+              "8.passage_1"
+            ]
+          },
+          {
+            "text": "He concedes very few goals.",
+            "evidence": [
+              "8.goals_conceded_per_90",
+              "8.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "claims": [
+          {
+            "text": "His save rate is average rather than high.",
+            "evidence": [
+              "9.save_rate",
+              "9.passage_3"
+            ]
+          },
+          {
+            "text": "His goals conceded figure is average.",
+            "evidence": [
+              "9.goals_conceded_per_90",
+              "9.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 10,
+        "claims": [
+          {
+            "text": "He saves a high share of the shots he faces and makes many saves.",
+            "evidence": [
+              "10.save_rate",
+              "10.passage_1"
+            ]
+          },
+          {
+            "text": "His goals conceded figure is average.",
+            "evidence": [
+              "10.goals_conceded_per_90",
+              "10.passage_4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 5038,
+    "output_tokens": 1016,
+    "cost_usd": "0.0366378"
+  }
+}

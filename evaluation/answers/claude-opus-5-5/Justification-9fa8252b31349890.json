@@ -1,0 +1,224 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "{\"scouting_query\": \"Stürmer, der viele Tore schießt. Er soll schnell sein und höchstens 20 Millionen Euro kosten.\", \"wanted_style\": \"He is a prolific goalscorer who gets into scoring positions often and finishes his chances reliably.\", \"wanted_statistics\": {\"goals_per_90\": \"high\", \"shots_per_90\": \"high\", \"shot_accuracy\": \"high\"}, \"players\": [{\"player\": 1, \"position\": \"forward\", \"evidence\": {\"1.goals_per_90\": \"0.88 per 90 minutes, percentile 97\", \"1.shots_per_90\": \"2.88 per 90 minutes, percentile 77\", \"1.shot_accuracy\": \"52.6%, percentile 91\", \"1.passage_1\": \"The forward is a prolific finisher. He scores 0.88 goals per 90 minutes (97th percentile) and takes 2.88 shots per 90 minutes (77th percentile). His shot accuracy of 52.6% (91st percentile) is very high.\", \"1.passage_2\": \"He is not involved much in build-up play. He makes 12.71 passes per 90 minutes (1st percentile) and 1.0 progressive passes per 90 minutes (12th percentile). His long passing is low, with 0.52 long passes per 90 minutes (29th percentile) at an accuracy of 41.2% (20th percentile).\", \"1.passage_3\": \"He creates little for others. He has 0.03 assists per 90 minutes (16th percentile) and crosses rarely, with 0.55 crosses per 90 minutes (15th percentile) at an accuracy of 22.2% (26th percentile). His 0.39 key passes per 90 minutes (62nd percentile) are average.\", \"1.passage_4\": \"He rarely takes on defenders. He attempts 0.61 dribbles per 90 minutes (6th percentile) with a success rate of 50.0% (8th percentile).\", \"1.passage_5\": \"His defensive activity is low, with 1.03 defensive duels per 90 minutes (0th percentile) and 1.12 interceptions per 90 minutes (8th percentile). He commits 0.52 fouls per 90 minutes (4th percentile). In the air he wins 43.8% of his duels (74th percentile).\"}}, {\"player\": 2, \"position\": \"forward\", \"evidence\": {\"2.goals_per_90\": \"0.67 per 90 minutes, percentile 91\", \"2.shots_per_90\": \"3.73 per 90 minutes, percentile 95\", \"2.shot_accuracy\": \"39.8%, percentile 45\", \"2.passage_1\": \"As a finisher he is very productive. He scores 0.67 goals per 90 minutes (91st percentile) and takes 3.73 shots per 90 minutes (95th percentile), a very high volume. His shot accuracy of 39.8% (45th percentile) is average.\", \"2.passage_2\": \"He creates a lot of chances for others. He provides 0.3 assists per 90 minutes (94th percentile) and 0.94 key passes per 90 minutes (92nd percentile). He also plays 1.97 through balls per 90 minutes (95th percentile) and crosses a lot, with 4.34 crosses per 90 minutes (97th percentile).\", \"2.passage_3\": \"He is heavily involved in build-up play, with 50.27 passes per 90 minutes (98th percentile) and 7.01 progressive passes per 90 minutes (97th percentile). He also plays 3.43 long passes per 90 minutes (96th percentile).\", \"2.passage_4\": \"He dribbles often, with 3.52 dribbles per 90 minutes (89th percentile) and 1.49 accelerations per 90 minutes (84th percentile). Defensively he is active on the ground, with 2.46 interceptions per 90 minutes (71st percentile) and a defensive duel win rate of 28.6% (78th percentile). In the air he is weak: 1.55 aerial duels per 90 minutes (11th percentile) and a win rate of 28.6% (24th percentile).\"}}, {\"player\": 3, \"position\": \"forward\", \"evidence\": {\"3.goals_per_90\": \"0.41 per 90 minutes, percentile 65\", \"3.shots_per_90\": \"2.98 per 90 minutes, percentile 82\", \"3.shot_accuracy\": \"52.1%, percentile 90\", \"3.passage_1\": \"He shoots often, with 2.98 shots per 90 minutes (82nd percentile), and he is very accurate, with a shot accuracy of 52.1% (90th percentile). His goals output is 0.41 per 90 minutes (65th percentile).\", \"3.passage_2\": \"He creates little for others. He has 0.2 key passes per 90 minutes (24th percentile) and a cross accuracy of 18.4% (12th percentile). His pass accuracy of 72.2% (22nd percentile) is low.\", \"3.passage_3\": \"On the ball he is secure. He succeeds with 78.1% of his dribbles (92nd percentile) and has 0.12 dangerous losses per 90 minutes (85th percentile). He has 0.25 accelerations per 90 minutes (13th percentile).\", \"3.passage_4\": \"He is strong in the air, with 7.15 aerial duels per 90 minutes (71st percentile) and a win rate of 51.0% (90th percentile). He wins 18.9% of his defensive duels (28th percentile) and commits 2.29 fouls per 90 minutes (87th percentile).\"}}, {\"player\": 4, \"position\": \"forward\", \"evidence\": {\"4.goals_per_90\": \"0.51 per 90 minutes, percentile 80\", \"4.shots_per_90\": \"3.16 per 90 minutes, percentile 87\", \"4.shot_accuracy\": \"39.4%, percentile 43\", \"4.passage_1\": \"He is a high-volume shooter and scorer for a forward, with 3.16 shots per 90 minutes (87th percentile) and 0.51 goals per 90 minutes (80th percentile). His shot accuracy of 39.4% (43rd percentile) is average.\", \"4.passage_2\": \"He creates few chances for others. He has 0.19 key passes per 90 minutes (21st percentile), which is low. His 0.13 assists per 90 minutes (61st percentile) are average.\", \"4.passage_3\": \"He is reliable in build-up play. His pass accuracy is 81.5% (87th percentile) and his long pass accuracy is 64.4% (80th percentile), with 1.44 long passes per 90 minutes (76th percentile).\", \"4.passage_4\": \"Crossing is a weakness. He has 0.8 crosses per 90 minutes (26th percentile) and a cross accuracy of 16.0% (6th percentile).\", \"4.passage_5\": \"He is not very active in duels, with 2.97 defensive duels per 90 minutes (23rd percentile) and 1.47 aerial duels per 90 minutes (10th percentile). He commits very few fouls, 0.54 per 90 minutes (4th percentile).\"}}, {\"player\": 5, \"position\": \"forward\", \"evidence\": {\"5.goals_per_90\": \"0.6 per 90 minutes, percentile 88\", \"5.shots_per_90\": \"2.41 per 90 minutes, percentile 58\", \"5.shot_accuracy\": \"38.3%, percentile 37\", \"5.passage_1\": \"As a finisher he scores a lot, with 0.6 goals per 90 minutes (88th percentile). His shot volume is average at 2.41 shots per 90 minutes, so the goal return stands out against the number of attempts. He also has 0.52 key passes per 90 minutes (74th percentile), which is high.\", \"5.passage_2\": \"He gives little as a provider beyond that, with 0.04 assists per 90 minutes (20th percentile) and 0.24 through balls per 90 minutes (9th percentile), both low.\", \"5.passage_3\": \"In build-up play he is not reliable on the ball. His pass accuracy is 70.0% (13th percentile), and he plays 1.25 progressive passes per 90 minutes (25th percentile), which is low.\", \"5.passage_4\": \"He rarely dribbles. He attempts 1.13 dribbles per 90 minutes (26th percentile) with a success rate of 34.8% (0th percentile), and makes 0.08 accelerations per 90 minutes (2nd percentile). He loses the ball in dangerous areas 0.0 times per 90 minutes (0th percentile).\", \"5.passage_5\": \"Defensively he is very active for a forward, with 3.34 interceptions per 90 minutes (92nd percentile) and 1.17 clearances per 90 minutes (95th percentile). He is involved in a lot of aerial duels, 10.61 per 90 minutes (86th percentile). He commits few fouls, 0.68 per 90 minutes (9th percentile).\"}}, {\"player\": 6, \"position\": \"forward\", \"evidence\": {\"6.goals_per_90\": \"0.46 per 90 minutes, percentile 71\", \"6.shots_per_90\": \"3.2 per 90 minutes, percentile 88\", \"6.shot_accuracy\": \"40.0%, percentile 45\", \"6.passage_1\": \"As a forward he is a high-volume shooter, with 3.2 shots per 90 minutes (88th percentile). His goal output is also high at 0.46 goals per 90 minutes (71st percentile). His shot accuracy of 40.0% (45th percentile) is average.\", \"6.passage_2\": \"He creates little for teammates. He makes 0.11 key passes per 90 minutes (8th percentile) and 0.07 assists per 90 minutes (35th percentile). He crosses rarely, with 0.64 crosses per 90 minutes (19th percentile), and a cross accuracy of 16.7% (7th percentile).\", \"6.passage_3\": \"He is a weak dribbler. He attempts 0.64 dribbles per 90 minutes (8th percentile) and succeeds with 33.3% (0th percentile). He makes 0.32 accelerations per 90 minutes (23rd percentile). He has 0.0 dangerous losses per 90 minutes (0th percentile).\", \"6.passage_4\": \"He is strong in the air and in defensive actions. He has 8.41 aerial duels per 90 minutes (77th percentile) and wins 52.1% of them (92nd percentile). He records 3.62 interceptions per 90 minutes (96th percentile) and 1.38 clearances per 90 minutes (98th percentile). He commits few fouls, 0.67 per 90 minutes (9th percentile). He is reliable with long passes: 2.09 per 90 minutes (88th percentile) at 64.4% accuracy (79th percentile).\"}}, {\"player\": 7, \"position\": \"forward\", \"evidence\": {\"7.goals_per_90\": \"0.36 per 90 minutes, percentile 57\", \"7.shots_per_90\": \"2.97 per 90 minutes, percentile 81\", \"7.shot_accuracy\": \"26.5%, percentile 5\", \"7.passage_1\": \"As a finisher, this forward takes a lot of shots, with 2.97 shots per 90 minutes (81st percentile). His shot accuracy is very low at 26.5% (5th percentile). His goal output of 0.36 goals per 90 minutes (57th percentile) is average.\", \"7.passage_2\": \"He is a major presence in aerial play, with 13.27 aerial duels per 90 minutes (94th percentile). He wins 39.6% of them (58th percentile), which is average.\", \"7.passage_3\": \"In build-up play he is very limited. He makes 12.36 passes per 90 minutes (1st percentile) with a pass accuracy of 69.6% (11th percentile). He plays 0.48 progressive passes per 90 minutes (0th percentile) and 0.12 long passes per 90 minutes (2nd percentile). He also has 0.0 dangerous losses per 90 minutes (0th percentile).\", \"7.passage_4\": \"On the ball he offers little creativity and dribbling. He attempts 1.03 dribbles per 90 minutes (22nd percentile) with a success rate of 57.1% (24th percentile). He crosses rarely, with 0.55 crosses per 90 minutes (14th percentile), and plays 0.36 through balls per 90 minutes (20th percentile).\", \"7.passage_5\": \"Defensively he commits 2.12 fouls per 90 minutes (82nd percentile) and makes 0.42 sliding tackles per 90 minutes (70th percentile). He has 1.21 interceptions per 90 minutes (11th percentile).\"}}, {\"player\": 8, \"position\": \"forward\", \"evidence\": {\"8.goals_per_90\": \"0.34 per 90 minutes, percentile 53\", \"8.shots_per_90\": \"1.42 per 90 minutes, percentile 9\", \"8.shot_accuracy\": \"40.5%, percentile 48\", \"8.passage_1\": \"He is a forward who rarely shoots, with 1.42 shots per 90 minutes (9th percentile). His goals per 90 minutes are average at 0.34 (53rd percentile), and his shot accuracy of 40.5% (48th percentile) is also average.\", \"8.passage_2\": \"He is a strong aerial presence. He has 12.47 aerial duels per 90 minutes (91st percentile) and wins 48.0% of them (85th percentile). He also has 0.76 clearances per 90 minutes (82nd percentile).\", \"8.passage_3\": \"He rarely crosses, with 0.31 crosses per 90 minutes (4th percentile). He takes on few runs with the ball, with 0.19 accelerations per 90 minutes (10th percentile), and his dribble success rate is low at 54.5% (16th percentile). He has 0.0 dangerous losses per 90 minutes (0th percentile).\", \"8.passage_4\": \"His defensive work shows in some areas. He wins 30.2% of his defensive duels (84th percentile) and makes 0.5 sliding tackles per 90 minutes (75th percentile). He commits 2.07 fouls per 90 minutes (80th percentile), which is high.\"}}, {\"player\": 9, \"position\": \"forward\", \"evidence\": {\"9.goals_per_90\": \"0.24 per 90 minutes, percentile 34\", \"9.shots_per_90\": \"3.25 per 90 minutes, percentile 89\", \"9.shot_accuracy\": \"34.5%, percentile 19\", \"9.passage_1\": \"As a finisher, this forward shoots a lot, with 3.25 shots per 90 minutes (89th percentile). His shot accuracy is low at 34.5% (19th percentile), and his goals come to 0.24 per 90 minutes (34th percentile), which is average.\", \"9.passage_2\": \"He is reliable in build-up play. He makes 39.92 passes per 90 minutes (90th percentile) with a pass accuracy of 81.1% (84th percentile). He also plays 3.84 progressive passes per 90 minutes (80th percentile) and 1.12 through balls (75th percentile).\", \"9.passage_3\": \"He crosses a lot, with 2.66 crosses per 90 minutes (81st percentile), though only 24.4% (38th percentile) of them are accurate, which is average. His 0.24 key passes per 90 minutes (30th percentile) are average.\", \"9.passage_4\": \"He is a strong dribbler. He completes 79.4% of his dribbles (94th percentile) and makes 2.24 accelerations per 90 minutes (95th percentile).\", \"9.passage_5\": \"Aerially he is weak: 1.24 aerial duels per 90 minutes (8th percentile) and a win rate of 4.8% (0th percentile). He commits very few fouls, 0.41 per 90 minutes (2nd percentile), and makes 2.6 interceptions per 90 minutes (76th percentile).\"}}, {\"player\": 10, \"position\": \"forward\", \"evidence\": {\"10.goals_per_90\": \"0.25 per 90 minutes, percentile 37\", \"10.shots_per_90\": \"1.69 per 90 minutes, percentile 18\", \"10.shot_accuracy\": \"44.4%, percentile 64\", \"10.passage_1\": \"As a finisher he shoots rarely, with 1.69 shots per 90 minutes (18th percentile). His shot accuracy of 44.4% (64th percentile) and 0.25 goals per 90 minutes (37th percentile) are average for a forward.\", \"10.passage_2\": \"He creates little for teammates. He makes 0.13 key passes per 90 minutes (11th percentile) and 0.38 through balls per 90 minutes (21st percentile), both low. He crosses very rarely, with 0.19 crosses per 90 minutes (1st percentile). His 0.13 assists per 90 minutes (60th percentile) are average.\", \"10.passage_3\": \"He is very reliable in possession, with a pass accuracy of 84.4% (96th percentile) and no dangerous losses, 0.0 per 90 minutes (0th percentile). His passing volume is low, at 19.67 passes per 90 minutes (29th percentile), with 1.0 progressive passes per 90 minutes (12th percentile) and 0.19 long passes per 90 minutes (4th percentile). He dribbles rarely, with 0.69 dribbles per 90 minutes (10th percentile).\", \"10.passage_4\": \"He is a strong presence in the air, with 7.01 aerial duels per 90 minutes (70th percentile) and a win rate of 51.6% (91st percentile). He clears the ball often, with 0.94 clearances per 90 minutes (88th percentile), and commits many fouls, 2.13 per 90 minutes (82nd percentile). On the ground he wins very few defensive duels, with a rate of 9.1% (1st percentile).\"}}]}",
+  "answer": {
+    "rationales": [
+      {
+        "player": 1,
+        "claims": [
+          {
+            "text": "Er erzielt sehr viele Tore pro neunzig Minuten.",
+            "evidence": [
+              "1.goals_per_90"
+            ]
+          },
+          {
+            "text": "Er schießt oft und mit hoher Genauigkeit.",
+            "evidence": [
+              "1.shots_per_90",
+              "1.shot_accuracy"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "claims": [
+          {
+            "text": "Er trifft häufig und gibt sehr viele Schüsse ab.",
+            "evidence": [
+              "2.goals_per_90",
+              "2.shots_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussgenauigkeit liegt nur im Durchschnitt.",
+            "evidence": [
+              "2.shot_accuracy"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "claims": [
+          {
+            "text": "Er schießt oft und sehr genau.",
+            "evidence": [
+              "3.shots_per_90",
+              "3.shot_accuracy"
+            ]
+          },
+          {
+            "text": "Seine Torquote ist durchschnittlich.",
+            "evidence": [
+              "3.goals_per_90"
+            ]
+          },
+          {
+            "text": "Er hat wenige Antritte.",
+            "evidence": [
+              "3.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "claims": [
+          {
+            "text": "Er erzielt viele Tore und schießt häufig.",
+            "evidence": [
+              "4.goals_per_90",
+              "4.shots_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussgenauigkeit ist durchschnittlich.",
+            "evidence": [
+              "4.shot_accuracy"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "claims": [
+          {
+            "text": "Er erzielt viele Tore.",
+            "evidence": [
+              "5.goals_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussanzahl und Schussgenauigkeit sind durchschnittlich.",
+            "evidence": [
+              "5.shots_per_90",
+              "5.shot_accuracy"
+            ]
+          },
+          {
+            "text": "Er hat sehr wenige Antritte.",
+            "evidence": [
+              "5.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "claims": [
+          {
+            "text": "Er schießt häufig und erzielt viele Tore.",
+            "evidence": [
+              "6.shots_per_90",
+              "6.goals_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussgenauigkeit ist durchschnittlich.",
+            "evidence": [
+              "6.shot_accuracy"
+            ]
+          },
+          {
+            "text": "Er hat wenige Antritte.",
+            "evidence": [
+              "6.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "claims": [
+          {
+            "text": "Er gibt viele Schüsse ab.",
+            "evidence": [
+              "7.shots_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussgenauigkeit ist niedrig und seine Torquote durchschnittlich.",
+            "evidence": [
+              "7.shot_accuracy",
+              "7.goals_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "claims": [
+          {
+            "text": "Er schießt selten.",
+            "evidence": [
+              "8.shots_per_90"
+            ]
+          },
+          {
+            "text": "Torquote und Schussgenauigkeit sind durchschnittlich.",
+            "evidence": [
+              "8.goals_per_90",
+              "8.shot_accuracy"
+            ]
+          },
+          {
+            "text": "Er hat wenige Antritte.",
+            "evidence": [
+              "8.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "claims": [
+          {
+            "text": "Er gibt viele Schüsse ab.",
+            "evidence": [
+              "9.shots_per_90"
+            ]
+          },
+          {
+            "text": "Seine Schussgenauigkeit ist niedrig und seine Torquote durchschnittlich.",
+            "evidence": [
+              "9.shot_accuracy",
+              "9.goals_per_90"
+            ]
+          },
+          {
+            "text": "Er hat viele Antritte.",
+            "evidence": [
+              "9.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 10,
+        "claims": [
+          {
+            "text": "Er schießt selten.",
+            "evidence": [
+              "10.shots_per_90"
+            ]
+          },
+          {
+            "text": "Torquote und Schussgenauigkeit sind durchschnittlich.",
+            "evidence": [
+              "10.goals_per_90",
+              "10.shot_accuracy"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 7041,
+    "output_tokens": 1263,
+    "cost_usd": "0.0495898"
+  }
+}

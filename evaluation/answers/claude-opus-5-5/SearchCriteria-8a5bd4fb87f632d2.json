@@ -1,0 +1,39 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Linksverteidiger unter 23, der viel flankt und im Spielaufbau sicher ist.\"",
+  "answer": {
+    "positions": [
+      "left_back"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": 22,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He crosses a lot and is reliable in build-up play.",
+    "statistics": [
+      {
+        "statistic": "crosses_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dangerous_losses_per_90",
+        "preferred": "low"
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 2805,
+    "output_tokens": 189,
+    "cost_usd": "0.0044968"
+  }
+}

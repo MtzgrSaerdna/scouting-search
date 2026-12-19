@@ -1,0 +1,43 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Left-back under 23 who crosses a lot and is comfortable in build-up play.\"",
+  "answer": {
+    "positions": [
+      "left_back"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": 22,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He crosses a lot and is comfortable and reliable in build-up play.",
+    "statistics": [
+      {
+        "statistic": "crosses_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "pass_accuracy",
+        "preferred": "high"
+      },
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 2798,
+    "output_tokens": 215,
+    "cost_usd": "0.018256"
+  }
+}

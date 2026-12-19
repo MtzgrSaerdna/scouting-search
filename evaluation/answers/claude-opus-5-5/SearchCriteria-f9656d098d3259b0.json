@@ -1,0 +1,40 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Außenverteidiger mit starkem linken Fuß, der oft ins Dribbling geht und sich meistens durchsetzt.\"",
+  "answer": {
+    "positions": [
+      "left_back",
+      "right_back"
+    ],
+    "competitions": [],
+    "feet": [
+      "left"
+    ],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He dribbles often and usually succeeds in getting past his opponent.",
+    "statistics": [
+      {
+        "statistic": "dribbles_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dribble_success_rate",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": [
+      "starker linker Fuß (nur als Linksfuß gefiltert)"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2816,
+    "output_tokens": 199,
+    "cost_usd": "0.0047408"
+  }
+}

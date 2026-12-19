@@ -5,8 +5,8 @@ The result is a ranked shortlist in which every claim is backed by a statistic o
 
 The project is being built in steps. So far, player profiles can be imported, synthetic reports can be
 generated and embedded, players can be searched, and their strengths and weaknesses can be explored as
-a graph. The quality of the whole search and of the strengths and weaknesses has not been measured
-yet, see [Evaluation](#evaluation). See also the [MVP specification](docs/specs/mvp.md), the
+a graph. The quality of the search has been [measured](#evaluation), that of the strengths and weaknesses
+not yet. See also the [MVP specification](docs/specs/mvp.md), the
 [glossary](GLOSSARY.md) and the [architecture decisions](docs/adr/).
 
 ## Structure
@@ -237,13 +237,26 @@ that use statistics and master data, but neither the ranking nor the reports.
 
 ### Results
 
-**Whole search: not measured yet.** It needs Claude, and the maintainer has to review the expected
-results first. What follows here then: criteria accuracy, recall@10, evidence validity and the language
-gap, with the model and the date.
+**Whole search**, measured on 2026-12-19 with Claude Opus 5.5, after the maintainer had reviewed the
+expected results. The ranking is untuned. The run cost $1.11.
 
-**Ranking alone, preliminary.** This uses the criteria of the evaluation set instead of those that
-Claude would extract, so it says nothing about understanding queries, about rationales or about German.
-The ranking is untuned, and the expected results are unreviewed.
+| | English | German | Language gap |
+|---|---|---|---|
+| Criteria accuracy: queries with all filters right and none added | 11 of 11 | 11 of 11 | 0 |
+| Unsupported wishes reported as not applied | 7 of 7 | 7 of 7 | 0 |
+| Statistics of the rule chosen | 19 of 19 | 19 of 19 | 0 |
+| Mean recall@10 of the 10 queries with expected players | 71% | 74% | +4 points |
+| Shortlist stays empty if no player matches | 1 of 1 | 1 of 1 | 0 |
+| Evidence validity: rationales accepted | 99 of 100 | 100 of 100 | +1 point |
+
+The language gap is German minus English, computed before rounding. It comes from two queries, so it does
+not show that German works better. Of the players that either language finds, both find 75%.
+
+Evidence validity covers references and numbers only. No person has judged yet whether the evidence
+supports the words of the claims.
+
+**Ranking alone.** This uses the criteria of the evaluation set instead of those that Claude extracts, to
+compare the ranking with simpler ones.
 
 | Mean recall@10 of the 10 queries with expected players | |
 |---|---|
@@ -289,6 +302,11 @@ with a low number of crosses as evidence would pass. A person has to judge that.
 
 ### Weaknesses and limits
 
+- **The ranking is the weakest part.** Claude understood every query, but about a quarter of the expected
+  players are missing from the shortlists. The left-footed full-back who dribbles is worst, with a recall
+  of 44% in both languages, close to the 37% of a random order.
+- **The wording of a query changes the shortlist.** For the goalkeeper who is involved in the build-up,
+  recall is 44% in English and 67% in German, although the filters are the same.
 - **Recall is optimistic.** In every query, the rule and the ranking share statistics, so the expected
   players have an advantage by construction. Claude may choose other statistics. The result by report
   similarity avoids this only in part, because the reports restate the same statistics.
