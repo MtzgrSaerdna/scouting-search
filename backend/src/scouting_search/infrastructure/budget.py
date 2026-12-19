@@ -59,15 +59,18 @@ class BudgetedLanguageModel:
         cost = cost_usd * EUR_PER_USD
         with psycopg.connect(self._database_url) as connection:
             # One statement that locks the row, so that simultaneous requests wait for each other.
-            reserved = cost <= self._budget and connection.execute(
-                """
+            reserved = (
+                cost <= self._budget
+                and connection.execute(
+                    """
                 INSERT INTO language_model_spending AS spending VALUES (%(day)s, %(cost)s)
                 ON CONFLICT (day) DO UPDATE SET spent_eur = spending.spent_eur + %(cost)s
                 WHERE spending.spent_eur + %(cost)s <= %(budget)s
                 RETURNING 1
                 """,
-                {"day": day, "cost": cost, "budget": self._budget},
-            ).fetchone()
+                    {"day": day, "cost": cost, "budget": self._budget},
+                ).fetchone()
+            )
         if not reserved:
             raise BudgetSpent(f"The daily budget of €{self._budget} is spent")
 

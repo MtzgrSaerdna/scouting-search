@@ -169,15 +169,18 @@ _GOALKEEPER = _GOALKEEPING_ONLY | {
 _OUTFIELD = set(Statistic) - _GOALKEEPING_ONLY
 
 
+def statistics_for(position: Position) -> list[Statistic]:
+    """The statistics that a player in this position can have."""
+    relevant = _GOALKEEPER if position is Position.GOALKEEPER else _OUTFIELD
+    return [statistic for statistic in Statistic if statistic in relevant]
+
+
 def measure(
     position: Position, totals: Mapping[Action, int], minutes: int
 ) -> dict[Statistic, float]:
     """The statistics that describe a player in this position, without rounding."""
-    relevant = _GOALKEEPER if position is Position.GOALKEEPER else _OUTFIELD
     values: dict[Statistic, float] = {}
-    for statistic in Statistic:
-        if statistic not in relevant:
-            continue
+    for statistic in statistics_for(position):
         if statistic in _PER_90:
             values[statistic] = totals.get(_PER_90[statistic], 0) * 90 / minutes
         else:
