@@ -1,0 +1,17 @@
+# Local additions: build the images and make Postgres reachable from this machine.
+# This file is never copied to the server.
+services:
+  proxy:
+    build: ./frontend
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        APP_VERSION: ${IMAGE_TAG:-development}
+
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-15432}:5432"
+    # A network without internet access cannot publish ports, so add one that can.
+    networks: [data, web]
