@@ -1,0 +1,38 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Brasilianischer Rechtsaußen unter 30, der viel dribbelt und viele Flanken schlägt.\"",
+  "answer": {
+    "positions": [
+      "forward"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": 29,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He dribbles a lot and delivers many crosses from the wing.",
+    "statistics": [
+      {
+        "statistic": "dribbles_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "crosses_per_90",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": [
+      "brasilianisch",
+      "rechte Seite (Rechtsaußen)"
+    ]
+  },
+  "usage": {
+    "input_tokens": 2811,
+    "output_tokens": 189,
+    "cost_usd": "0.0045208"
+  }
+}

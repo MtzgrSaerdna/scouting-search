@@ -1,0 +1,233 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "{\"scouting_query\": \"Centre-back, at least 1.88 m tall, who dominates in the air.\", \"wanted_style\": \"He dominates in the air and wins most of his aerial duels.\", \"wanted_statistics\": {\"aerial_duels_per_90\": \"high\", \"aerial_duel_win_rate\": \"high\", \"clearances_per_90\": \"high\"}, \"players\": [{\"player\": 1, \"position\": \"centre_back\", \"evidence\": {\"1.aerial_duels_per_90\": \"10.02 per 90 minutes, percentile 100\", \"1.aerial_duel_win_rate\": \"71.2%, percentile 84\", \"1.clearances_per_90\": \"4.78 per 90 minutes, percentile 98\", \"1.passage_1\": \"In the air he is a dominant presence. He contests 10.02 aerial duels per 90 minutes (100th percentile) and wins 71.2% of them (84th percentile), both high for a centre-back.\", \"1.passage_2\": \"He is very active in clearing the danger. He makes 4.78 clearances per 90 minutes (98th percentile) and 7.66 interceptions per 90 minutes (93rd percentile). However, he wins only 34.2% of his defensive duels (20th percentile), which is low.\", \"1.passage_3\": \"In possession he is limited. He attempts 22.58 passes per 90 minutes (0th percentile) with a pass accuracy of 75.8% (1st percentile), both very low. He plays 4.63 progressive passes per 90 minutes (14th percentile) and 4.55 long passes per 90 minutes (22nd percentile), also low, so he is not a reliable build-up player.\", \"1.passage_4\": \"He is a notable shooter for a centre-back, with 0.76 shots per 90 minutes (94th percentile). His creative output is minimal: 0.0 assists per 90 minutes (0th percentile) and 0.15 through balls per 90 minutes (13th percentile).\"}}, {\"player\": 2, \"position\": \"centre_back\", \"evidence\": {\"2.aerial_duels_per_90\": \"6.95 per 90 minutes, percentile 92\", \"2.aerial_duel_win_rate\": \"67.8%, percentile 70\", \"2.clearances_per_90\": \"3.06 per 90 minutes, percentile 54\", \"2.passage_1\": \"He is very active in aerial play. He contests 6.95 aerial duels per 90 minutes (92nd percentile) and wins 67.8% of them (70th percentile), both high for a centre-back.\", \"2.passage_2\": \"On the ground he is busy in defensive duels, with 7.61 per 90 minutes (82nd percentile), and he makes 6.62 interceptions per 90 minutes (71st percentile). He has 0.17 sliding tackles per 90 minutes (8th percentile), which is very low. He commits 1.78 fouls per 90 minutes (98th percentile), very high.\", \"2.passage_3\": \"In build-up play he is not secure with short passing. His pass accuracy is 81.2% (11th percentile) and he plays 34.74 passes per 90 minutes (18th percentile), both low. He does attempt 6.82 long passes per 90 minutes (71st percentile), and 0.62 through balls per 90 minutes (80th percentile) is high.\", \"2.passage_4\": \"He gives some output in attack. His 0.12 key passes per 90 minutes (90th percentile) are very high for the position, and his shot accuracy of 50.0% (88th percentile) is high. He has 0.0 assists per 90 minutes (0th percentile). He loses the ball in dangerous areas 0.21 times per 90 minutes (88th percentile), which is high.\"}}, {\"player\": 3, \"position\": \"centre_back\", \"evidence\": {\"3.aerial_duels_per_90\": \"5.4 per 90 minutes, percentile 71\", \"3.aerial_duel_win_rate\": \"68.8%, percentile 75\", \"3.clearances_per_90\": \"2.88 per 90 minutes, percentile 44\", \"3.passage_1\": \"In the air he is a strong centre-back. He has 5.4 aerial duels per 90 minutes (71st percentile) and wins 68.8% of them (75th percentile), both high for the position.\", \"3.passage_2\": \"On the ground he is less convincing. He has 4.44 defensive duels per 90 minutes (9th percentile) and wins 29.7% of them (6th percentile), both very low. He commits 1.46 fouls per 90 minutes (89th percentile), which is high.\", \"3.passage_3\": \"He is an unusual goal threat for a centre-back. He scores 0.09 goals per 90 minutes (86th percentile) from 0.69 shots per 90 minutes (88th percentile), with a shot accuracy of 40.0% (70th percentile).\", \"3.passage_4\": \"His distribution is safe rather than progressive. He has 5.4 progressive passes per 90 minutes (24th percentile) and 4.53 long passes per 90 minutes (20th percentile), both low. He has 0.0 dangerous losses per 90 minutes (0th percentile), the lowest level, and a pass accuracy of 87.9% (63rd percentile).\", \"3.passage_5\": \"He contributes nothing in chance creation, with 0.0 key passes per 90 minutes (0th percentile) and 0.0 assists per 90 minutes (0th percentile). He also attempts 0.05 dribbles per 90 minutes (11th percentile).\"}}, {\"player\": 4, \"position\": \"centre_back\", \"evidence\": {\"4.aerial_duels_per_90\": \"4.48 per 90 minutes, percentile 49\", \"4.aerial_duel_win_rate\": \"71.4%, percentile 86\", \"4.clearances_per_90\": \"3.45 per 90 minutes, percentile 71\", \"4.passage_1\": \"The centre-back crosses a lot, with 1.48 crosses per 90 minutes (98th percentile). He also has a very high number of key passes, 0.16 per 90 minutes (96th percentile), and a high assist rate of 0.03 per 90 minutes (75th percentile).\", \"4.passage_2\": \"In build-up play he is progressive. He plays 8.87 progressive passes per 90 minutes (84th percentile) and 7.45 long passes per 90 minutes (80th percentile). His pass accuracy of 83.9% (30th percentile) is average.\", \"4.passage_3\": \"In the air he is strong. He wins 71.4% of his aerial duels (86th percentile) and makes 3.45 clearances per 90 minutes (71st percentile). He is weak at sliding tackles, with 0.26 per 90 minutes (17th percentile).\", \"4.passage_4\": \"He shoots often for a centre-back, with 0.58 shots per 90 minutes (81st percentile), but his shot accuracy is low at 16.7% (12th percentile) and he has 0.0 goals per 90 minutes (0th percentile).\"}}, {\"player\": 5, \"position\": \"centre_back\", \"evidence\": {\"5.aerial_duels_per_90\": \"5.34 per 90 minutes, percentile 70\", \"5.aerial_duel_win_rate\": \"59.4%, percentile 27\", \"5.clearances_per_90\": \"3.24 per 90 minutes, percentile 64\", \"5.passage_1\": \"In build-up play the centre-back is a weak passer. He completes 79.3% of his passes (5th percentile) and attempts 25.13 passes per 90 minutes (1st percentile), both very low for the position. He also plays 3.61 progressive passes per 90 minutes (4th percentile), so he rarely moves the ball clearly forward.\", \"5.passage_2\": \"His long passing is unreliable. He attempts 5.87 long passes per 90 minutes (52nd percentile), which is average, but only 44.9% of them (9th percentile) reach a teammate, which is very low.\", \"5.passage_3\": \"In the air he is active but not dominant. He contests 5.34 aerial duels per 90 minutes (70th percentile), which is high, yet he wins 59.4% of them (27th percentile), which is low.\", \"5.passage_4\": \"On the ground he is involved in 6.77 defensive duels per 90 minutes (65th percentile), which is average, but wins 35.7% of them (26th percentile), which is low. He makes 4.97 interceptions per 90 minutes (13th percentile) and 0.23 sliding tackles per 90 minutes (14th percentile), both low. He commits 0.6 fouls per 90 minutes (13th percentile), which is low.\", \"5.passage_5\": \"He offers a little going forward for a centre-back: 0.3 crosses per 90 minutes (74th percentile) and 0.08 key passes per 90 minutes (72nd percentile) are both high. He loses the ball in dangerous areas 0.15 times per 90 minutes (73rd percentile), more often than most.\"}}, {\"player\": 6, \"position\": \"centre_back\", \"evidence\": {\"6.aerial_duels_per_90\": \"6.06 per 90 minutes, percentile 84\", \"6.aerial_duel_win_rate\": \"67.2%, percentile 69\", \"6.clearances_per_90\": \"3.12 per 90 minutes, percentile 58\", \"6.passage_1\": \"He is a centre-back who passes a lot, with 57.16 passes per 90 minutes (83rd percentile). His pass accuracy is 88.5% (69th percentile), which is average for the position.\", \"6.passage_2\": \"He plays long and forward passes often. He attempts 8.5 long passes per 90 minutes (91st percentile) with a long pass accuracy of 58.1% (72nd percentile). He also has 9.16 progressive passes per 90 minutes (86th percentile) and 0.91 through balls per 90 minutes (95th percentile).\", \"6.passage_3\": \"He is a goal threat for a centre-back, with 0.09 goals per 90 minutes (87th percentile) and 0.66 shots per 90 minutes (87th percentile). His shot accuracy of 33.3% (54th percentile) is average. He does not create or cross, with 0.0 assists per 90 minutes (0th percentile) and 0.0 crosses per 90 minutes (0th percentile).\", \"6.passage_4\": \"He has a lot of aerial duels, 6.06 per 90 minutes (84th percentile), and wins 67.2% of them (69th percentile). He has few defensive duels, 5.19 per 90 minutes (23rd percentile), and wins 39.0% of them (43rd percentile). His fouls are low at 0.81 per 90 minutes (29th percentile).\"}}, {\"player\": 7, \"position\": \"centre_back\", \"evidence\": {\"7.aerial_duels_per_90\": \"4.48 per 90 minutes, percentile 48\", \"7.aerial_duel_win_rate\": \"69.9%, percentile 79\", \"7.clearances_per_90\": \"2.69 per 90 minutes, percentile 32\", \"7.passage_1\": \"He is a long-range distributor. He plays 9.86 long passes per 90 minutes (97th percentile) with a long pass accuracy of 65.9% (95th percentile), both very high for a centre-back.\", \"7.passage_2\": \"He is reliable in build-up play and moves the ball forward. He makes 10.02 progressive passes per 90 minutes (92nd percentile) and 50.96 passes per 90 minutes (72nd percentile). He has 0.0 key passes per 90 minutes (0th percentile) and 0.22 through balls per 90 minutes (28th percentile).\", \"7.passage_3\": \"He is a very active defender in the air and in reading passes. He makes 7.34 interceptions per 90 minutes (88th percentile) and wins 69.9% of his aerial duels (79th percentile). His defensive duel win rate is 25.0% (0th percentile), very low.\", \"7.passage_4\": \"He commits many fouls, 1.57 per 90 minutes (94th percentile). He has a very high number of dangerous losses, 0.22 per 90 minutes (91st percentile). He offers nothing going forward: 0.0 goals per 90 minutes (0th percentile) and 0.0 accelerations per 90 minutes (0th percentile).\"}}, {\"player\": 8, \"position\": \"centre_back\", \"evidence\": {\"8.aerial_duels_per_90\": \"3.88 per 90 minutes, percentile 29\", \"8.aerial_duel_win_rate\": \"62.3%, percentile 41\", \"8.clearances_per_90\": \"1.97 per 90 minutes, percentile 8\", \"8.passage_1\": \"He is very reliable in build-up play. He attempts 68.12 passes per 90 minutes (92nd percentile) with a pass accuracy of 92.7% (93rd percentile). He also plays 7.71 progressive passes per 90 minutes (70th percentile), which is high for a centre-back.\", \"8.passage_2\": \"He is a centre-back who plays through balls. He plays 0.65 through balls per 90 minutes (82nd percentile). He takes 0.52 shots per 90 minutes (74th percentile), which is high for the position, but he has 0.0 assists per 90 minutes (0th percentile).\", \"8.passage_3\": \"In one-on-one defending he wins a very high share of his defensive duels, at 48.1% (90th percentile). He has few defensive duels, though, with 4.41 per 90 minutes (8th percentile).\", \"8.passage_4\": \"His defensive activity is low in other areas. He makes 1.97 clearances per 90 minutes (8th percentile), 5.36 interceptions per 90 minutes (23rd percentile) and 3.88 aerial duels per 90 minutes (29th percentile), all low for a centre-back.\"}}, {\"player\": 9, \"position\": \"centre_back\", \"evidence\": {\"9.aerial_duels_per_90\": \"2.22 per 90 minutes, percentile 0\", \"9.aerial_duel_win_rate\": \"70.0%, percentile 80\", \"9.clearances_per_90\": \"2.4 per 90 minutes, percentile 19\", \"9.passage_1\": \"As a goalscorer from centre-back he stands out. He scores 0.18 goals per 90 minutes (98th percentile) and has a shot accuracy of 66.7% (98th percentile), although his volume is average at 0.36 shots per 90 minutes (44th percentile).\", \"9.passage_2\": \"He is reliable in build-up play. His pass accuracy is 92.8% (93rd percentile) and his long pass accuracy is 68.3% (99th percentile), but he attempts few long passes, with 4.12 per 90 minutes (15th percentile).\", \"9.passage_3\": \"He adds nothing in the final third. He has 0.0 assists per 90 minutes (0th percentile) and 0.0 crosses per 90 minutes (0th percentile).\", \"9.passage_4\": \"Defensively he is active at intercepting, with 7.29 interceptions per 90 minutes (87th percentile). He has few aerial duels, 2.22 per 90 minutes (0th percentile), but wins 70.0% of them (80th percentile). He is also low on defensive duels with 4.65 per 90 minutes (15th percentile) and on clearances with 2.4 per 90 minutes (19th percentile). He commits very few fouls, 0.53 per 90 minutes (9th percentile).\"}}, {\"player\": 10, \"position\": \"centre_back\", \"evidence\": {\"10.aerial_duels_per_90\": \"5.1 per 90 minutes, percentile 64\", \"10.aerial_duel_win_rate\": \"64.2%, percentile 53\", \"10.clearances_per_90\": \"3.72 per 90 minutes, percentile 81\", \"10.passage_1\": \"The centre-back is a clear goal threat for the position, with 0.11 goals per 90 minutes (91st percentile). His shot volume is otherwise average, at 0.46 shots per 90 minutes.\", \"10.passage_2\": \"He is reliable in build-up play, with a pass accuracy of 88.6% (71st percentile). He does not create chances: he has 0.0 key passes per 90 minutes (0th percentile), 0.0 assists per 90 minutes (0th percentile) and 0.11 through balls per 90 minutes (8th percentile).\", \"10.passage_3\": \"He does not carry the ball. He has 0.0 dribbles per 90 minutes (0th percentile) and 0.0 accelerations per 90 minutes (0th percentile). He has 0.0 dangerous losses per 90 minutes (0th percentile), which is very low.\", \"10.passage_4\": \"In defence he clears a lot, with 3.72 clearances per 90 minutes (81st percentile). He wins 44.1% of his defensive duels (73rd percentile), which is high for the position. He makes few sliding tackles, at 0.23 per 90 minutes (15th percentile).\"}}]}",
+  "answer": {
+    "rationales": [
+      {
+        "player": 1,
+        "claims": [
+          {
+            "text": "He contests a very high number of aerial duels and wins a high share of them.",
+            "evidence": [
+              "1.aerial_duels_per_90",
+              "1.aerial_duel_win_rate",
+              "1.passage_1"
+            ]
+          },
+          {
+            "text": "He makes a very high number of clearances.",
+            "evidence": [
+              "1.clearances_per_90"
+            ]
+          },
+          {
+            "text": "His defensive duel win rate on the ground is low.",
+            "evidence": [
+              "1.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "claims": [
+          {
+            "text": "He contests a very high number of aerial duels and wins a high share of them.",
+            "evidence": [
+              "2.aerial_duels_per_90",
+              "2.aerial_duel_win_rate",
+              "2.passage_1"
+            ]
+          },
+          {
+            "text": "His clearance numbers are average.",
+            "evidence": [
+              "2.clearances_per_90"
+            ]
+          },
+          {
+            "text": "He commits a very high number of fouls.",
+            "evidence": [
+              "2.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "claims": [
+          {
+            "text": "He has a high number of aerial duels and wins a high share of them.",
+            "evidence": [
+              "3.aerial_duels_per_90",
+              "3.aerial_duel_win_rate",
+              "3.passage_1"
+            ]
+          },
+          {
+            "text": "His clearance numbers are average.",
+            "evidence": [
+              "3.clearances_per_90"
+            ]
+          },
+          {
+            "text": "He has very few defensive duels on the ground and wins a very low share of them.",
+            "evidence": [
+              "3.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "claims": [
+          {
+            "text": "He wins a high share of his aerial duels, though his number of aerial duels is average.",
+            "evidence": [
+              "4.aerial_duel_win_rate",
+              "4.aerial_duels_per_90"
+            ]
+          },
+          {
+            "text": "He makes a high number of clearances.",
+            "evidence": [
+              "4.clearances_per_90",
+              "4.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "claims": [
+          {
+            "text": "He contests a high number of aerial duels.",
+            "evidence": [
+              "5.aerial_duels_per_90"
+            ]
+          },
+          {
+            "text": "He wins a low share of his aerial duels.",
+            "evidence": [
+              "5.aerial_duel_win_rate",
+              "5.passage_3"
+            ]
+          },
+          {
+            "text": "His clearance numbers are average.",
+            "evidence": [
+              "5.clearances_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "claims": [
+          {
+            "text": "He contests a high number of aerial duels.",
+            "evidence": [
+              "6.aerial_duels_per_90",
+              "6.passage_4"
+            ]
+          },
+          {
+            "text": "His aerial duel win rate and clearance numbers are average.",
+            "evidence": [
+              "6.aerial_duel_win_rate",
+              "6.clearances_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "claims": [
+          {
+            "text": "He wins a high share of his aerial duels.",
+            "evidence": [
+              "7.aerial_duel_win_rate",
+              "7.passage_3"
+            ]
+          },
+          {
+            "text": "His number of aerial duels and clearances is average.",
+            "evidence": [
+              "7.aerial_duels_per_90",
+              "7.clearances_per_90"
+            ]
+          },
+          {
+            "text": "He commits a high number of fouls.",
+            "evidence": [
+              "7.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "claims": [
+          {
+            "text": "He has few aerial duels and few clearances.",
+            "evidence": [
+              "8.aerial_duels_per_90",
+              "8.clearances_per_90",
+              "8.passage_4"
+            ]
+          },
+          {
+            "text": "His aerial duel win rate is average.",
+            "evidence": [
+              "8.aerial_duel_win_rate"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "claims": [
+          {
+            "text": "He wins a high share of his aerial duels.",
+            "evidence": [
+              "9.aerial_duel_win_rate"
+            ]
+          },
+          {
+            "text": "He has very few aerial duels and few clearances.",
+            "evidence": [
+              "9.aerial_duels_per_90",
+              "9.clearances_per_90",
+              "9.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 10,
+        "claims": [
+          {
+            "text": "He makes a high number of clearances.",
+            "evidence": [
+              "10.clearances_per_90",
+              "10.passage_4"
+            ]
+          },
+          {
+            "text": "His number of aerial duels and his aerial duel win rate are average.",
+            "evidence": [
+              "10.aerial_duels_per_90",
+              "10.aerial_duel_win_rate"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 6709,
+    "output_tokens": 1314,
+    "cost_usd": "0.0492818"
+  }
+}

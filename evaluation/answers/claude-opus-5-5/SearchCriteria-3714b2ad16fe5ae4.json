@@ -1,0 +1,38 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Left-footed full-back who often takes on opponents and usually gets past them.\"",
+  "answer": {
+    "positions": [
+      "left_back",
+      "right_back"
+    ],
+    "competitions": [],
+    "feet": [
+      "left"
+    ],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He frequently takes on opponents in one-on-one situations and usually beats them.",
+    "statistics": [
+      {
+        "statistic": "dribbles_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "dribble_success_rate",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 2795,
+    "output_tokens": 177,
+    "cost_usd": "0.0042168"
+  }
+}

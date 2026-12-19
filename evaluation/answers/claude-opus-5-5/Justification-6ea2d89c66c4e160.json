@@ -1,0 +1,242 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "{\"scouting_query\": \"Defensive midfielder who intercepts many passes, rarely commits fouls and passes accurately.\", \"wanted_style\": \"He reads the game well and intercepts many passes. He rarely commits fouls and is accurate with his passing.\", \"wanted_statistics\": {\"interceptions_per_90\": \"high\", \"fouls_per_90\": \"low\", \"pass_accuracy\": \"high\"}, \"players\": [{\"player\": 1, \"position\": \"midfielder\", \"evidence\": {\"1.interceptions_per_90\": \"6.46 per 90 minutes, percentile 94\", \"1.fouls_per_90\": \"1.01 per 90 minutes, percentile 28\", \"1.pass_accuracy\": \"88.9%, percentile 87\", \"1.passage_1\": \"He is a very busy passer in build-up play, with 70.87 passes per 90 minutes (94th percentile) and a pass accuracy of 88.9% (87th percentile). He is reliable in possession, and his 0.2 dangerous losses per 90 minutes (83rd percentile) is a high value.\", \"1.passage_2\": \"He moves the ball forward often, with 9.64 progressive passes per 90 minutes (91st percentile) and 5.54 long passes per 90 minutes (87th percentile). His long pass accuracy of 56.2% (55th percentile) is average.\", \"1.passage_3\": \"Defensively he stands out with 6.46 interceptions per 90 minutes (94th percentile) and a defensive duel win rate of 35.1% (87th percentile). He wins 69.6% of his aerial duels (98th percentile), and he makes 1.07 clearances per 90 minutes (75th percentile). He has 0.14 sliding tackles per 90 minutes (13th percentile), which is low.\", \"1.passage_4\": \"He contributes little in attack. He has 0.52 shots per 90 minutes (10th percentile) with a shot accuracy of 16.7% (9th percentile), and 0.12 key passes per 90 minutes (18th percentile). He crosses rarely, with 0.46 crosses per 90 minutes (19th percentile).\"}}, {\"player\": 2, \"position\": \"midfielder\", \"evidence\": {\"2.interceptions_per_90\": \"4.94 per 90 minutes, percentile 71\", \"2.fouls_per_90\": \"1.23 per 90 minutes, percentile 40\", \"2.pass_accuracy\": \"90.6%, percentile 92\", \"2.passage_1\": \"In build-up play he is reliable. He completes 90.6% of his passes (92nd percentile) and attempts 59.4 passes per 90 minutes (86th percentile). He also plays 9.71 progressive passes per 90 minutes (92nd percentile).\", \"2.passage_2\": \"His long passing is accurate, with 70.5% of long passes completed (95th percentile).\", \"2.passage_3\": \"In the air he is dominant. He contests 6.75 aerial duels per 90 minutes (95th percentile) and wins 67.9% of them (97th percentile). He also makes 1.32 clearances per 90 minutes (85th percentile).\", \"2.passage_4\": \"On the ground he wins 38.4% of his defensive duels (94th percentile) and makes 4.94 interceptions per 90 minutes (71st percentile). He makes 0.08 sliding tackles per 90 minutes (8th percentile).\", \"2.passage_5\": \"Going forward he offers little. He scores 0.0 goals per 90 minutes (0th percentile) with a shot accuracy of 15.4% (8th percentile). He attempts 0.58 dribbles per 90 minutes (15th percentile) and 0.41 crosses per 90 minutes (16th percentile). He loses the ball in dangerous areas 0.33 times per 90 minutes (97th percentile), a weakness.\"}}, {\"player\": 3, \"position\": \"midfielder\", \"evidence\": {\"3.interceptions_per_90\": \"6.2 per 90 minutes, percentile 91\", \"3.fouls_per_90\": \"1.57 per 90 minutes, percentile 62\", \"3.pass_accuracy\": \"86.8%, percentile 75\", \"3.passage_1\": \"Defensively he is very active. He has 11.29 defensive duels per 90 minutes (98th percentile) and wins 39.8% of them (96th percentile). He makes 6.2 interceptions per 90 minutes (91st percentile) and 1.24 sliding tackles per 90 minutes (88th percentile).\", \"3.passage_2\": \"He is reliable in build-up play, with 49.82 passes per 90 minutes (70th percentile) and a pass accuracy of 86.8% (75th percentile). His dangerous losses are high at 0.23 per 90 minutes (88th percentile).\", \"3.passage_3\": \"He creates little for teammates. He has 0.07 key passes per 90 minutes (10th percentile) and 0.49 through balls per 90 minutes (18th percentile). He crosses rarely, with 0.49 crosses per 90 minutes (21st percentile), yet those crosses are very accurate at 53.3% (97th percentile).\", \"3.passage_4\": \"He is a weak dribbler, with a dribble success rate of 51.9% (4th percentile). His shooting volume is low at 0.78 shots per 90 minutes (25th percentile).\"}}, {\"player\": 4, \"position\": \"midfielder\", \"evidence\": {\"4.interceptions_per_90\": \"4.67 per 90 minutes, percentile 65\", \"4.fouls_per_90\": \"1.26 per 90 minutes, percentile 43\", \"4.pass_accuracy\": \"92.1%, percentile 97\", \"4.passage_1\": \"He is very reliable in build-up play. He completes 69.86 passes per 90 minutes (94th percentile) with a pass accuracy of 92.1% (97th percentile), and he plays 7.8 progressive passes per 90 minutes (84th percentile).\", \"4.passage_2\": \"His long passing is accurate, at 68.4% (92nd percentile). He loses the ball in dangerous areas 0.0 times per 90 minutes (0th percentile), which is very low.\", \"4.passage_3\": \"He is strong in the air. He contests 6.58 aerial duels per 90 minutes (94th percentile) and wins 81.9% of them (100th percentile).\", \"4.passage_4\": \"His chance creation is limited. He plays 0.08 key passes per 90 minutes (13th percentile) and 0.32 through balls per 90 minutes (8th percentile). He crosses rarely, 0.53 per 90 minutes (23rd percentile), though 53.8% of his crosses are accurate (97th percentile). He takes 0.73 shots per 90 minutes (20th percentile) and 0.45 dribbles per 90 minutes (10th percentile).\", \"4.passage_5\": \"He has few defensive duels, 4.06 per 90 minutes (6th percentile), and few sliding tackles, 0.12 per 90 minutes (11th percentile). He makes 4.67 interceptions per 90 minutes (65th percentile).\"}}, {\"player\": 5, \"position\": \"midfielder\", \"evidence\": {\"5.interceptions_per_90\": \"7.28 per 90 minutes, percentile 98\", \"5.fouls_per_90\": \"1.37 per 90 minutes, percentile 51\", \"5.pass_accuracy\": \"85.7%, percentile 68\", \"5.passage_1\": \"As a defensive midfielder he stands out for winning the ball back without a duel. He makes 7.28 interceptions per 90 minutes (98th percentile) and 1.94 clearances per 90 minutes (96th percentile), both very high for a midfielder.\", \"5.passage_2\": \"He is active in the air. He has 4.16 aerial duels per 90 minutes (81st percentile) and wins 55.3% of them (76th percentile), which is high.\", \"5.passage_3\": \"He is a reliable passer in build-up play. He plays 51.83 passes per 90 minutes (74th percentile) and 6.76 progressive passes per 90 minutes (70th percentile). He also attempts 4.82 long passes per 90 minutes (80th percentile) with an accuracy of 64.7% (86th percentile).\", \"5.passage_4\": \"His attacking output is limited. He has 0.0 goals per 90 minutes (0th percentile), 0.0 assists per 90 minutes (0th percentile) and 0.33 shots per 90 minutes (3rd percentile). He rarely carries the ball forward, with 0.38 dribbles per 90 minutes (7th percentile) and 0.05 accelerations per 90 minutes (3rd percentile). His crossing is accurate at 47.1% (93rd percentile), and he creates 0.61 key passes per 90 minutes (76th percentile).\"}}, {\"player\": 6, \"position\": \"midfielder\", \"evidence\": {\"6.interceptions_per_90\": \"3.31 per 90 minutes, percentile 32\", \"6.fouls_per_90\": \"0.71 per 90 minutes, percentile 11\", \"6.pass_accuracy\": \"67.3%, percentile 1\", \"6.passage_1\": \"He crosses a lot, with 3.7 crosses per 90 minutes (90th percentile). The accuracy is low, with 23.4% of his crosses finding a teammate (14th percentile).\", \"6.passage_2\": \"As a dribbler he is very active, with 3.31 dribbles per 90 minutes (93rd percentile) and 1.89 accelerations per 90 minutes (91st percentile). The success rate is very low at 54.3% (7th percentile).\", \"6.passage_3\": \"His passing is a clear weakness. He makes 24.09 passes per 90 minutes (2nd percentile) with a pass accuracy of 67.3% (1st percentile). He plays 2.68 progressive passes per 90 minutes (4th percentile) and 1.57 long passes per 90 minutes (14th percentile), with a long pass accuracy of 45.0% (16th percentile).\", \"6.passage_4\": \"He shoots often, with 1.81 shots per 90 minutes (78th percentile). He commits few fouls, at 0.71 per 90 minutes (11th percentile), and wins a low share of aerial duels at 27.6% (15th percentile).\"}}, {\"player\": 7, \"position\": \"midfielder\", \"evidence\": {\"7.interceptions_per_90\": \"5.74 per 90 minutes, percentile 84\", \"7.fouls_per_90\": \"1.28 per 90 minutes, percentile 45\", \"7.pass_accuracy\": \"84.0%, percentile 56\", \"7.passage_1\": \"He is a midfielder who gets the ball forward. He plays 7.9 progressive passes per 90 minutes (85th percentile) and 0.76 key passes per 90 minutes (84th percentile), both high for the position. His goals are very low, at 0.0 per 90 minutes (0th percentile).\", \"7.passage_2\": \"He is active in defensive duels, with 9.11 per 90 minutes (85th percentile), and he makes 5.74 interceptions per 90 minutes (84th percentile), both high. His defensive duel win rate of 30.6% (68th percentile) is average for the position.\", \"7.passage_3\": \"He plays a lot of long passes, 4.65 per 90 minutes (77th percentile), but his long pass accuracy is low at 43.9% (12th percentile). His crossing is also weak, with a cross accuracy of 20.0% (7th percentile).\", \"7.passage_4\": \"He rarely takes on opponents with the ball. He attempts 0.64 dribbles per 90 minutes (18th percentile) and succeeds with 50.0% of them (2nd percentile). He makes 0.11 accelerations per 90 minutes (8th percentile). In the air he is weak, with 0.68 aerial duels per 90 minutes (1st percentile) and a win rate of 33.3% (24th percentile).\"}}, {\"player\": 8, \"position\": \"midfielder\", \"evidence\": {\"8.interceptions_per_90\": \"3.84 per 90 minutes, percentile 46\", \"8.fouls_per_90\": \"1.81 per 90 minutes, percentile 74\", \"8.pass_accuracy\": \"92.8%, percentile 98\", \"8.passage_1\": \"He is a very busy and reliable passer in build-up play. He plays 90.14 passes per 90 minutes (99th percentile) with a pass accuracy of 92.8% (98th percentile), and he plays 11.59 progressive passes per 90 minutes (97th percentile).\", \"8.passage_2\": \"He is strong in the long and incisive passing game. He plays 6.81 long passes per 90 minutes (93rd percentile) with a long pass accuracy of 80.9% (99th percentile), and 2.03 through balls per 90 minutes (91st percentile). He crosses little, with 0.51 crosses per 90 minutes (22nd percentile).\", \"8.passage_3\": \"He is a secure dribbler. He attempts 2.17 dribbles per 90 minutes (75th percentile) and succeeds with 89.3% (94th percentile). He never loses the ball in dangerous areas, with 0.0 dangerous losses per 90 minutes (0th percentile). He makes few accelerations, with 0.22 per 90 minutes (16th percentile).\", \"8.passage_4\": \"He wins a high share of his defensive duels, 38.4% (94th percentile), and makes 1.09 sliding tackles per 90 minutes (84th percentile). He wins 54.5% of his aerial duels (75th percentile). He makes few clearances, with 0.43 per 90 minutes (27th percentile).\"}}, {\"player\": 9, \"position\": \"midfielder\", \"evidence\": {\"9.interceptions_per_90\": \"6.37 per 90 minutes, percentile 93\", \"9.fouls_per_90\": \"1.12 per 90 minutes, percentile 33\", \"9.pass_accuracy\": \"86.2%, percentile 72\", \"9.passage_1\": \"As a ball winner, this midfielder stands out for his interceptions, with 6.37 per 90 minutes (93rd percentile). He also wins a high share of his defensive duels, at 35.7% (88th percentile), and makes a lot of sliding tackles, with 0.91 per 90 minutes (77th percentile).\", \"9.passage_2\": \"In the air he wins a high share of his duels, at 54.3% (75th percentile), though the number of aerial duels he contests is average, at 2.33 per 90 minutes (42nd percentile).\", \"9.passage_3\": \"He is reliable in build-up play. His pass accuracy of 86.2% (72nd percentile) is high, and so is his long pass accuracy of 61.8% (78th percentile).\", \"9.passage_4\": \"Chance creation is a clear weakness. He has 0.0 assists per 90 minutes (0th percentile), 0.12 key passes per 90 minutes (19th percentile) and 0.47 through balls per 90 minutes (16th percentile), all low. He crosses rarely, with 0.35 crosses per 90 minutes (13th percentile), and 25.0% of his crosses are accurate (17th percentile).\", \"9.passage_5\": \"He makes few accelerations with the ball, with 0.29 per 90 minutes (23rd percentile).\"}}, {\"player\": 10, \"position\": \"midfielder\", \"evidence\": {\"10.interceptions_per_90\": \"3.61 per 90 minutes, percentile 40\", \"10.fouls_per_90\": \"0.98 per 90 minutes, percentile 26\", \"10.pass_accuracy\": \"73.2%, percentile 7\", \"10.passage_1\": \"In possession he is very low on volume and reliability. He makes 23.31 passes per 90 minutes (1st percentile) with a pass accuracy of 73.2% (7th percentile). He plays 2.39 progressive passes per 90 minutes (2nd percentile), which is very low for a midfielder.\", \"10.passage_2\": \"His long passing is a clear weakness. He plays 1.69 long passes per 90 minutes (18th percentile) and only 30.6% of them are accurate (1st percentile).\", \"10.passage_3\": \"He creates and scores little. He has 0.09 key passes per 90 minutes (16th percentile) and 0.38 through balls per 90 minutes (10th percentile). His goals per 90 are 0.0 (0th percentile) and he takes 0.7 shots per 90 minutes (19th percentile).\", \"10.passage_4\": \"Defensively he is not a ball winner. He wins 17.0% of his defensive duels (3rd percentile) and makes 0.09 sliding tackles per 90 minutes (9th percentile). He also has 1.64 aerial duels per 90 minutes (20th percentile) and 0.38 clearances per 90 minutes (22nd percentile), both low.\"}}]}",
+  "answer": {
+    "rationales": [
+      {
+        "player": 1,
+        "claims": [
+          {
+            "text": "He intercepts a high number of passes.",
+            "evidence": [
+              "1.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "He commits few fouls.",
+            "evidence": [
+              "1.fouls_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy is high, though his dangerous losses are also high.",
+            "evidence": [
+              "1.pass_accuracy",
+              "1.passage_1"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "claims": [
+          {
+            "text": "His pass accuracy is high, as is his long pass accuracy.",
+            "evidence": [
+              "2.pass_accuracy",
+              "2.passage_2"
+            ]
+          },
+          {
+            "text": "His interceptions are high and his fouls are average.",
+            "evidence": [
+              "2.interceptions_per_90",
+              "2.fouls_per_90"
+            ]
+          },
+          {
+            "text": "His dangerous losses are high.",
+            "evidence": [
+              "2.passage_5"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "claims": [
+          {
+            "text": "He intercepts a high number of passes.",
+            "evidence": [
+              "3.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy is high, but so are his dangerous losses.",
+            "evidence": [
+              "3.pass_accuracy",
+              "3.passage_2"
+            ]
+          },
+          {
+            "text": "His foul count is average rather than low.",
+            "evidence": [
+              "3.fouls_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "claims": [
+          {
+            "text": "His pass accuracy is high and he has no dangerous losses.",
+            "evidence": [
+              "4.pass_accuracy",
+              "4.passage_2"
+            ]
+          },
+          {
+            "text": "His interceptions and fouls are both average.",
+            "evidence": [
+              "4.interceptions_per_90",
+              "4.fouls_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "claims": [
+          {
+            "text": "He intercepts a high number of passes.",
+            "evidence": [
+              "5.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy and his fouls are both average.",
+            "evidence": [
+              "5.pass_accuracy",
+              "5.fouls_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "claims": [
+          {
+            "text": "He commits few fouls.",
+            "evidence": [
+              "6.fouls_per_ve",
+              "6.fouls_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy is low.",
+            "evidence": [
+              "6.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His interceptions are average.",
+            "evidence": [
+              "6.interceptions_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "claims": [
+          {
+            "text": "He intercepts a high number of passes.",
+            "evidence": [
+              "7.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy and his fouls are both average.",
+            "evidence": [
+              "7.pass_accuracy",
+              "7.fouls_per_90"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is low.",
+            "evidence": [
+              "7.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "claims": [
+          {
+            "text": "His pass accuracy is high, with no dangerous losses.",
+            "evidence": [
+              "8.pass_accuracy",
+              "8.passage_3"
+            ]
+          },
+          {
+            "text": "His interceptions are average.",
+            "evidence": [
+              "8.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "He commits a high number of fouls.",
+            "evidence": [
+              "8.fouls_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "claims": [
+          {
+            "text": "He intercepts a high number of passes.",
+            "evidence": [
+              "9.interceptions_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy is high.",
+            "evidence": [
+              "9.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His foul count is average.",
+            "evidence": [
+              "9.fouls_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 10,
+        "claims": [
+          {
+            "text": "He commits few fouls.",
+            "evidence": [
+              "10.fouls_per_90"
+            ]
+          },
+          {
+            "text": "His pass accuracy is low.",
+            "evidence": [
+              "10.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His interceptions are average.",
+            "evidence": [
+              "10.interceptions_per_90"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 6706,
+    "output_tokens": 1227,
+    "cost_usd": "0.0475298"
+  }
+}

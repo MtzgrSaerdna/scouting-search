@@ -1,0 +1,39 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Innenverteidiger, mindestens 1,88 m groß, der in der Luft dominiert.\"",
+  "answer": {
+    "positions": [
+      "centre_back"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": 188,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He dominates in the air and wins most of his aerial duels.",
+    "statistics": [
+      {
+        "statistic": "aerial_duels_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "aerial_duel_win_rate",
+        "preferred": "high"
+      },
+      {
+        "statistic": "clearances_per_90",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 2804,
+    "output_tokens": 194,
+    "cost_usd": "0.0045928"
+  }
+}

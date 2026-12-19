@@ -1,0 +1,41 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Left-footed right-back who joins the attack and crosses often.\"",
+  "answer": {
+    "positions": [
+      "right_back"
+    ],
+    "competitions": [],
+    "feet": [
+      "left"
+    ],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He frequently joins the attack from full-back and delivers a high volume of crosses into the box.",
+    "statistics": [
+      {
+        "statistic": "crosses_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "progressive_passes_per_90",
+        "preferred": "high"
+      },
+      {
+        "statistic": "accelerations_per_90",
+        "preferred": "high"
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 2791,
+    "output_tokens": 202,
+    "cost_usd": "0.0047008"
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "{\"scouting_query\": \"Goalkeeper who is involved in the build-up and passes reliably.\", \"wanted_style\": \"He is heavily involved in build-up play and distributes the ball reliably.\", \"wanted_statistics\": {\"passes_per_90\": \"high\", \"pass_accuracy\": \"high\", \"long_pass_accuracy\": \"high\"}, \"players\": [{\"player\": 1, \"position\": \"goalkeeper\", \"evidence\": {\"1.passes_per_90\": \"26.03 per 90 minutes, percentile 90\", \"1.pass_accuracy\": \"87.6%, percentile 79\", \"1.long_pass_accuracy\": \"75.3%, percentile 97\", \"1.passage_1\": \"With the ball, this goalkeeper is very active in distribution. He plays 26.03 passes per 90 minutes (90th percentile), and his pass accuracy of 87.6% (79th percentile) is high. He is reliable in build-up play.\", \"1.passage_2\": \"He goes long often and does it well. He plays 11.06 long passes per 90 minutes (82nd percentile), and 75.3% of them are accurate (97th percentile), a very high figure for a goalkeeper.\", \"1.passage_3\": \"As a shot-stopper he is average. He makes 2.97 saves per 90 minutes (36th percentile) with a save rate of 69.2% (42nd percentile), and concedes 1.32 goals per 90 minutes (43rd percentile).\", \"1.passage_4\": \"His activity off the line is average, at 1.76 goalkeeper exits per 90 minutes (66th percentile).\"}}, {\"player\": 2, \"position\": \"goalkeeper\", \"evidence\": {\"2.passes_per_90\": \"30.7 per 90 minutes, percentile 97\", \"2.pass_accuracy\": \"87.8%, percentile 81\", \"2.long_pass_accuracy\": \"68.3%, percentile 67\", \"2.passage_1\": \"As a shot-stopper he stands out. He makes 3.94 saves per 90 minutes (91st percentile), which is very high for a goalkeeper, and his save rate of 73.2% (76th percentile) is also high.\", \"2.passage_2\": \"He is very involved in build-up play. He plays 30.7 passes per 90 minutes (97th percentile) and completes 87.8% of them (81st percentile), so he is reliable in possession.\", \"2.passage_3\": \"He plays a lot of long passes, with 11.03 per 90 minutes (80th percentile). His long pass accuracy of 68.3% (67th percentile) is average.\", \"2.passage_4\": \"He is active off his line, with 1.95 goalkeeper exits per 90 minutes (79th percentile), which is high. His goals conceded figure of 1.44 per 90 minutes (57th percentile) is average.\"}}, {\"player\": 3, \"position\": \"goalkeeper\", \"evidence\": {\"3.passes_per_90\": \"42.9 per 90 minutes, percentile 100\", \"3.pass_accuracy\": \"87.2%, percentile 75\", \"3.long_pass_accuracy\": \"66.0%, percentile 50\", \"3.passage_1\": \"As a distributor the goalkeeper is very active, with 42.9 passes per 90 minutes (100th percentile). He is also reliable with the ball at his feet, with a pass accuracy of 87.2% (75th percentile).\", \"3.passage_2\": \"He plays long a lot, with 14.7 long passes per 90 minutes (99th percentile). His long passing accuracy of 66.0% (50th percentile) is average for the position.\", \"3.passage_3\": \"In shot stopping he makes many saves, 3.5 per 90 minutes (70th percentile). His save rate of 68.6% (36th percentile) is average.\", \"3.passage_4\": \"He concedes a lot of goals, 1.6 per 90 minutes (76th percentile). His 1.4 exits per 90 minutes (37th percentile) are average for a goalkeeper.\"}}, {\"player\": 4, \"position\": \"goalkeeper\", \"evidence\": {\"4.passes_per_90\": \"26.38 per 90 minutes, percentile 90\", \"4.pass_accuracy\": \"86.0%, percentile 65\", \"4.long_pass_accuracy\": \"68.7%, percentile 69\", \"4.passage_1\": \"The goalkeeper is very involved in distribution. He plays 26.38 passes per 90 minutes (90th percentile), which is very high for the position, and 11.35 long passes per 90 minutes (86th percentile), also high.\", \"4.passage_2\": \"His passing accuracy is solid without standing out. He completes 86.0% of his passes (65th percentile) and 68.7% of his long passes (69th percentile), both average for a goalkeeper.\", \"4.passage_3\": \"He is very active off his line. He makes 2.26 goalkeeper exits per 90 minutes (91st percentile), among the highest for the position.\", \"4.passage_4\": \"Shot-stopping is average. He makes 3.32 saves per 90 minutes (60th percentile) with a save rate of 70.2% (52nd percentile), and concedes 1.41 goals per 90 minutes (50th percentile), also average.\"}}, {\"player\": 5, \"position\": \"goalkeeper\", \"evidence\": {\"5.passes_per_90\": \"18.5 per 90 minutes, percentile 51\", \"5.pass_accuracy\": \"82.2%, percentile 37\", \"5.long_pass_accuracy\": \"72.0%, percentile 86\", \"5.passage_1\": \"The goalkeeper makes a lot of saves, with 4.24 saves per 90 minutes (96th percentile). His save rate of 67.3% (30th percentile) is average for the position. He concedes a lot of goals, with 2.06 goals conceded per 90 minutes (95th percentile).\", \"5.passage_2\": \"In distribution he plays a lot of long passes, with 11.35 long passes per 90 minutes (86th percentile). They are reliable, with a long pass accuracy of 72.0% (86th percentile), which makes the long ball a clear feature of his game.\", \"5.passage_3\": \"His overall passing is average. He completes 82.2% of his passes (37th percentile) and attempts 18.5 passes per 90 minutes (51st percentile).\", \"5.passage_4\": \"He is rarely active off his line, with 1.21 goalkeeper exits per 90 minutes (19th percentile), which is low for the position.\"}}, {\"player\": 6, \"position\": \"goalkeeper\", \"evidence\": {\"6.passes_per_90\": \"25.09 per 90 minutes, percentile 88\", \"6.pass_accuracy\": \"82.8%, percentile 41\", \"6.long_pass_accuracy\": \"71.0%, percentile 84\", \"6.passage_1\": \"As a shot-stopper, the goalkeeper stands out with a save rate of 76.6% (90th percentile), which is very high for the position. He makes 3.47 saves per 90 minutes (68th percentile), an average volume.\", \"6.passage_2\": \"He concedes 1.06 goals per 90 minutes (17th percentile), a low figure, which is a good result for a goalkeeper.\", \"6.passage_3\": \"In distribution he is very active. He plays 25.09 passes per 90 minutes (88th percentile) and 14.18 long passes per 90 minutes (97th percentile), a very high number of long balls. He completes 71.0% of his long passes (84th percentile), which is high. His overall pass accuracy of 82.8% (41st percentile) is average.\", \"6.passage_4\": \"He leaves his goal line 1.62 times per 90 minutes (50th percentile), which is average for the position.\"}}, {\"player\": 7, \"position\": \"goalkeeper\", \"evidence\": {\"7.passes_per_90\": \"18.35 per 90 minutes, percentile 49\", \"7.pass_accuracy\": \"90.4%, percentile 94\", \"7.long_pass_accuracy\": \"70.4%, percentile 80\", \"7.passage_1\": \"As a shot-stopper, the goalkeeper saves a high share of the shots he faces, with a save rate of 75.0% (87th percentile). He makes few saves per game, only 1.59 per 90 minutes (0th percentile), which is very low for the position.\", \"7.passage_2\": \"He concedes very few goals, with 0.53 goals conceded per 90 minutes (0th percentile). That is among the lowest figures for goalkeepers in his position.\", \"7.passage_3\": \"With the ball at his feet he is very reliable in build-up play. His pass accuracy of 90.4% (94th percentile) is very high, although his volume of 18.35 passes per 90 minutes (49th percentile) is average.\", \"7.passage_4\": \"He plays few long passes, 5.76 per 90 minutes (14th percentile), which is low. Those that he does play are accurate, with a long pass accuracy of 70.4% (80th percentile).\"}}, {\"player\": 8, \"position\": \"goalkeeper\", \"evidence\": {\"8.passes_per_90\": \"28.37 per 90 minutes, percentile 95\", \"8.pass_accuracy\": \"83.7%, percentile 48\", \"8.long_pass_accuracy\": \"59.8%, percentile 10\", \"8.passage_1\": \"He faces a lot of shots to save. His 4.04 saves per 90 minutes (93rd percentile) is very high for a goalkeeper. His save rate of 69.9% (48th percentile) is average. He also concedes 1.74 goals per 90 minutes (87th percentile), which is high.\", \"8.passage_2\": \"He is heavily involved in build-up play. He makes 28.37 passes per 90 minutes (95th percentile), very high for the position, with an average pass accuracy of 83.7% (48th percentile).\", \"8.passage_3\": \"He plays long passes often, with 10.22 per 90 minutes (70th percentile). Their accuracy is a weakness: 59.8% (10th percentile) is low for a goalkeeper.\", \"8.passage_4\": \"He is an active goalkeeper off his line, with 2.19 exits per 90 minutes (90th percentile), which is very high.\"}}, {\"player\": 9, \"position\": \"goalkeeper\", \"evidence\": {\"9.passes_per_90\": \"25.04 per 90 minutes, percentile 87\", \"9.pass_accuracy\": \"77.3%, percentile 13\", \"9.long_pass_accuracy\": \"59.9%, percentile 11\", \"9.passage_1\": \"The goalkeeper stops a low share of the shots he faces, with a save rate of 59.7% (4th percentile). He makes 3.68 saves per 90 minutes (80th percentile), which is high, so he is busy in goal.\", \"9.passage_2\": \"He concedes a very high number of goals, 2.48 per 90 minutes (100th percentile). This is the highest level among goalkeepers.\", \"9.passage_3\": \"He is heavily involved in distribution, with 25.04 passes per 90 minutes (87th percentile). His pass accuracy is low at 77.3% (13th percentile), so he is not reliable in build-up play.\", \"9.passage_4\": \"He plays a very large number of long passes, 13.36 per 90 minutes (94th percentile), but only 59.9% of them are accurate (11th percentile), which is low.\", \"9.passage_5\": \"He leaves his goal line very often, with 2.72 exits per 90 minutes (98th percentile).\"}}, {\"player\": 10, \"position\": \"goalkeeper\", \"evidence\": {\"10.passes_per_90\": \"17.87 per 90 minutes, percentile 44\", \"10.pass_accuracy\": \"88.1%, percentile 85\", \"10.long_pass_accuracy\": \"67.6%, percentile 60\", \"10.passage_1\": \"As a shot-stopper, the goalkeeper has a high save rate of 74.1% (81st percentile). His 1.04 goals conceded per 90 minutes (16th percentile) is low, which is a good return for a goalkeeper. The 2.98 saves per 90 minutes (38th percentile) is average.\", \"10.passage_2\": \"In build-up play he is reliable with the ball at his feet. His pass accuracy of 88.1% (85th percentile) is high, while his 17.87 passes per 90 minutes (44th percentile) is average for the position.\", \"10.passage_3\": \"He plays few long passes, only 5.9 per 90 minutes (15th percentile), which is low. His long pass accuracy of 67.6% (60th percentile) is average.\", \"10.passage_4\": \"He is an active goalkeeper off his line, with 1.97 exits per 90 minutes (80th percentile), which is high for the position.\"}}]}",
+  "answer": {
+    "rationales": [
+      {
+        "player": 1,
+        "claims": [
+          {
+            "text": "He plays a high number of passes and is heavily involved in distribution.",
+            "evidence": [
+              "1.passes_per_90",
+              "1.passage_1"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is high.",
+            "evidence": [
+              "1.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is very high, and he goes long often.",
+            "evidence": [
+              "1.long_pass_accuracy",
+              "1.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 2,
+        "claims": [
+          {
+            "text": "He plays a very high number of passes and is very involved in build-up.",
+            "evidence": [
+              "2.passes_per_90",
+              "2.passage_2"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is high.",
+            "evidence": [
+              "2.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is only average.",
+            "evidence": [
+              "2.long_pass_accuracy",
+              "2.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 3,
+        "claims": [
+          {
+            "text": "He has the highest pass volume among goalkeepers in this comparison group.",
+            "evidence": [
+              "3.passes_per_90",
+              "3.passage_1"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is high.",
+            "evidence": [
+              "3.pass_accuracy"
+            ]
+          },
+          {
+            "text": "He plays long very often, but his long pass accuracy is average.",
+            "evidence": [
+              "3.long_pass_accuracy",
+              "3.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 4,
+        "claims": [
+          {
+            "text": "He plays a high number of passes, including many long ones.",
+            "evidence": [
+              "4.passes_per_90",
+              "4.passage_1"
+            ]
+          },
+          {
+            "text": "Both his overall and long pass accuracy are average.",
+            "evidence": [
+              "4.pass_accuracy",
+              "4.long_pass_accuracy",
+              "4.passage_2"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 5,
+        "claims": [
+          {
+            "text": "His long pass accuracy is high, and he plays many long passes.",
+            "evidence": [
+              "5.long_pass_accuracy",
+              "5.passage_2"
+            ]
+          },
+          {
+            "text": "His pass volume and overall pass accuracy are average.",
+            "evidence": [
+              "5.passes_per_90",
+              "5.pass_accuracy",
+              "5.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 6,
+        "claims": [
+          {
+            "text": "He plays a high number of passes and a very high number of long balls.",
+            "evidence": [
+              "6.passes_per_90",
+              "6.passage_3"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is high.",
+            "evidence": [
+              "6.long_pass_accuracy"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is average.",
+            "evidence": [
+              "6.pass_accuracy"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 7,
+        "claims": [
+          {
+            "text": "His overall pass accuracy is very high.",
+            "evidence": [
+              "7.pass_accuracy",
+              "7.passage_3"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is high, though he plays few long passes.",
+            "evidence": [
+              "7.long_pass_accuracy",
+              "7.passage_4"
+            ]
+          },
+          {
+            "text": "His pass volume is only average.",
+            "evidence": [
+              "7.passes_per_90"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 8,
+        "claims": [
+          {
+            "text": "He plays a very high number of passes and is heavily involved in build-up.",
+            "evidence": [
+              "8.passes_per_90",
+              "8.passage_2"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is average.",
+            "evidence": [
+              "8.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is low.",
+            "evidence": [
+              "8.long_pass_accuracy",
+              "8.passage_3"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 9,
+        "claims": [
+          {
+            "text": "He plays a high number of passes.",
+            "evidence": [
+              "9.passes_per_90",
+              "9.passage_3"
+            ]
+          },
+          {
+            "text": "His overall pass accuracy is low.",
+            "evidence": [
+              "9.pass_accuracy"
+            ]
+          },
+          {
+            "text": "His long pass accuracy is low despite a very high number of long passes.",
+            "evidence": [
+              "9.long_pass_accuracy",
+              "9.passage_4"
+            ]
+          }
+        ]
+      },
+      {
+        "player": 10,
+        "claims": [
+          {
+            "text": "His overall pass accuracy is high.",
+            "evidence": [
+              "10.pass_accuracy",
+              "10.passage_2"
+            ]
+          },
+          {
+            "text": "His pass volume is average.",
+            "evidence": [
+              "10.passes_per_90"
+            ]
+          },
+          {
+            "text": "He plays few long passes, with average long pass accuracy.",
+            "evidence": [
+              "10.long_pass_accuracy",
+              "10.passage_3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 5246,
+    "output_tokens": 1377,
+    "cost_usd": "0.0446898"
+  }
+}
