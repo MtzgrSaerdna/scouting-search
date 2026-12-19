@@ -19,8 +19,8 @@ from scouting_search.application.search_players import (
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Foot, Position
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.domain.search_criteria import Level, SearchCriteria, StatisticPreference
-from scouting_search.domain.statistics import Statistic, StatisticValue
+from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference
+from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import SYNTHETIC_LABEL, Passage, SyntheticReport
 from scouting_search.infrastructure.player_repository import PostgresPlayerRepository
 from scouting_search.presentation.app import create_app

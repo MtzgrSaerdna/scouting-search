@@ -3,9 +3,9 @@ from decimal import Decimal
 
 from profiles import criteria, profile
 
-from scouting_search.domain.search_criteria import Level, StatisticPreference
+from scouting_search.domain.search_criteria import StatisticPreference
 from scouting_search.domain.shortlist import Candidate, rank
-from scouting_search.domain.statistics import Statistic, StatisticValue
+from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import SyntheticReport
 
 MANY_CROSSES = StatisticPreference(Statistic.CROSSES_PER_90, Level.HIGH)

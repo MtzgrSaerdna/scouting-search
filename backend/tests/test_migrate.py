@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import psycopg
 
 from scouting_search.infrastructure.migrate import migrate
@@ -31,3 +34,16 @@ def test_a_previous_release_accepts_the_schema_of_a_newer_one(migrated_database_
     with psycopg.connect(migrated_database_url) as connection:
         version = connection.execute("SELECT version_num FROM alembic_version").fetchone()
     assert version == ("from-the-future",)
+
+
+def test_the_export_contains_every_table_with_finished_data(migrated_database_url: str) -> None:
+    script = (Path(__file__).parents[2] / "scripts/export-data.sh").read_text()
+    exported = re.search(r"^tables=\((.*)\)$", script, re.MULTILINE)
+    with psycopg.connect(migrated_database_url) as connection:
+        rows = connection.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+        tables = {name for (name,) in rows}
+
+    # What has been spent belongs to the server, so loading data there must not replace it.
+    not_exported = {"alembic_version", "language_model_spending"}
+    assert exported
+    assert set(exported[1].split()) == tables - not_exported

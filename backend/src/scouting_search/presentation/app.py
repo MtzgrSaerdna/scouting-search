@@ -5,6 +5,7 @@ from scouting_search.application.language_model import LanguageModel
 from scouting_search.presentation.health import health_router
 from scouting_search.presentation.search import search_router
 from scouting_search.presentation.settings import Settings
+from scouting_search.presentation.traits import traits_router
 
 
 def create_app(
@@ -23,4 +24,5 @@ def create_app(
     )
     app.include_router(health_router(settings), prefix="/api")
     app.include_router(search_router(settings, language_model, embedder), prefix="/api")
+    app.include_router(traits_router(settings), prefix="/api")
     return app

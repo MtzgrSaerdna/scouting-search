@@ -25,7 +25,7 @@ def select_for_reports(
     for profile in profiles:
         groups[profile.competition, profile.position].append(profile)
     queues = [
-        sorted(groups[competition, position], key=lambda p: (not _is_required(p), _shuffled(p)))
+        sorted(groups[competition, position], key=lambda p: (not _is_required(p), shuffled(p)))
         for competition in Competition
         for position in Position
     ]
@@ -50,7 +50,7 @@ def _is_required(profile: PlayerProfile) -> bool:
     return profile.position is Position.LEFT_BACK and profile.age < 23
 
 
-def _shuffled(profile: PlayerProfile) -> str:
+def shuffled(profile: PlayerProfile) -> str:
     """Sorts profiles in an order that has nothing to do with the player and never changes."""
     key = f"{profile.player.id}/{profile.competition}/{profile.season.name}"
     return sha256(key.encode()).hexdigest()

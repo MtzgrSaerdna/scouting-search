@@ -75,6 +75,15 @@ Import, report generation and report embedding run offline on a development mach
 
 A report consists of passages, each linked to the statistics it is based on. The application rejects a report if a number does not match a linked statistic, or if it touches on subjects that the statistics do not cover. It cannot check whether the words around a number interpret it correctly; that needs a reader, and the evaluation.
 
+## Trait graph
+
+The LLM labels each report with traits from a controlled vocabulary of 25 strengths and weaknesses, and links each trait to the passage that expresses it. Players who share a trait are connected through it, and the UI leads from one to the next.
+
+- A percentile says how high a value is, not how good, so the vocabulary only contains statistics for which that is clear. Success rates can be a strength or a weakness, and so can fouls and dangerous losses, for which low is good. Contributions such as goals, assists or progressive passes can only be a strength, because contributing little can be due to a player's task.
+- Mere activity, such as many crosses, interceptions or saves, is not a trait. Nor are goals conceded, which depend on the team.
+- The application rejects a trait if its passage does not cite the right statistic, or if the percentile is not at least the 70th for high or below the 30th for low. Whether the passage really expresses the trait needs a reader, so precision and recall are measured on a sample reviewed by hand.
+- Traits compare players within their position: the same trait in another position does not mean the same level.
+
 ## Evaluation
 
 About 20 scouting queries, a mix of English and German, with expected results defined before the ranking is tuned.

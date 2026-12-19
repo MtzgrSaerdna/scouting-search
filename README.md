@@ -4,9 +4,9 @@ Helps a scout find football players by describing, in English or German, who the
 The result is a ranked shortlist in which every claim is backed by a statistic or a report passage.
 
 The project is being built in steps. So far, player profiles can be imported, synthetic reports can be
-generated and embedded, and players can be searched. The quality of the search has not been measured
-yet. See the
-[MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
+generated and embedded, players can be searched, and their strengths and weaknesses can be explored as
+a graph. The quality of the search and of the strengths and weaknesses has not been measured yet. See
+the [MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
 [architecture decisions](docs/adr/).
 
 ## Structure
@@ -123,8 +123,47 @@ These limits apply:
 
 Before each request, the most that it can cost is reserved from the budget, and replaced by the actual
 cost afterwards. Claude charges in US dollars, and a dollar counts as a full euro, without taxes. What
-`generate-reports` spends is not part of this budget. How strongly style and statistics count in the
-ranking is defined in `domain/shortlist.py`.
+`generate-reports` and `extract-traits` spend is not part of this budget. How strongly style and
+statistics count in the ranking is defined in `domain/shortlist.py`.
+
+### Traits
+
+Claude reads the synthetic reports and extracts [traits](GLOSSARY.md), each linked to the passage that
+supports it. The app then shows a player's strengths and weaknesses, and who shares them, under
+*Explore strengths and weaknesses* and for each player on a shortlist. As with the reports, `extract-traits` only estimates the cost
+unless `--max-cost` is given, saves each finished report, and continues when it is run again.
+
+```sh
+uv run scouting-search extract-traits                              # what it would cost
+uv run scouting-search extract-traits --limit 6 --max-cost 0.50    # a trial: read what is printed
+uv run scouting-search extract-traits --max-cost 5
+```
+
+The traits of a report that has been replaced or is outdated are no longer shown. They are extracted
+again once there is a new report. To discard traits, for example after changing the vocabulary or the
+instructions for Claude, delete them from the table `trait_extraction`.
+
+To check the quality, a person has to review a sample:
+
+1. Write the traits of 20 reports, spread over the positions, to a new file. This also prints the
+   vocabulary.
+
+   ```sh
+   uv run scouting-search export-trait-sample ../data/trait-review.csv
+   ```
+
+2. Open the file in a spreadsheet. It has a row for each passage. Read the passage, put an `x` into
+   `reviewed`, and enter names from the vocabulary, separated by spaces:
+   - `wrong`: extracted traits that this passage does not express
+   - `missing`: traits that this passage expresses, but that are not listed for any passage of the
+     report. If a trait is listed for the wrong passage, it is `wrong` there and `missing` at the
+     right one.
+
+3. Save it as CSV and compute precision and recall:
+
+   ```sh
+   uv run scouting-search rate-traits ../data/trait-review.csv
+   ```
 
 ### Database schema
 
@@ -206,7 +245,7 @@ The next merge to `main` deploys the app. To deploy the current commit, run all 
 
 Raw events never go to the server. Load the finished data from your local database instead, after the
 release with the same schema has been deployed. The export contains the profiles, the synthetic
-reports and their embeddings, so this does not call Claude:
+reports with their embeddings, and the traits, so this does not call Claude:
 
 ```sh
 scripts/export-data.sh > data/export.sql

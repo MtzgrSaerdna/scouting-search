@@ -8,11 +8,11 @@ from profiles import profile
 
 from scouting_search.application.generate_reports import (
     Draft,
-    GenerationStopped,
     generate_reports,
     missing_reports,
 )
 from scouting_search.application.language_model import InvalidAnswer, LanguageModelUnavailable
+from scouting_search.application.paid_run import SpendingCapReached
 from scouting_search.domain.player import Position
 from scouting_search.domain.statistics import Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage
@@ -108,7 +108,7 @@ def test_generation_stops_before_it_could_exceed_the_highest_cost(
     repository: PostgresPlayerRepository,
 ) -> None:
     # A request costs 0.01, but could cost 0.02.
-    with pytest.raises(GenerationStopped):
+    with pytest.raises(SpendingCapReached):
         run(repository, [GOOD], max_cost=Decimal("0.03"))
 
     assert len(repository.current_reports()) == 2

@@ -21,10 +21,12 @@ cleanup() {
 trap cleanup EXIT
 
 # On the host network, because that is where the Docker daemon looks for 127.0.0.1, also when it
-# runs in the virtual machine of Docker Desktop.
+# runs in the virtual machine of Docker Desktop. Its debug server also needs a free port there, or
+# two of these tests could not run at the same time.
 registry_address="127.0.0.1:$((20000 + RANDOM % 10000))"
 docker run --detach --name "$registry" --network host \
-  --env REGISTRY_HTTP_ADDR="$registry_address" registry:3 >/dev/null
+  --env REGISTRY_HTTP_ADDR="$registry_address" --env REGISTRY_HTTP_DEBUG_ADDR=127.0.0.1:0 \
+  registry:3 >/dev/null
 IMAGE_PREFIX="$registry_address/scouting"
 export IMAGE_PREFIX HTTP_PORT=0 HTTPS_PORT=0 DEPLOY_WAIT_SECONDS=40
 sed '/_PORT=/d' .env.example >"$server/.env"
