@@ -87,6 +87,14 @@ only_web_ports_are_published() {
   [[ $published == "->443 ->80" ]]
 }
 
+# As described in the README.
+load_data() {
+  docker compose --project-name "$COMPOSE_PROJECT_NAME" exec -T db \
+    psql --username scouting --single-transaction --set ON_ERROR_STOP=1 \
+    <"$server/data.sql" >"$server/log" 2>&1
+}
+players_are() { [[ $(sql 'SELECT name FROM player ORDER BY name' | xargs) == "$1" ]]; }
+
 deploy_again() { "$server/current/deploy.sh" >"$server/log" 2>&1; }
 
 IMAGE_TAG=good docker compose --env-file .env.example build --quiet
@@ -101,10 +109,14 @@ check "... and says that there is nothing to return to" logged "no previous rele
 check "the first working release is deployed" deploy one
 check "... and is running" running_version_is one
 sql 'CREATE TABLE kept AS SELECT 42' >/dev/null
+schema=$(sql 'SELECT version_num FROM alembic_version')
+check "... and has created the schema" test -n "$schema"
 check "the next release is deployed" deploy two
 check "... and is running" running_version_is two
+sql "UPDATE alembic_version SET version_num = 'newer'" # as if the next release migrated first
 check "a release with a crashing backend fails" fails deploy crashing
-check "... and the previous release is running again" running_version_is two
+check "... and the previous release is running again, despite the newer schema" running_version_is two
+sql "UPDATE alembic_version SET version_num = '$schema'"
 check "a release that forgets the login fails" fails deploy open
 check "... and the previous release is running again" running_version_is two
 check "a release without published images fails" fails deploy unpublished
@@ -117,3 +129,10 @@ check "older images are removed" fails has_image one
 check "only HTTP and HTTPS are published, not Postgres" only_web_ports_are_published
 check "the running release can be deployed again to apply a changed .env" deploy_again
 check "... and the previous release is still available" has_image two
+
+sql "INSERT INTO player VALUES (1, 'exported', '', '1990-01-01', '')"
+COMPOSE_ENV_FILES=$server/.env scripts/export-data.sh >"$server/data.sql"
+sql "UPDATE player SET name = 'outdated'; INSERT INTO player VALUES (2, 'outdated', '', '1990-01-01', '')"
+check "exported data can be loaded" load_data
+check "... and replaces what was there" players_are exported
+check "... and can be loaded again" load_data
