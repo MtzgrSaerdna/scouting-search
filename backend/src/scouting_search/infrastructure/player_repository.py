@@ -6,10 +6,12 @@ import psycopg
 from psycopg.rows import DictRow, dict_row
 from psycopg.types.json import Jsonb
 
+from scouting_search.application.embedder import Vector
 from scouting_search.domain.competition import SEASON_2017_18, Competition
 from scouting_search.domain.player import Foot, Player, Position
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.statistics import Action, Statistic, StatisticValue
+from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 
 _SEASONS = {season.name: season for season in (SEASON_2017_18,)}
 
@@ -69,6 +71,71 @@ class PostgresPlayerRepository:
             )
             return [_from_row(row) for row in rows]
 
+    def save_report(self, report: SyntheticReport) -> None:
+        profile = _to_row(report.profile)
+        row = {
+            **{key: profile[key] for key in ("player_id", "competition", "season")},
+            "basis": Jsonb(
+                {key: profile[key] for key in ("position", "minutes", "matches")}
+                | {"statistics": profile["statistics"].obj}
+            ),
+            "passages": Jsonb([asdict(passage) for passage in report.passages]),
+            "model": report.model,
+            "cost_usd": report.cost_usd,
+        }
+        with psycopg.connect(self._database_url) as connection:
+            connection.execute(
+                """
+                INSERT INTO synthetic_report
+                    (player_id, competition, season, basis, passages, model, cost_usd)
+                VALUES (%(player_id)s, %(competition)s, %(season)s, %(basis)s, %(passages)s,
+                        %(model)s, %(cost_usd)s)
+                ON CONFLICT (player_id, competition, season) DO UPDATE SET
+                    (basis, passages, model, cost_usd, created_at, embedding, embedding_model) =
+                    (excluded.basis, excluded.passages, excluded.model, excluded.cost_usd,
+                     excluded.created_at, NULL, NULL)
+                """,
+                row,
+            )
+
+    def current_reports(self) -> list[SyntheticReport]:
+        return [_report_from_row(row) for row in self._current_report_rows()]
+
+    def reports_without_embedding(self, embedder: str) -> list[SyntheticReport]:
+        return [
+            _report_from_row(row)
+            for row in self._current_report_rows()
+            if row["embedding_model"] != embedder
+        ]
+
+    def save_embedding(self, report: SyntheticReport, vector: Vector, embedder: str) -> None:
+        profile = report.profile
+        with psycopg.connect(self._database_url) as connection:
+            connection.execute(
+                """
+                UPDATE synthetic_report SET embedding = %s::vector, embedding_model = %s
+                WHERE (player_id, competition, season) = (%s, %s, %s)
+                """,
+                (
+                    str(list(vector)),
+                    embedder,
+                    profile.player.id,
+                    profile.competition,
+                    profile.season.name,
+                ),
+            )
+
+    def _current_report_rows(self) -> list[DictRow]:
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            return connection.execute(
+                """
+                SELECT * FROM current_synthetic_report
+                JOIN player_profile USING (player_id, competition, season)
+                JOIN player ON player_id = id
+                ORDER BY player_id, competition, season
+                """
+            ).fetchall()
+
 
 def _to_row(profile: PlayerProfile) -> dict[str, Any]:
     player = profile.player
@@ -116,4 +183,16 @@ def _from_row(row: DictRow) -> PlayerProfile:
         statistics={
             Statistic(name): StatisticValue(**value) for name, value in row["statistics"].items()
         },
+    )
+
+
+def _report_from_row(row: DictRow) -> SyntheticReport:
+    return SyntheticReport(
+        profile=_from_row(row),
+        passages=tuple(
+            Passage(passage["text"], tuple(Statistic(name) for name in passage["statistics"]))
+            for passage in row["passages"]
+        ),
+        model=row["model"],
+        cost_usd=row["cost_usd"],
     )
