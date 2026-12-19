@@ -47,6 +47,10 @@ class PlayerRepository(Protocol):
         has embedded, in no particular order."""
         ...
 
+    def count_matches(self, criteria: SearchCriteria, embedder: str) -> int:
+        """How many search() finds."""
+        ...
+
     def reports_without_traits(self) -> list[SyntheticReport]:
         """The current reports whose traits have not been extracted yet."""
         ...

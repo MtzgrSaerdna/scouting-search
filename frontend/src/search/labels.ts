@@ -1,4 +1,4 @@
-import type { Criteria, Position } from "./api";
+import type { Criteria, FilterName, Position } from "./api";
 
 const POSITIONS: Record<Position, string> = {
   goalkeeper: "goalkeeper",
@@ -21,6 +21,19 @@ export function statisticLabel(name: string): string {
 export interface Filter {
   name: string;
   value: string;
+}
+
+const FILTERS: Record<FilterName, string> = {
+  position: "position",
+  competition: "competition",
+  age: "age",
+  height: "height",
+  foot: "preferred foot",
+  minutes: "minutes played",
+};
+
+export function filterLabel(filter: FilterName): string {
+  return FILTERS[filter];
 }
 
 /** The filters that restrict the search, in words. */

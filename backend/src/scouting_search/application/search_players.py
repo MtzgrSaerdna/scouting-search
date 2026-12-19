@@ -1,7 +1,7 @@
 """Turns a scouting query into a justified shortlist: interpret, filter, rank and justify."""
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from scouting_search.application.embedder import Embedder
@@ -10,14 +10,16 @@ from scouting_search.application.language_model import (
     LanguageModel,
     LanguageModelUnavailable,
     Request,
+    Usage,
 )
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player import Position
-from scouting_search.domain.search_criteria import SearchCriteria
+from scouting_search.domain.search_criteria import NO_CRITERIA, Filter, SearchCriteria
 from scouting_search.domain.shortlist import (
     Claim,
     Evidence,
     MatchingPlayer,
+    RankedPlayer,
     Rationale,
     StatisticEvidence,
     available_evidence,
@@ -127,6 +129,40 @@ class SearchResult:
     """Why nobody on the shortlist has a rationale, if that is the case."""
 
 
+@dataclass(frozen=True)
+class Interpreted:
+    criteria: SearchCriteria
+    model: str
+    usage: Usage
+
+
+@dataclass(frozen=True)
+class Filtered:
+    searchable: int
+    """How many there are without any filter."""
+    remaining: tuple[tuple[Filter, int], ...]
+    """How many are left after each filter, which is applied on top of those before it."""
+
+
+@dataclass(frozen=True)
+class Ranked:
+    shortlist: tuple[RankedPlayer, ...]
+    embedder: str | None
+    """Compared the style with the reports. None if no style is wanted."""
+
+
+@dataclass(frozen=True)
+class Justified:
+    model: str
+    usage: Usage
+    accepted: int
+    """Rationales that passed the checks, out of one for each player."""
+
+
+type Step = Interpreted | Filtered | Ranked | Justified
+"""What a finished step of a search did."""
+
+
 class NothingToSearchFor(Exception):
     """The query contains neither a filter nor a playing style."""
 
@@ -140,22 +176,58 @@ def search_players(
 ) -> SearchResult:
     """Raises NothingToSearchFor, and LanguageModelUnavailable or InvalidAnswer if the query cannot
     be interpreted. If only the rationales fail, the shortlist is returned without them."""
-    criteria = interpret(query, model)
-    players = find_players(criteria, embedder, repository)
-    if not players:
-        return SearchResult(criteria, ())
+    for step in search_step_by_step(query, model, embedder, repository):
+        if isinstance(step, SearchResult):
+            return step
+    raise AssertionError("A search ends with a result")
+
+
+def search_step_by_step(
+    query: str, model: LanguageModel, embedder: Embedder, repository: PlayerRepository
+) -> Iterator[Step | SearchResult]:
+    """Does the same as search_players(), but also tells what each step did as soon as it is
+    finished. The result comes last."""
+    interpretation = model.ask(interpretation_request(query))
+    criteria = interpretation.value
+    yield Interpreted(criteria, model.name, interpretation.usage)
+    _require_criteria(criteria)
+
+    yield Filtered(
+        repository.count_matches(NO_CRITERIA, embedder.name),
+        tuple(
+            (name, repository.count_matches(so_far, embedder.name))
+            for name, so_far in criteria.filter_by_filter()
+        ),
+    )
+
+    ranked = rank_players(criteria, embedder, repository)
+    if not ranked:
+        yield SearchResult(criteria, ())
+        return
+    yield Ranked(tuple(ranked), embedder.name if criteria.style.strip() else None)
+
+    players = [item.player for item in ranked]
     try:
-        return SearchResult(criteria, justify(query, criteria, players, model))
+        answer = model.ask(justification_request(query, criteria, players))
     except (LanguageModelUnavailable, InvalidAnswer) as error:
-        shortlist = tuple(ShortlistedPlayer(player, None, None) for player in players)
-        return SearchResult(criteria, shortlist, error)
+        without = tuple(ShortlistedPlayer(player, None, None) for player in players)
+        yield SearchResult(criteria, without, error)
+        return
+    shortlist = _check(answer.value, criteria, players)
+    accepted = sum(player.rationale is not None for player in shortlist)
+    yield Justified(model.name, answer.usage, accepted)
+    yield SearchResult(criteria, shortlist)
 
 
 def interpret(query: str, model: LanguageModel) -> SearchCriteria:
     criteria = model.ask(interpretation_request(query)).value
+    _require_criteria(criteria)
+    return criteria
+
+
+def _require_criteria(criteria: SearchCriteria) -> None:
     if criteria.is_empty:
         raise NothingToSearchFor(criteria)
-    return criteria
 
 
 def interpretation_request(query: str) -> Request[SearchCriteria]:
@@ -167,6 +239,13 @@ def find_players(
     criteria: SearchCriteria, embedder: Embedder, repository: PlayerRepository
 ) -> list[MatchingPlayer]:
     """The best players that pass all filters, best first. Does not ask the language model."""
+    return [ranked.player for ranked in rank_players(criteria, embedder, repository)]
+
+
+def rank_players(
+    criteria: SearchCriteria, embedder: Embedder, repository: PlayerRepository
+) -> list[RankedPlayer]:
+    """Like find_players(), with the scores."""
     style = embedder.embed_query(criteria.style) if criteria.style.strip() else None
     return rank(repository.search(criteria, style, embedder.name), criteria)
 
@@ -176,6 +255,12 @@ def justify(
 ) -> tuple[ShortlistedPlayer, ...]:
     """Adds the rationales, except for those that their evidence does not support."""
     answer = model.ask(justification_request(query, criteria, players)).value
+    return _check(answer, criteria, players)
+
+
+def _check(
+    answer: Justification, criteria: SearchCriteria, players: Sequence[MatchingPlayer]
+) -> tuple[ShortlistedPlayer, ...]:
     # If there are several for the same player, the last one counts. It is checked like any other.
     drafts = {rationale.player: rationale.claims for rationale in answer.rationales}
 

@@ -1,10 +1,11 @@
 from dataclasses import replace
 from decimal import Decimal
 
+import pytest
 from profiles import criteria, profile
 
 from scouting_search.domain.search_criteria import StatisticPreference
-from scouting_search.domain.shortlist import MatchingPlayer, rank
+from scouting_search.domain.shortlist import MatchingPlayer, RankedPlayer, rank
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import SyntheticReport
 
@@ -24,8 +25,8 @@ def player(
     return MatchingPlayer(SyntheticReport(described, (), "fake", Decimal(0)), similarity)
 
 
-def ids(players: list[MatchingPlayer]) -> list[int]:
-    return [player.profile.player.id for player in players]
+def ids(ranking: list[RankedPlayer]) -> list[int]:
+    return [ranked.player.profile.player.id for ranked in ranking]
 
 
 def test_players_with_high_values_come_first_if_high_is_wanted() -> None:
@@ -76,3 +77,17 @@ def test_equal_players_are_ordered_by_minutes() -> None:
 
 def test_the_shortlist_has_at_most_ten_players() -> None:
     assert len(rank([player(number) for number in range(1, 13)], criteria())) == 10
+
+
+def test_the_score_shows_what_it_consists_of() -> None:
+    wanted = criteria(style="crosses a lot", statistics=(MANY_CROSSES, FEW_FOULS))
+    players = [player(1, 0.8, crosses_per_90=90, fouls_per_90=70), player(2, 0.9)]
+
+    second, first = rank(players, wanted)
+
+    assert first.score.style == 0
+    assert first.score.statistics == pytest.approx((0.9, 0.3))
+    assert first.score.total == pytest.approx(0.3)
+    assert second.score.style == 1
+    assert second.score.statistics == (0, 0)
+    assert second.score.total == 0.5

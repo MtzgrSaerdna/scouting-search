@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { Criteria, Player, SearchResult } from "./api";
+import type { Criteria, Player, SearchResult, SearchStep } from "./api";
 import { Search } from "./Search";
 
 const CRITERIA: Criteria = {
@@ -48,15 +48,67 @@ const PLAYER: Player = {
 
 const AVAILABLE = { available: true, message: null, max_query_length: 500 };
 
+const USAGE = { model: "claude-test", input_tokens: 1000, output_tokens: 500, cost_usd: 0.01 };
+
+function interpreted(criteria: Criteria): SearchStep {
+  return { type: "interpreted", seconds: 3, criteria, usage: USAGE };
+}
+
+const FILTERED: SearchStep = {
+  type: "filtered",
+  seconds: 0.02,
+  searchable: 198,
+  filters: [
+    { filter: "position", remaining: 35 },
+    { filter: "age", remaining: 12 },
+  ],
+};
+
+const RANKED: SearchStep = {
+  type: "ranked",
+  seconds: 0.05,
+  embedder: "test-embedder",
+  style_weight: 0.5,
+  statistics_weight: 0.5,
+  players: [
+    { name: "F. Example", competition: "Serie A", total: 0.905, style: 1, statistics: [0.81] },
+  ],
+};
+
+/** A search whose messages the test sends one by one. */
+function backendSends() {
+  let controller: ReadableStreamDefaultController<Uint8Array>;
+  const body = new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) });
+  vi.stubGlobal("fetch", (_url: string, init?: RequestInit) =>
+    Promise.resolve(init?.method === "POST" ? new Response(body) : Response.json(AVAILABLE)),
+  );
+  const write = (text: string) => controller.enqueue(new TextEncoder().encode(text));
+  return {
+    write,
+    send: (message: unknown) => write(JSON.stringify(message) + "\n"),
+    close: () => controller.close(),
+  };
+}
+
 /** Answers the question whether searching is possible, and then a search. */
 function backendAnswers(availability: unknown, status = 200, result: unknown = null) {
   const fetch = vi.fn((_url: string, init?: RequestInit) =>
     Promise.resolve(
-      init?.method === "POST" ? Response.json(result, { status }) : Response.json(availability),
+      init?.method !== "POST"
+        ? Response.json(availability)
+        : status === 200
+          ? new Response(messages(result as SearchResult))
+          : Response.json(result, { status }),
     ),
   );
   vi.stubGlobal("fetch", fetch);
   return fetch;
+}
+
+function messages(result: SearchResult): string {
+  return [interpreted(result.criteria), { type: "finished", result }]
+    .map((message) => JSON.stringify(message) + "\n")
+    .join("");
 }
 
 function searchFor(query: string) {
@@ -176,4 +228,78 @@ test("a search in progress cannot be started again", async () => {
 
   expect(screen.getByRole("status").textContent).toContain("Searching");
   expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
+});
+
+test("shows each step as soon as it is finished", async () => {
+  const backend = backendSends();
+  searchFor("left-back under 23");
+  const steps = await screen.findByRole("region", { name: "What happens in the background" });
+  const step = (number: number) => steps.querySelectorAll("ol > li")[number - 1]?.textContent;
+  expect(step(1)).toContain("running…");
+
+  backend.send(interpreted(CRITERIA));
+  await screen.findByRole("region", { name: "How the query was understood" });
+  expect(step(1)).toContain("3.00 s");
+  expect(step(1)).toContain("claude-test: 1000 tokens read, 500 written, $0.0100");
+  expect(step(2)).toContain("running…");
+
+  backend.send(FILTERED);
+  const funnel = await screen.findByRole("list", { name: "Players left after each filter" });
+  expect(
+    within(funnel)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
+  ).toEqual(["Players with a report: 198", "after position: 35", "after age: 12"]);
+
+  backend.send(RANKED);
+  await screen.findByText(/The best 1 of 12 matching players/);
+  expect(step(3)).toContain("The style counts 50%, the statistics together 50%.");
+  expect(step(3)).toContain("The graph of strengths and weaknesses is not used.");
+  const rows = steps.querySelectorAll("tr");
+  const cells = (row?: Element) => [...(row?.children ?? [])].map((cell) => cell.textContent);
+  expect(cells(rows[0])).toEqual(["Player", "Total", "Style", "high crosses per 90 minutes"]);
+  expect(cells(rows[1])).toEqual(["F. Example", "91", "100", "81"]);
+  expect(step(4)).toContain("running…");
+  expect(screen.queryByRole("region", { name: "Shortlist" })).toBeNull();
+
+  backend.send({ type: "justified", seconds: 8, usage: USAGE, accepted: 1 });
+  backend.send({ type: "finished", result: result({}) });
+  await screen.findByRole("region", { name: "Shortlist" });
+  expect(step(4)).toContain("1 of 1 rationales passed the check");
+  expect(steps.textContent).not.toContain("running…");
+});
+
+test("understands messages that arrive in pieces", async () => {
+  const backend = backendSends();
+  searchFor("left-back");
+  const message = JSON.stringify(interpreted(CRITERIA)) + "\n";
+
+  backend.write(message.slice(0, 40));
+  backend.write(message.slice(40) + JSON.stringify(FILTERED).slice(0, 10));
+
+  expect(await screen.findByRole("region", { name: "How the query was understood" })).toBeDefined();
+});
+
+test("keeps the finished steps if a later one fails", async () => {
+  const backend = backendSends();
+  searchFor("cheap");
+
+  backend.send(interpreted(CRITERIA));
+  backend.send({ type: "failed", message: "Nothing to search for." });
+
+  expect((await screen.findByRole("alert")).textContent).toBe("Nothing to search for.");
+  const steps = screen.getByRole("region", { name: "What happens in the background" });
+  expect(steps.textContent).toContain("3.00 s");
+  expect(steps.textContent).toContain("skipped");
+  expect(steps.textContent).not.toContain("running…");
+});
+
+test("reports a search that breaks off", async () => {
+  const backend = backendSends();
+  searchFor("left-back");
+
+  backend.send(interpreted(CRITERIA));
+  backend.close();
+
+  expect((await screen.findByRole("alert")).textContent).toBe("Search failed. Try again later.");
 });

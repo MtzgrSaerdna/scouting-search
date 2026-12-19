@@ -1,4 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import StrEnum
+from typing import Any
 
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Foot, Position
@@ -9,6 +11,15 @@ from scouting_search.domain.statistics import Level, Statistic
 class StatisticPreference:
     statistic: Statistic
     preferred: Level
+
+
+class Filter(StrEnum):
+    POSITION = "position"
+    COMPETITION = "competition"
+    AGE = "age"
+    HEIGHT = "height"
+    FOOT = "foot"
+    MINUTES = "minutes"
 
 
 @dataclass(frozen=True)
@@ -36,6 +47,26 @@ class SearchCriteria:
     not_applied: tuple[str, ...]
     """The parts of the query that nothing above covers, so that the scout learns about them."""
 
+    def filter_by_filter(self) -> list[tuple[Filter, "SearchCriteria"]]:
+        """The filters that are set, each with the criteria that contain it and those before it."""
+        values: dict[Filter, dict[str, Any]] = {
+            Filter.POSITION: {"positions": self.positions},
+            Filter.COMPETITION: {"competitions": self.competitions},
+            Filter.AGE: {"min_age": self.min_age, "max_age": self.max_age},
+            Filter.HEIGHT: {
+                "min_height_cm": self.min_height_cm,
+                "max_height_cm": self.max_height_cm,
+            },
+            Filter.FOOT: {"feet": self.feet},
+            Filter.MINUTES: {"min_minutes": self.min_minutes, "max_minutes": self.max_minutes},
+        }
+        criteria, steps = NO_CRITERIA, []
+        for name, fields in values.items():
+            if any(value is not None and value != () for value in fields.values()):
+                criteria = replace(criteria, **fields)
+                steps.append((name, criteria))
+        return steps
+
     @property
     def is_empty(self) -> bool:
         """Whether there is nothing to search for."""
@@ -54,3 +85,20 @@ class SearchCriteria:
             and not self.style.strip()
             and not self.statistics
         )
+
+
+NO_CRITERIA = SearchCriteria(
+    positions=(),
+    competitions=(),
+    feet=(),
+    min_age=None,
+    max_age=None,
+    min_height_cm=None,
+    max_height_cm=None,
+    min_minutes=None,
+    max_minutes=None,
+    style="",
+    statistics=(),
+    not_applied=(),
+)
+"""Every player matches."""

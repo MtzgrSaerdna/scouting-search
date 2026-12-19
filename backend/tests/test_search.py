@@ -1,3 +1,4 @@
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -69,6 +70,11 @@ class App:
 
     def search(self, query: str = QUERY) -> Response:
         return self.client.post("/api/search", json={"query": query})
+
+    def steps(self) -> list[dict[str, Any]]:
+        response = self.client.post("/api/search/steps", json={"query": QUERY})
+        assert response.status_code == 200, response.text
+        return [json.loads(line) for line in response.text.splitlines()]
 
 
 @dataclass
@@ -346,3 +352,67 @@ def test_without_reports_nothing_is_paid_for(migrated_database_url: str) -> None
     assert response.status_code == 503
     assert "no synthetic reports" in response.json()["detail"]
     assert app.model.requests == []
+
+
+def test_each_step_of_a_search_says_what_it_did(start: Apps) -> None:
+    wanted = replace(LEFT_BACKS, max_age=22, style="Often crosses")
+    expected = start([wanted, GOOD]).search().json()
+
+    interpreted, filtered, ranked, justified, finished = start([wanted, GOOD]).steps()
+
+    usage = {"model": "fake", "input_tokens": 1000, "output_tokens": 500, "cost_usd": 0.01}
+    assert interpreted["type"] == "interpreted"
+    assert interpreted["criteria"] == expected["criteria"]
+    assert interpreted["usage"] == usage
+    assert filtered["type"] == "filtered"
+    assert filtered["searchable"] == 3
+    assert filtered["filters"] == [
+        {"filter": "position", "remaining": 2},
+        {"filter": "age", "remaining": 1},
+    ]
+    assert ranked["type"] == "ranked"
+    assert ranked["embedder"] == "fake"
+    assert ranked["players"] == [
+        {
+            "name": "F. Secretname1",
+            "competition": "Bundesliga",
+            "total": 0.405,
+            "style": 0,
+            "statistics": [0.81],
+        }
+    ]
+    assert justified["type"] == "justified"
+    assert justified["usage"] == usage
+    assert justified["accepted"] == 1
+    assert all(step["seconds"] >= 0 for step in (interpreted, filtered, ranked, justified))
+    assert finished == {"type": "finished", "result": expected}
+
+
+def test_the_steps_end_where_the_search_ends(start: Apps) -> None:
+    def types(*answers: object) -> list[str]:
+        return [step["type"] for step in start(answers).steps()]
+
+    unavailable = LanguageModelUnavailable("secret detail")
+    assert types(replace(LEFT_BACKS, max_age=18)) == ["interpreted", "filtered", "finished"]
+    assert types(LEFT_BACKS, unavailable) == ["interpreted", "filtered", "ranked", "finished"]
+    assert types(criteria(not_applied=("cheap",))) == ["interpreted", "failed"]
+    assert types(unavailable) == ["failed"]
+
+
+def test_a_failure_among_the_steps_is_explained(start: Apps) -> None:
+    (failed,) = start([LanguageModelUnavailable("secret detail")]).steps()
+
+    assert "unavailable at the moment" in failed["message"]
+    assert "secret" not in failed["message"]
+
+
+def test_a_search_with_steps_counts_towards_the_same_rate_limit(start: Apps) -> None:
+    app = start([replace(LEFT_BACKS, max_age=18)])
+    for _ in range(5):
+        assert app.search().status_code == 200
+        app.steps()
+
+    response = app.client.post("/api/search/steps", json={"query": QUERY})
+
+    assert response.status_code == 429
+    assert "Try again in 10 minutes" in response.json()["detail"]

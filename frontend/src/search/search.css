@@ -63,3 +63,73 @@ body {
   padding-left: 0.75rem;
   border-left: 2px solid #ccc;
 }
+
+.search .steps {
+  margin-top: 1rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  background: #fafafa;
+}
+
+.search .steps p {
+  margin: 0.25rem 0;
+}
+
+.search .steps > ol > li {
+  margin-bottom: 0.75rem;
+}
+
+.search .steps .open {
+  color: #555;
+}
+
+.search .steps .active > strong {
+  animation: pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search .steps .active > strong {
+    animation: none;
+  }
+}
+
+.search .steps ul {
+  padding: 0;
+  list-style: none;
+}
+
+.search .bar {
+  display: block;
+  min-width: 1px;
+  height: 0.375rem;
+  background: #2563eb;
+}
+
+.search .scroll {
+  overflow-x: auto;
+}
+
+.search table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+
+.search th,
+.search td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.search td {
+  text-align: right;
+}

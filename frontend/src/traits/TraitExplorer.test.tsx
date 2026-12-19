@@ -77,7 +77,7 @@ let answers: Record<string, Response>;
 
 beforeEach(() => {
   answers = {
-    "/api/search": Response.json(searchResult),
+    "/api/search/steps": Response.json({ type: "finished", result: searchResult }),
     "/api/traits": Response.json([first, second, third]),
     "/api/traits/1/La%20Liga": Response.json(traitsOfFirst),
     "/api/traits/2/La%20Liga": Response.json({ player: second, source: SOURCE, traits: [] }),
