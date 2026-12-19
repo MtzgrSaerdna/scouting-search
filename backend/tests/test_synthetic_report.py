@@ -97,6 +97,13 @@ def test_claims_that_no_statistic_supports_are_a_problem(claim: str) -> None:
     assert claim.split()[-1] in problem
 
 
+@pytest.mark.parametrize(
+    "guess", ["reads the game well", "avoids risk", "has many because his team attacks"]
+)
+def test_guessed_reasons_and_intentions_are_a_problem(guess: str) -> None:
+    assert len(problems(f"He delivers 3.21 crosses and {guess}.", CROSSES)) == 1
+
+
 def test_reports_that_are_too_short_or_too_long_are_a_problem() -> None:
     short = Passage("He delivers 3.21 crosses per 90.", (CROSSES,))
     long = replace(short, text=f"{short.text} {PADDING * 5}")

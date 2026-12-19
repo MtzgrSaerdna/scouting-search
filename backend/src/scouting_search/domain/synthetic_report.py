@@ -84,7 +84,10 @@ _UNSUPPORTED = re.compile(
     r"|professional\w*|lazy|aggressi\w*|work[- ]rate|hard[- ]working"
     # Physical and tactical qualities that the statistics do not measure
     r"|pace|pacey|speed\w*|quick\w*|fast\w*|stamina|strong physical\w*"
-    r"|vision|weaker foot|left[- ]foot\w*|right[- ]foot\w*|set[- ]pieces?|corners?)\b",
+    r"|vision|reads? the game|reading of the game"
+    r"|weaker foot|left[- ]foot\w*|right[- ]foot\w*|set[- ]pieces?|corners?"
+    # Guessed reasons and intentions
+    r"|because|understandabl\w*|avoids?|prefers?|chooses?)\b",
     re.IGNORECASE,
 )
 

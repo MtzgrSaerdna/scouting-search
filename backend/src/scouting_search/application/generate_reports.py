@@ -25,13 +25,20 @@ position, weaknesses included. Leave out what is average, unless little else is 
 if the statistics support them.
 - Refer to the player as "he" or by position. You do not know his name, club or age.
 - Do not write about character, mentality, leadership, injuries, private life, potential, \
-experience, speed, physique, tactics or anything else that is not measured. Do not guess reasons.
+experience, speed, physique, tactics or anything else that is not measured.
+- Describe what happened, never why. Do not give reasons or intentions, and do not explain one \
+statistic with another: "has few aerial duels", not "avoids aerial duels"; no "which is \
+understandable", "because" or "reads the game well".
+- The wording must fit the percentile. Below the 30th a value is low, from the 70th it is high, \
+and anything between is average. Never write "only", "just" or "few" about a value from the 50th \
+percentile, nor "many" or "a lot" about one below it.
 
 Numbers
 - For each passage, list the names of the statistics that it is based on.
 - State the value or the percentile of every statistic you list, and use no other numbers. Copy \
 them exactly, as digits, without rounding or calculating: "3.21 crosses per 90 minutes", "34.5% of \
-his crosses", "81st percentile". Write percentiles only in this ordinal form.
+his crosses", "81st percentile". Write percentiles only in this ordinal form, after the value: \
+"a shot accuracy of 54.2% (93rd percentile)".
 - Do not use number words such as "two", "twice" or "half of".
 
 Meaning of the statistics
