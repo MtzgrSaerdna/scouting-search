@@ -1,15 +1,15 @@
 from collections.abc import Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Any
 
 import pytest
+from fake_embedder import FakeEmbedder
 from fake_language_model import USAGE, FakeLanguageModel
 from fastapi.testclient import TestClient
 from httpx2 import Response
 from profiles import criteria, profile
 
-from scouting_search.application.embedder import Vector
 from scouting_search.application.language_model import InvalidAnswer, LanguageModelUnavailable
 from scouting_search.application.search_players import (
     DraftClaim,
@@ -33,21 +33,6 @@ LEFT_BACKS = criteria(positions=(Position.LEFT_BACK,), statistics=(CROSSES,))
 YOUNG = profile(1, age=20)
 OLD = profile(2, age=30)
 FORWARD = profile(3, Position.FORWARD, Competition.SERIE_A, age=22)
-
-
-@dataclass
-class FakeEmbedder:
-    """Places texts about crossing and all other texts at a right angle."""
-
-    name: str = "fake"
-    queries: list[str] = field(default_factory=list)
-
-    def embed_query(self, text: str) -> Vector:
-        self.queries.append(text)
-        return self.embed_passage(text)
-
-    def embed_passage(self, text: str) -> Vector:
-        return [1.0, 0.0] + [0.0] * 382 if "cross" in text else [0.0, 1.0] + [0.0] * 382
 
 
 def add_report(
