@@ -1,0 +1,127 @@
+# Scouting Search
+
+Helps a scout find football players by describing, in English or German, who they are looking for.
+The result is a ranked shortlist in which every claim is backed by a statistic or a report passage.
+
+The project is being built in steps. So far, the app shows whether it is healthy. See the
+[MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
+[architecture decisions](docs/adr/).
+
+## Structure
+
+| Path | Contents |
+|---|---|
+| `backend/` | Python and FastAPI, in the layers `domain`, `application`, `infrastructure` and `presentation` |
+| `frontend/` | React and TypeScript, and the Caddy proxy that serves it |
+| `compose.yaml` | Proxy, backend and Postgres with pgvector, as they run on the server |
+| `compose.override.yaml` | Additions for local use, applied automatically |
+| `deploy/` | Deployment and rollback |
+
+A backend layer may only import the layers after it in this order: `presentation`,
+`infrastructure`, `application`, `domain`. `lint-imports` checks this.
+
+## Local setup
+
+You need Docker with Compose, [uv](https://docs.astral.sh/uv/) and Node.js 24.
+
+```sh
+cp .env.example .env
+docker compose up --build --wait
+```
+
+Open <https://localhost:18443> and log in as `scout` with the password `scout`. The browser warns
+about the certificate, because the proxy signs it itself for `localhost`.
+
+To work with automatic reloading, run only Postgres in Docker:
+
+```sh
+docker compose up --wait db
+
+cd backend
+DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting \
+  uv run uvicorn --factory scouting_search.presentation.app:create_app --reload
+
+cd frontend   # in another terminal
+npm ci
+npm run dev
+```
+
+### Checks
+
+`scripts/check.sh` runs what a pull request runs. To run a part of it, name it:
+`scripts/check.sh backend`, `frontend` or `deploy`.
+
+- The backend tests start a disposable Postgres with pgvector, using the image from `compose.yaml`.
+  They need a running Docker, but no setup. With Docker Desktop on Linux, set `DOCKER_HOST` to the
+  endpoint shown by `docker context ls`.
+- The deploy checks run `deploy/deploy.sh` with working and broken releases in real containers.
+
+## Deployment
+
+A merge to `main` runs the checks, publishes both images to GitHub Container Registry, tagged with
+the commit, and deploys them over SSH. The release counts as healthy when proxy, backend and
+database work together, and when the site answers over HTTPS with a valid certificate and asks for a
+login. Otherwise the server returns to the previous release and the workflow fails.
+
+A rollback restores the images and `compose.yaml`, but not the database. Schema changes must
+therefore also work with the previous release.
+
+### Server setup
+
+Do this once. Steps 1 to 4 are on the server, step 5 is on GitHub.
+
+1. **Domain and firewall.** Point the domain's `A` record (and `AAAA`, if the server has IPv6) to the
+   server. Allow incoming TCP ports 22, 80 and 443 only, preferably in the hosting provider's
+   firewall: ports published by Docker bypass `ufw`. Port 80 is needed to obtain the certificate.
+
+2. **Docker.** Install [Docker Engine](https://docs.docker.com/engine/install/) with the Compose
+   plugin from Docker's package repository. Check that `curl` is installed.
+
+3. **Deploy user and SSH key.** Use a key that serves no other purpose. Membership in the `docker`
+   group is equivalent to root access, so protect the key accordingly.
+
+   ```sh
+   # On your own machine
+   ssh-keygen -t ed25519 -N '' -C scouting-search-deploy -f scouting-search-deploy
+
+   # On the server, as root
+   adduser --disabled-password --gecos '' deploy
+   usermod -aG docker deploy
+   install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+   install -m 600 -o deploy -g deploy /dev/stdin /home/deploy/.ssh/authorized_keys <<< '<content of scouting-search-deploy.pub>'
+   ```
+
+4. **Configuration.** As the deploy user, create `~/scouting-search/.env` from
+   [`deploy/server.env.example`](deploy/server.env.example), fill in every value, and protect it with
+   `chmod 600 ~/scouting-search/.env`. The database password takes effect only when the database is
+   first created.
+
+5. **GitHub.** Under *Settings → Secrets and variables → Actions*, add:
+
+   | Kind | Name | Value |
+   |---|---|---|
+   | Variable | `DEPLOY_HOST` | Host name or IP address of the server |
+   | Variable | `DEPLOY_USER` | `deploy` |
+   | Variable | `DEPLOY_PORT` | Only if SSH does not use port 22 |
+   | Secret | `DEPLOY_SSH_KEY` | Content of the private key file `scouting-search-deploy` |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 <host>` (with `-p <port>` if needed) |
+
+   Compare the fingerprint of the scanned key, shown by `ssh-keyscan -t ed25519 <host> | ssh-keygen -lf -`,
+   with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server. Use the same spelling of the
+   host in `DEPLOY_HOST` and in the scan. Then delete your local copy of the private key.
+
+   Until `DEPLOY_HOST` is set, the workflow publishes images but skips the deployment.
+
+The next merge to `main` deploys the app. To deploy the current commit, run all jobs of the latest
+*Deploy* workflow again.
+
+### Operation
+
+As the deploy user on the server:
+
+```sh
+~/scouting-search/current/deploy.sh            # apply a changed .env
+ls ~/scouting-search/releases                  # the running and the previous release
+~/scouting-search/releases/<commit>/deploy.sh  # return to the previous release by hand
+docker compose -p scouting-search logs --tail 100
+```
