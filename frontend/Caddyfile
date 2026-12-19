@@ -1,0 +1,33 @@
+{
+	admin off
+	servers {
+		# No HTTP/3, so that the server only needs TCP ports 80 and 443.
+		protocols h1 h2
+	}
+}
+
+(app) {
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Caddy obtains the certificate for this address and redirects HTTP to HTTPS.
+{$SITE_ADDRESS} {
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+	encode
+	import app
+}
+
+# For the container's own health check only: without login, but not reachable from outside.
+http://:8081 {
+	bind 127.0.0.1
+	import app
+}
