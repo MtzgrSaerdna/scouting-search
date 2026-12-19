@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-tables=(player player_profile synthetic_report)
+tables=(player player_profile synthetic_report trait_extraction player_trait)
 
 echo "TRUNCATE $(IFS=, && echo "${tables[*]}");"
 docker compose exec -T db \

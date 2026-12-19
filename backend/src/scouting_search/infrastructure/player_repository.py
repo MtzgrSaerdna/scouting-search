@@ -14,6 +14,7 @@ from scouting_search.domain.search_criteria import SearchCriteria
 from scouting_search.domain.shortlist import Candidate
 from scouting_search.domain.statistics import Action, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
+from scouting_search.domain.trait import FoundTrait, PlayerTraits, Trait
 
 _SEASONS = {season.name: season for season in (SEASON_2017_18,)}
 
@@ -77,11 +78,7 @@ class PostgresPlayerRepository:
         profile = _to_row(report.profile)
         row = {
             **{key: profile[key] for key in ("player_id", "competition", "season")},
-            "basis": Jsonb(
-                {key: profile[key] for key in ("position", "minutes", "matches")}
-                | {"statistics": profile["statistics"].obj}
-            ),
-            "passages": Jsonb([asdict(passage) for passage in report.passages]),
+            **_content(report),
             "model": report.model,
             "cost_usd": report.cost_usd,
         }
@@ -172,6 +169,96 @@ class PostgresPlayerRepository:
             )
             return [Candidate(_report_from_row(row), row["similarity"]) for row in rows]
 
+    def reports_without_traits(self) -> list[SyntheticReport]:
+        finished = {_key(traits.report.profile) for traits in self.current_traits()}
+        return [report for report in self.current_reports() if _key(report.profile) not in finished]
+
+    def save_traits(self, traits: PlayerTraits) -> None:
+        key = _key(traits.report.profile)
+        row = {
+            **dict(zip(("player_id", "competition", "season"), key, strict=True)),
+            **_content(traits.report),
+            "model": traits.model,
+            "cost_usd": traits.cost_usd,
+        }
+        with psycopg.connect(self._database_url) as connection, connection.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM trait_extraction WHERE (player_id, competition, season) = "
+                "(%(player_id)s, %(competition)s, %(season)s)",
+                row,
+            )
+            cursor.execute(
+                """
+                INSERT INTO trait_extraction
+                    (player_id, competition, season, basis, passages, model, cost_usd)
+                VALUES (%(player_id)s, %(competition)s, %(season)s, %(basis)s, %(passages)s,
+                        %(model)s, %(cost_usd)s)
+                """,
+                row,
+            )
+            cursor.executemany(
+                "INSERT INTO player_trait VALUES (%s, %s, %s, %s, %s)",
+                [(*key, found.trait, found.passage) for found in traits.traits],
+            )
+
+    def current_traits(self) -> list[PlayerTraits]:
+        # A newer release may have saved traits that this one does not know, so ignore those.
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            rows = connection.execute(
+                """
+                SELECT player.*, profile.*, report.passages, report.model, report.cost_usd,
+                    extraction.model AS trait_model, extraction.cost_usd AS trait_cost_usd,
+                    ARRAY(
+                        SELECT jsonb_build_array(trait, passage) FROM player_trait edge
+                        WHERE (edge.player_id, edge.competition, edge.season) =
+                            (report.player_id, report.competition, report.season)
+                            AND trait = ANY(%s)
+                        ORDER BY passage, trait
+                    ) AS traits
+                FROM current_trait_extraction extraction
+                JOIN synthetic_report report USING (player_id, competition, season)
+                JOIN player_profile profile USING (player_id, competition, season)
+                JOIN player ON player.id = player_id
+                ORDER BY player_id, competition, season
+                """,
+                [list(Trait)],
+            )
+            return [
+                PlayerTraits(
+                    report=_report_from_row(row),
+                    traits=tuple(FoundTrait(Trait(name), number) for name, number in row["traits"]),
+                    model=row["trait_model"],
+                    cost_usd=row["trait_cost_usd"],
+                )
+                for row in rows
+            ]
+
+    def players_sharing_traits(self, profile: PlayerProfile) -> dict[Trait, list[PlayerProfile]]:
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            rows = connection.execute(
+                """
+                WITH current_trait AS (
+                    SELECT edge.* FROM player_trait edge
+                    JOIN current_trait_extraction USING (player_id, competition, season)
+                )
+                SELECT player.*, profile.*, own.trait FROM current_trait own
+                JOIN current_trait other ON other.trait = own.trait
+                    AND other.player_id <> own.player_id
+                JOIN player_profile profile ON (profile.player_id, profile.competition,
+                    profile.season) = (other.player_id, other.competition, other.season)
+                JOIN player ON player.id = other.player_id
+                WHERE (own.player_id, own.competition, own.season) = (%s, %s, %s)
+                    AND own.trait = ANY(%s)
+                ORDER BY own.trait, profile.position <> %s, player.name, player.id,
+                    profile.competition
+                """,
+                [*_key(profile), list(Trait), profile.position],
+            )
+            shared: dict[Trait, list[PlayerProfile]] = {}
+            for row in rows:
+                shared.setdefault(Trait(row["trait"]), []).append(_from_row(row))
+            return shared
+
     def _current_report_rows(self) -> list[DictRow]:
         with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
             return connection.execute(
@@ -182,6 +269,22 @@ class PostgresPlayerRepository:
                 ORDER BY player_id, competition, season
                 """
             ).fetchall()
+
+
+def _key(profile: PlayerProfile) -> tuple[int, str, str]:
+    return profile.player.id, profile.competition, profile.season.name
+
+
+def _content(report: SyntheticReport) -> dict[str, Jsonb]:
+    """What a report says and what it is based on, as it is stored."""
+    profile = _to_row(report.profile)
+    return {
+        "basis": Jsonb(
+            {key: profile[key] for key in ("position", "minutes", "matches")}
+            | {"statistics": profile["statistics"].obj}
+        ),
+        "passages": Jsonb([asdict(passage) for passage in report.passages]),
+    }
 
 
 def _to_row(profile: PlayerProfile) -> dict[str, Any]:

@@ -1,14 +1,8 @@
 from dataclasses import dataclass
-from enum import StrEnum
 
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Foot, Position
-from scouting_search.domain.statistics import Statistic
-
-
-class Level(StrEnum):
-    HIGH = "high"
-    LOW = "low"
+from scouting_search.domain.statistics import Level, Statistic
 
 
 @dataclass(frozen=True)

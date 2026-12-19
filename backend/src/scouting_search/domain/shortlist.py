@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.domain.search_criteria import Level, SearchCriteria, StatisticPreference
-from scouting_search.domain.statistics import Statistic, StatisticValue
+from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference
+from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 
 SHORTLIST_LENGTH = 10

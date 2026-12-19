@@ -95,6 +95,11 @@ class Statistic(StrEnum):
         return self in _RATES
 
 
+class Level(StrEnum):
+    HIGH = "high"
+    LOW = "low"
+
+
 @dataclass(frozen=True)
 class StatisticValue:
     value: float

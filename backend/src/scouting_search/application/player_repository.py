@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Protocol
 
 from scouting_search.application.embedder import Vector
@@ -6,6 +6,7 @@ from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.search_criteria import SearchCriteria
 from scouting_search.domain.shortlist import Candidate
 from scouting_search.domain.synthetic_report import SyntheticReport
+from scouting_search.domain.trait import PlayerTraits, Trait
 
 
 class PlayerRepository(Protocol):
@@ -44,4 +45,22 @@ class PlayerRepository(Protocol):
     ) -> list[Candidate]:
         """Everyone who passes the filters and has a current report that the embedder of this name
         has embedded, in no particular order."""
+        ...
+
+    def reports_without_traits(self) -> list[SyntheticReport]:
+        """The current reports whose traits have not been extracted yet."""
+        ...
+
+    def save_traits(self, traits: PlayerTraits) -> None:
+        """Replaces the traits of a saved report."""
+        ...
+
+    def current_traits(self) -> list[PlayerTraits]:
+        """What was extracted from the current reports, ordered by player and competition. Traits of
+        a report that has been replaced since are left out."""
+        ...
+
+    def players_sharing_traits(self, profile: PlayerProfile) -> Mapping[Trait, list[PlayerProfile]]:
+        """For each trait of the profile, the profiles of other players with the same trait. Those
+        in the same position come first."""
         ...
