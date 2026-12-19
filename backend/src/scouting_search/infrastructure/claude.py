@@ -54,7 +54,6 @@ class ClaudeLanguageModel:
         model: str,
         *,
         timeout_seconds: float = 120,
-        max_retries: int = 2,
         transport: httpx2.BaseTransport | None = None,
     ) -> None:
         if model not in PRICES:
@@ -64,7 +63,8 @@ class ClaudeLanguageModel:
             api_key=api_key,
             base_url="https://api.anthropic.com",
             timeout=timeout_seconds,
-            max_retries=max_retries,
+            # Each attempt could be billed, but only the last one would be counted.
+            max_retries=0,
             http_client=anthropic.DefaultHttpxClient(transport=transport) if transport else None,
         )
 

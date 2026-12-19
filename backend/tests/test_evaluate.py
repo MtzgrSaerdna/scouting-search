@@ -186,6 +186,18 @@ def test_an_interrupted_run_shows_no_measures_and_continues_where_it_stopped(
     assert "Recall@10" in output
 
 
+def test_an_interrupted_run_names_everything_that_may_have_been_billed(
+    evaluation: Evaluation, capsys: pytest.CaptureFixture[str]
+) -> None:
+    timeout = LanguageModelUnavailable("Timed out", possibly_billed=True)
+
+    with pytest.raises(SystemExit, match="Timed out"):
+        evaluation.run([UNDERSTOOD, GOOD, timeout], max_cost="1")
+
+    output = capsys.readouterr().out
+    assert "Spent $0.04, including up to $0.02 for a request without an answer" in output
+
+
 def test_it_stops_before_the_cap_could_be_exceeded(evaluation: Evaluation) -> None:
     with pytest.raises(SystemExit, match=r"at most \$0.025"):
         evaluation.run([UNDERSTOOD, GOOD], max_cost="0.025")

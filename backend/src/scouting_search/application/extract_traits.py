@@ -3,8 +3,8 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
-from scouting_search.application.language_model import Request
-from scouting_search.application.paid_run import PaidRun
+from scouting_search.application.language_model import LanguageModel, Request
+from scouting_search.application.paid_run import ask_until_accepted
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.synthetic_report import SyntheticReport
 from scouting_search.domain.trait import (
@@ -55,22 +55,22 @@ class Result:
 
 
 def extract_traits(
-    reports: Iterable[SyntheticReport], run: PaidRun, repository: PlayerRepository
+    reports: Iterable[SyntheticReport], model: LanguageModel, repository: PlayerRepository
 ) -> Iterator[Result]:
     """Extracts and saves the traits of one report after the other, so that an interruption loses
     at most one.
 
-    Passes on SpendingCapReached and LanguageModelUnavailable.
+    Passes on LanguageModelUnavailable.
     """
     for report in reports:
 
         def problems(extraction: Extraction, report: SyntheticReport = report) -> list[str]:
             return find_trait_problems(extraction.traits, report)
 
-        outcome = run.ask(extraction_request(report), problems)
+        outcome = ask_until_accepted(model, extraction_request(report), problems)
         traits = None
         if outcome.value:
-            traits = PlayerTraits(report, outcome.value.traits, run.model.name, outcome.cost_usd)
+            traits = PlayerTraits(report, outcome.value.traits, model.name, outcome.cost_usd)
             repository.save_traits(traits)
         yield Result(report, traits, outcome.problems, outcome.cost_usd)
 

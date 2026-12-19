@@ -18,7 +18,7 @@ from scouting_search.application.language_model import (
     LanguageModelUnavailable,
     Request,
 )
-from scouting_search.application.paid_run import PaidRun, SpendingCapReached
+from scouting_search.application.paid_run import CappedLanguageModel
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.synthetic_report import SyntheticReport
 from scouting_search.domain.trait import VOCABULARY
@@ -173,8 +173,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
                 repository,
                 OnnxEmbedder(settings.embedding_model_directory),
                 settings.claude_model,
-                # As for a search, and because a repeated request could be billed unnoticed.
-                lambda: _language_model(settings, max_retries=0),
+                lambda: _language_model(settings),
             )
 
 
@@ -198,16 +197,13 @@ def _generate(
     repository: PostgresPlayerRepository,
     max_cost: Decimal,
 ) -> None:
-    model = _language_model(settings)
+    model = CappedLanguageModel(_language_model(settings), max_cost)
     print(f"\nGenerating with {model.name}, for at most ${max_cost}")
-    spent, saved, rejected = Decimal(0), 0, 0
+    saved, rejected = 0, 0
     stopped: Exception | None = None
     try:
-        for number, result in enumerate(
-            generate_reports(profiles, model, repository, max_cost), start=1
-        ):
+        for number, result in enumerate(generate_reports(profiles, model, repository), start=1):
             profile = result.profile
-            spent += result.cost_usd
             print(
                 f"\n--- {number}/{len(profiles)} {profile.player.name}, {profile.position}, "
                 f"{profile.competition}, ${result.cost_usd:.4f}"
@@ -218,9 +214,9 @@ def _generate(
             else:
                 rejected += 1
                 print("Every draft was rejected:", *result.problems, sep="\n- ", flush=True)
-    except (SpendingCapReached, LanguageModelUnavailable) as error:
+    except LanguageModelUnavailable as error:
         stopped = error
-    print(f"\nSaved {saved} reports, rejected {rejected}. Spent ${spent:.2f} on them")
+    print(f"\nSaved {saved} reports, rejected {rejected}. {model.spending}")
     if stopped or rejected:
         reason = stopped or "Some reports are still missing."
         raise SystemExit(
@@ -234,12 +230,12 @@ def _extract(
     repository: PostgresPlayerRepository,
     max_cost: Decimal,
 ) -> None:
-    run = PaidRun(_language_model(settings), max_cost)
-    print(f"\nExtracting with {run.model.name}, for at most ${max_cost}")
+    model = CappedLanguageModel(_language_model(settings), max_cost)
+    print(f"\nExtracting with {model.name}, for at most ${max_cost}")
     saved, rejected = 0, 0
     stopped: Exception | None = None
     try:
-        for number, result in enumerate(extract_traits(reports, run, repository), start=1):
+        for number, result in enumerate(extract_traits(reports, model, repository), start=1):
             profile = result.report.profile
             print(
                 f"\n--- {number}/{len(reports)} {profile.player.name}, {', '.join(profile.clubs)}, "
@@ -253,9 +249,9 @@ def _extract(
             else:
                 rejected += 1
                 print("\nEvery answer was rejected:", *result.problems, sep="\n- ", flush=True)
-    except (SpendingCapReached, LanguageModelUnavailable) as error:
+    except LanguageModelUnavailable as error:
         stopped = error
-    print(f"\nSaved the traits of {saved} reports, rejected {rejected}. Spent ${run.spent_usd:.2f}")
+    print(f"\nSaved the traits of {saved} reports, rejected {rejected}. {model.spending}")
     if stopped or rejected:
         reason = stopped or "The traits of some reports are still missing."
         raise SystemExit(
@@ -295,9 +291,7 @@ def _percent(share: float | None) -> str:
     return "unknown" if share is None else f"{share:.0%}"
 
 
-def _language_model(settings: Settings, max_retries: int = 2) -> LanguageModel:
+def _language_model(settings: Settings) -> LanguageModel:
     if not settings.claude_api_key:
         raise SystemExit("Set CLAUDE_API_KEY in the .env file of the repository, see the README")
-    return ClaudeLanguageModel(
-        settings.claude_api_key.get_secret_value(), settings.claude_model, max_retries=max_retries
-    )
+    return ClaudeLanguageModel(settings.claude_api_key.get_secret_value(), settings.claude_model)

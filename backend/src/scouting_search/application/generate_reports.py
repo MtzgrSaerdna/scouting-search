@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from scouting_search.application.language_model import LanguageModel, Request
-from scouting_search.application.paid_run import PaidRun
+from scouting_search.application.paid_run import ask_until_accepted
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.report_selection import select_for_reports
@@ -84,20 +84,17 @@ def generate_reports(
     profiles: Iterable[PlayerProfile],
     model: LanguageModel,
     repository: PlayerRepository,
-    max_cost_usd: Decimal,
 ) -> Iterator[Result]:
     """Generates and saves one report after the other, so that an interruption loses at most one.
 
-    Raises SpendingCapReached before the total cost could exceed the maximum, and passes on
-    LanguageModelUnavailable.
+    Passes on LanguageModelUnavailable.
     """
-    run = PaidRun(model, max_cost_usd)
     for profile in profiles:
 
         def problems(draft: Draft, profile: PlayerProfile = profile) -> list[str]:
             return find_problems(draft.passages, profile)
 
-        outcome = run.ask(report_request(profile), problems)
+        outcome = ask_until_accepted(model, report_request(profile), problems)
         report = None
         if outcome.value:
             report = SyntheticReport(profile, outcome.value.passages, model.name, outcome.cost_usd)

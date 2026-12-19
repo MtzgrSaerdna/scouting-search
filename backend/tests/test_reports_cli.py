@@ -70,6 +70,23 @@ def test_a_run_that_cannot_finish_says_how_to_continue(
     assert len(repository.current_reports()) == 1
 
 
+def test_a_request_that_may_have_been_billed_counts_as_spent(
+    repository: PostgresPlayerRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    timeout = LanguageModelUnavailable("Timed out", possibly_billed=True)
+    fake = FakeLanguageModel([GOOD, timeout])
+    monkeypatch.setattr("scouting_search.presentation.cli._language_model", lambda _: fake)
+
+    with pytest.raises(SystemExit, match="Timed out"):
+        main(["generate-reports", "--max-cost", "1"])
+
+    # The answer cost $0.01, and the other request can have cost $0.02.
+    output = capsys.readouterr().out
+    assert "Spent $0.03, including up to $0.02 for a request without an answer" in output
+
+
 def test_generating_needs_an_api_key(
     repository: PostgresPlayerRepository, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -100,8 +100,10 @@ state how much it may cost.
    uv run scouting-search embed-reports
    ```
 
-`--max-cost` is in US dollars and applies to one run. Every report is saved as soon as it is finished,
-so after an interruption, run the same command again: it only asks for what is missing. A report
+`--max-cost` is in US dollars and applies to one run. Failed requests are not repeated
+automatically, and one that Claude may have billed without an answer counts with the most that it can
+cost. Every report is saved as soon as it is finished, so after an interruption, run the same command
+again: it only asks for what is missing. A report
 becomes outdated, and is generated again, when an import changes the profile it describes. To discard
 reports, for example after changing the instructions for Claude, delete them from the table
 `synthetic_report`.
