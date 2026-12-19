@@ -1,6 +1,7 @@
 import logging
+import sys
 from argparse import ArgumentParser
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -18,10 +19,10 @@ from scouting_search.application.language_model import (
     LanguageModelUnavailable,
     Request,
 )
-from scouting_search.application.paid_run import PaidRun, SpendingCapReached
+from scouting_search.application.paid_run import CappedLanguageModel, Outcome
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.synthetic_report import SyntheticReport
-from scouting_search.domain.trait import VOCABULARY
+from scouting_search.domain.trait import VOCABULARY, PlayerTraits
 from scouting_search.domain.trait_review import DEFAULT_SAMPLE, measure_quality, select_for_review
 from scouting_search.infrastructure import embedding_model
 from scouting_search.infrastructure.claude import (
@@ -136,7 +137,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
             if parsed.max_cost is None:
                 print("\nNothing has been generated or paid for. To do so, add --max-cost <USD>")
             else:
-                _generate(profiles, settings, repository, parsed.max_cost)
+                _generate(profiles, repository, _capped(settings, parsed.max_cost))
         case "embed-reports":
             embedding_model.download(settings.embedding_model_directory)
             embedder = OnnxEmbedder(settings.embedding_model_directory)
@@ -155,7 +156,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
             if parsed.max_cost is None:
                 print("\nNothing has been extracted or paid for. To do so, add --max-cost <USD>")
             else:
-                _extract(reports, settings, repository, parsed.max_cost)
+                _extract(reports, repository, _capped(settings, parsed.max_cost))
         case "export-trait-sample":
             _export_sample(repository, parsed.file, parsed.reports)
         case "rate-traits":
@@ -173,8 +174,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
                 repository,
                 OnnxEmbedder(settings.embedding_model_directory),
                 settings.claude_model,
-                # As for a search, and because a repeated request could be billed unnoticed.
-                lambda: _language_model(settings, max_retries=0),
+                lambda: _language_model(settings),
             )
 
 
@@ -194,72 +194,75 @@ def _print_estimate(
 
 def _generate(
     profiles: Sequence[PlayerProfile],
-    settings: Settings,
     repository: PostgresPlayerRepository,
-    max_cost: Decimal,
+    model: CappedLanguageModel,
 ) -> None:
-    model = _language_model(settings)
-    print(f"\nGenerating with {model.name}, for at most ${max_cost}")
-    spent, saved, rejected = Decimal(0), 0, 0
-    stopped: Exception | None = None
-    try:
-        for number, result in enumerate(
-            generate_reports(profiles, model, repository, max_cost), start=1
-        ):
-            profile = result.profile
-            spent += result.cost_usd
-            print(
-                f"\n--- {number}/{len(profiles)} {profile.player.name}, {profile.position}, "
-                f"{profile.competition}, ${result.cost_usd:.4f}"
-            )
-            if result.report:
-                saved += 1
-                print(result.report.text, flush=True)
-            else:
-                rejected += 1
-                print("Every draft was rejected:", *result.problems, sep="\n- ", flush=True)
-    except (SpendingCapReached, LanguageModelUnavailable) as error:
-        stopped = error
-    print(f"\nSaved {saved} reports, rejected {rejected}. Spent ${spent:.2f} on them")
-    if stopped or rejected:
-        reason = stopped or "Some reports are still missing."
-        raise SystemExit(
-            f"{reason}\nFinished reports are kept. Run the same command again to continue"
-        )
+    def show(_: PlayerProfile, report: SyntheticReport | None) -> None:
+        if report:
+            print(report.text)
+
+    _run_paid(
+        generate_reports(profiles, model, repository),
+        len(profiles),
+        model,
+        profile_of=lambda profile: profile,
+        show=show,
+    )
 
 
 def _extract(
     reports: Sequence[SyntheticReport],
-    settings: Settings,
     repository: PostgresPlayerRepository,
-    max_cost: Decimal,
+    model: CappedLanguageModel,
 ) -> None:
-    run = PaidRun(_language_model(settings), max_cost)
-    print(f"\nExtracting with {run.model.name}, for at most ${max_cost}")
+    def show(report: SyntheticReport, extracted: PlayerTraits | None) -> None:
+        print(report.text)
+        if extracted:
+            found = [f"{t.trait} (passage {t.passage})" for t in extracted.traits]
+            print("\nTraits:", ", ".join(found) or "none")
+
+    _run_paid(
+        extract_traits(reports, model, repository),
+        len(reports),
+        model,
+        profile_of=lambda report: report.profile,
+        show=show,
+    )
+
+
+def _run_paid[S, T](
+    outcomes: Iterable[tuple[S, Outcome[T]]],
+    total: int,
+    model: CappedLanguageModel,
+    *,
+    profile_of: Callable[[S], PlayerProfile],
+    show: Callable[[S, T | None], None],
+) -> None:
+    """Shows each outcome as soon as it is there, and at the end what was spent."""
+    print(f"\nAsking {model.name}, for at most ${model.max_cost_usd}")
     saved, rejected = 0, 0
     stopped: Exception | None = None
     try:
-        for number, result in enumerate(extract_traits(reports, run, repository), start=1):
-            profile = result.report.profile
+        for number, (subject, outcome) in enumerate(outcomes, start=1):
+            profile = profile_of(subject)
             print(
-                f"\n--- {number}/{len(reports)} {profile.player.name}, {', '.join(profile.clubs)}, "
-                f"{profile.position}, {profile.competition}, ${result.cost_usd:.4f}"
+                f"\n--- {number}/{total} {profile.player.name}, {', '.join(profile.clubs)}, "
+                f"{profile.position}, {profile.competition}, ${outcome.cost_usd:.4f}"
             )
-            print(result.report.text)
-            if result.traits:
+            show(subject, outcome.value)
+            if outcome.value:
                 saved += 1
-                found = [f"{t.trait} (passage {t.passage})" for t in result.traits.traits]
-                print("\nTraits:", ", ".join(found) or "none", flush=True)
             else:
                 rejected += 1
-                print("\nEvery answer was rejected:", *result.problems, sep="\n- ", flush=True)
-    except (SpendingCapReached, LanguageModelUnavailable) as error:
+                print("\nEvery answer was rejected:", *outcome.problems, sep="\n- ")
+            sys.stdout.flush()
+    except LanguageModelUnavailable as error:
         stopped = error
-    print(f"\nSaved the traits of {saved} reports, rejected {rejected}. Spent ${run.spent_usd:.2f}")
+    print(f"\nSaved {saved}, rejected {rejected}. {model.spending}")
     if stopped or rejected:
-        reason = stopped or "The traits of some reports are still missing."
+        reason = stopped or "Some answers were rejected, so something is still missing."
         raise SystemExit(
-            f"{reason}\nFinished reports are kept. Run the same command again to continue"
+            f"{reason}\nWhat is finished is kept. Run the same command again to continue"
         )
 
 
@@ -295,9 +298,11 @@ def _percent(share: float | None) -> str:
     return "unknown" if share is None else f"{share:.0%}"
 
 
-def _language_model(settings: Settings, max_retries: int = 2) -> LanguageModel:
+def _capped(settings: Settings, max_cost: Decimal) -> CappedLanguageModel:
+    return CappedLanguageModel(_language_model(settings), max_cost)
+
+
+def _language_model(settings: Settings) -> LanguageModel:
     if not settings.claude_api_key:
         raise SystemExit("Set CLAUDE_API_KEY in the .env file of the repository, see the README")
-    return ClaudeLanguageModel(
-        settings.claude_api_key.get_secret_value(), settings.claude_model, max_retries=max_retries
-    )
+    return ClaudeLanguageModel(settings.claude_api_key.get_secret_value(), settings.claude_model)

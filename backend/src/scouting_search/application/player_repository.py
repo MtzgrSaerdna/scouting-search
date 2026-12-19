@@ -4,7 +4,7 @@ from typing import Protocol
 from scouting_search.application.embedder import Vector
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.search_criteria import SearchCriteria
-from scouting_search.domain.shortlist import Candidate
+from scouting_search.domain.shortlist import MatchingPlayer
 from scouting_search.domain.synthetic_report import SyntheticReport
 from scouting_search.domain.trait import PlayerTraits, Trait
 
@@ -42,7 +42,7 @@ class PlayerRepository(Protocol):
 
     def search(
         self, criteria: SearchCriteria, style: Vector | None, embedder: str
-    ) -> list[Candidate]:
+    ) -> list[MatchingPlayer]:
         """Everyone who passes the filters and has a current report that the embedder of this name
         has embedded, in no particular order."""
         ...

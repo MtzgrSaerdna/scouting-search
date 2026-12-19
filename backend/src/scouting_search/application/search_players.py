@@ -1,10 +1,8 @@
 """Turns a scouting query into a justified shortlist: interpret, filter, rank and justify."""
 
 import json
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from decimal import Decimal
 
 from scouting_search.application.embedder import Embedder
 from scouting_search.application.language_model import (
@@ -17,14 +15,15 @@ from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player import Position
 from scouting_search.domain.search_criteria import SearchCriteria
 from scouting_search.domain.shortlist import (
-    Candidate,
     Claim,
     Evidence,
+    MatchingPlayer,
     Rationale,
     StatisticEvidence,
     available_evidence,
     rank,
 )
+from scouting_search.domain.stated_numbers import StatedNumber, number_words, stated_numbers
 from scouting_search.domain.statistics import statistics_for
 
 MAX_QUERY_LENGTH = 500
@@ -79,7 +78,8 @@ a claim.
 - Write in the language of the scouting query, English or German.
 - Each claim lists the keys of the evidence that supports it, which must belong to the same \
 player. State nothing that this evidence does not show, and make no claim without evidence.
-- The scout sees the evidence next to the claim, so do not repeat numbers.
+- The scout sees the evidence next to the claim, so do not state numbers, \
+neither as digits nor as words such as "twice" or "die Hälfte".
 - A percentile is the share of players in the same position with a lower value. It says how high \
 a value is, not how good. For fouls, dangerous losses and goals conceded, low is good.
 - The wording must fit the percentile. Below the 30th a value is low, from the 70th it is high, \
@@ -112,7 +112,7 @@ class Justification:
 
 @dataclass(frozen=True)
 class ShortlistedPlayer:
-    candidate: Candidate
+    player: MatchingPlayer
     rationale: Rationale | None
     problem: str | None
     """Why there is no rationale."""
@@ -141,13 +141,13 @@ def search_players(
     """Raises NothingToSearchFor, and LanguageModelUnavailable or InvalidAnswer if the query cannot
     be interpreted. If only the rationales fail, the shortlist is returned without them."""
     criteria = interpret(query, model)
-    candidates = find_candidates(criteria, embedder, repository)
-    if not candidates:
+    players = find_players(criteria, embedder, repository)
+    if not players:
         return SearchResult(criteria, ())
     try:
-        return SearchResult(criteria, justify(query, criteria, candidates, model))
+        return SearchResult(criteria, justify(query, criteria, players, model))
     except (LanguageModelUnavailable, InvalidAnswer) as error:
-        shortlist = tuple(ShortlistedPlayer(candidate, None, None) for candidate in candidates)
+        shortlist = tuple(ShortlistedPlayer(player, None, None) for player in players)
         return SearchResult(criteria, shortlist, error)
 
 
@@ -163,36 +163,36 @@ def interpretation_request(query: str) -> Request[SearchCriteria]:
     return Request(_INTERPRET, content, SearchCriteria, MAX_CRITERIA_TOKENS)
 
 
-def find_candidates(
+def find_players(
     criteria: SearchCriteria, embedder: Embedder, repository: PlayerRepository
-) -> list[Candidate]:
+) -> list[MatchingPlayer]:
     """The best players that pass all filters, best first. Does not ask the language model."""
     style = embedder.embed_query(criteria.style) if criteria.style.strip() else None
     return rank(repository.search(criteria, style, embedder.name), criteria)
 
 
 def justify(
-    query: str, criteria: SearchCriteria, candidates: Sequence[Candidate], model: LanguageModel
+    query: str, criteria: SearchCriteria, players: Sequence[MatchingPlayer], model: LanguageModel
 ) -> tuple[ShortlistedPlayer, ...]:
     """Adds the rationales, except for those that their evidence does not support."""
-    answer = model.ask(justification_request(query, criteria, candidates)).value
+    answer = model.ask(justification_request(query, criteria, players)).value
     # If there are several for the same player, the last one counts. It is checked like any other.
     drafts = {rationale.player: rationale.claims for rationale in answer.rationales}
 
-    evidence = _supplied_evidence(criteria, candidates)
+    evidence = _supplied_evidence(criteria, players)
     shortlist = []
-    for number, candidate in enumerate(candidates, start=1):
+    for number, player in enumerate(players, start=1):
         claims = drafts.get(number, ())
         problem = _find_problem(claims, evidence[number])
         rationale = None if problem else _to_rationale(claims, evidence[number])
-        shortlist.append(ShortlistedPlayer(candidate, rationale, problem))
+        shortlist.append(ShortlistedPlayer(player, rationale, problem))
     return tuple(shortlist)
 
 
 def justification_request(
-    query: str, criteria: SearchCriteria, candidates: Sequence[Candidate]
+    query: str, criteria: SearchCriteria, players: Sequence[MatchingPlayer]
 ) -> Request[Justification]:
-    evidence = _supplied_evidence(criteria, candidates)
+    evidence = _supplied_evidence(criteria, players)
     document = {
         "scouting_query": query,
         "wanted_style": criteria.style,
@@ -200,10 +200,10 @@ def justification_request(
         "players": [
             {
                 "player": number,
-                "position": candidate.profile.position,
+                "position": player.profile.position,
                 "evidence": {key: _describe(item) for key, item in evidence[number].items()},
             }
-            for number, candidate in enumerate(candidates, start=1)
+            for number, player in enumerate(players, start=1)
         ],
     }
     content = json.dumps(document, ensure_ascii=False)
@@ -211,12 +211,12 @@ def justification_request(
 
 
 def _supplied_evidence(
-    criteria: SearchCriteria, candidates: Sequence[Candidate]
+    criteria: SearchCriteria, players: Sequence[MatchingPlayer]
 ) -> dict[int, dict[str, Evidence]]:
     """By the number of the player."""
     return {
-        number: _with_keys(number, available_evidence(candidate, criteria))
-        for number, candidate in enumerate(candidates, start=1)
+        number: _with_keys(number, available_evidence(player, criteria))
+        for number, player in enumerate(players, start=1)
     }
 
 
@@ -251,12 +251,17 @@ def _find_problem(claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]
             return (
                 "The rationale was rejected, because it refers to evidence that was not supplied."
             )
-        supported = _numbers(" ".join(_describe(supplied[key]) for key in claim.evidence))
-        if not _numbers(claim.text) <= supported | {Decimal(90)}:  # as in "per 90 minutes"
+        if number_words(claim.text):
             return (
-                "The rationale was rejected, because it states a number that its evidence does "
-                "not contain."
+                "The rationale was rejected, because it states a number as a word, which cannot be "
+                "checked."
             )
+        for number in stated_numbers(claim.text, or_german=True):
+            if not any(_states(supplied[key], number) for key in claim.evidence):
+                return (
+                    "The rationale was rejected, because it states a number that its evidence does "
+                    "not contain in this form."
+                )
     return None
 
 
@@ -269,6 +274,7 @@ def _to_rationale(claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]
     )
 
 
-def _numbers(text: str) -> set[Decimal]:
-    """With a decimal point or, as in German, a decimal comma."""
-    return {Decimal(number.replace(",", ".")) for number in re.findall(r"\d+(?:[.,]\d+)?", text)}
+def _states(evidence: Evidence, number: StatedNumber) -> bool:
+    if isinstance(evidence, StatisticEvidence):
+        return number.states(evidence.statistic, evidence.value)
+    return any(number.repeats(stated) for stated in stated_numbers(evidence.text))

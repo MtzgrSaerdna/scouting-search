@@ -11,7 +11,7 @@ from scouting_search.application.language_model import (
     LanguageModelUnavailable,
     Request,
 )
-from scouting_search.infrastructure.budget import CappedLanguageModel
+from scouting_search.application.paid_run import CappedLanguageModel
 from scouting_search.infrastructure.saved_answers import AnswerSavingLanguageModel
 
 

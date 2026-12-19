@@ -11,8 +11,12 @@ from scouting_search.application.generate_reports import (
     generate_reports,
     missing_reports,
 )
-from scouting_search.application.language_model import InvalidAnswer, LanguageModelUnavailable
-from scouting_search.application.paid_run import SpendingCapReached
+from scouting_search.application.language_model import (
+    BudgetSpent,
+    InvalidAnswer,
+    LanguageModelUnavailable,
+)
+from scouting_search.application.paid_run import CappedLanguageModel
 from scouting_search.domain.player import Position
 from scouting_search.domain.statistics import Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage
@@ -36,7 +40,8 @@ def run(
     repository: PostgresPlayerRepository, answers: Sequence[object], max_cost: Decimal = UNLIMITED
 ) -> FakeLanguageModel:
     model = FakeLanguageModel(answers)
-    for _ in generate_reports(missing_reports(repository), model, repository, max_cost):
+    capped = CappedLanguageModel(model, max_cost)
+    for _ in generate_reports(missing_reports(repository), capped, repository):
         pass
     return model
 
@@ -95,20 +100,22 @@ def test_an_incomplete_answer_is_asked_for_again(repository: PostgresPlayerRepos
 def test_a_report_that_stays_wrong_is_not_saved(repository: PostgresPlayerRepository) -> None:
     model = FakeLanguageModel([WRONG])
 
-    results = list(generate_reports(missing_reports(repository), model, repository, UNLIMITED))
+    outcomes = [
+        outcome for _, outcome in generate_reports(missing_reports(repository), model, repository)
+    ]
 
     assert repository.current_reports() == []
     assert len(model.requests) == 9
-    assert [result.report for result in results] == [None] * 3
-    assert "9.99" in results[0].problems[0]
-    assert results[0].cost_usd == 3 * USAGE.cost_usd
+    assert [outcome.value for outcome in outcomes] == [None] * 3
+    assert "9.99" in outcomes[0].problems[0]
+    assert outcomes[0].cost_usd == 3 * USAGE.cost_usd
 
 
 def test_generation_stops_before_it_could_exceed_the_highest_cost(
     repository: PostgresPlayerRepository,
 ) -> None:
     # A request costs 0.01, but could cost 0.02.
-    with pytest.raises(SpendingCapReached):
+    with pytest.raises(BudgetSpent):
         run(repository, [GOOD], max_cost=Decimal("0.03"))
 
     assert len(repository.current_reports()) == 2

@@ -89,11 +89,19 @@ only_web_ports_are_published() {
   [[ $published == "->443 ->80" ]]
 }
 
+export_data() { COMPOSE_ENV_FILES=$server/.env scripts/export-data.sh "$server/data.sql" >"$server/log" 2>&1; }
+export_from_missing_database() { COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME-missing export_data; }
+no_export_is_left() { ! compgen -G "$server/data.sql*" >/dev/null; }
 # As described in the README.
 load_data() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" exec -T db \
     psql --username scouting --single-transaction --set ON_ERROR_STOP=1 \
-    <"$server/data.sql" >"$server/log" 2>&1
+    <"${1:-$server/data.sql}" >"$server/log" 2>&1
+}
+# Cuts the export off after the first line that matches.
+load_data_until() {
+  sed "/$1/q" "$server/data.sql" >"$server/incomplete.sql"
+  load_data "$server/incomplete.sql"
 }
 players_are() { [[ $(sql 'SELECT name FROM player ORDER BY name' | xargs) == "$1" ]]; }
 
@@ -157,8 +165,14 @@ check "the running release can be deployed again to apply a changed .env" deploy
 check "... and the previous release is still available" has_image two
 
 sql "INSERT INTO player VALUES (1, 'exported', '', '1990-01-01', '')"
-COMPOSE_ENV_FILES=$server/.env scripts/export-data.sh >"$server/data.sql"
+check "data can be exported" export_data
 sql "UPDATE player SET name = 'outdated'; INSERT INTO player VALUES (2, 'outdated', '', '1990-01-01', '')"
 check "exported data can be loaded" load_data
 check "... and replaces what was there" players_are exported
 check "... and can be loaded again" load_data
+for last_line in "^TRUNCATE" "^COPY public.player " "exported" "^COPY public.player_trait" "dump complete"; do
+  check "an export that ends after '$last_line' cannot be loaded" fails load_data_until "$last_line"
+  check "... and leaves the data untouched" players_are exported
+done
+check "an export that fails says so" fails export_from_missing_database
+check "... and leaves no file, not even the previous one" no_export_is_left

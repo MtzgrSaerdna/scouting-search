@@ -7,7 +7,7 @@ from typing import Protocol
 class Request[T]:
     instructions: str
     content: str
-    """What the instructions apply to. May come from a user, so it is never treated as instructions
+    """What the instructions apply to. May come from a scout, so it is never treated as instructions
     by the adapter."""
     answer: type[T]
     """A dataclass that describes the structure of the answer."""

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from scouting_search.domain.player_profile import PlayerProfile
+from scouting_search.domain.stated_numbers import Unit, number_words, stated_numbers
 from scouting_search.domain.statistics import Statistic, StatisticValue
 
 SYNTHETIC_LABEL = "Synthetic report, generated from match statistics. Not written by a scout."
@@ -61,18 +62,6 @@ def find_problems(passages: Sequence[Passage], profile: PlayerProfile) -> list[s
     return problems
 
 
-_PER_90 = re.compile(r"\b(?:per|every) 90(?: minutes)?\b", re.IGNORECASE)
-_NUMBER = re.compile(
-    r"(?P<digits>\d+(?:[.,]\d+)*)"
-    r"(?:(?P<percentile>st|nd|rd|th)\b|(?P<rate> ?%| percent\b| per cent\b)"
-    r"|(?P<minutes> minutes\b)|(?P<matches> (?:matches|games|appearances)\b))?",
-    re.IGNORECASE,
-)
-_NUMBER_WORD = re.compile(
-    r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand"
-    r"|twice|thrice|double|triple|quarter|half of|(?:one|a)[- ]third)\b",
-    re.IGNORECASE,
-)
 _UNSUPPORTED = re.compile(
     # Private life, health and career
     r"\b(?:injur\w*|fitness|illness|famil\w*|private\w*|nationalit\w*|religio\w*|salar\w*|wages?"
@@ -127,23 +116,17 @@ def _passage_problems(passage: Passage, profile: PlayerProfile) -> Iterable[str]
 
     cited = {s: profile.statistics[s] for s in passage.statistics if s not in missing}
     stated: set[Statistic] = set()
-    text = _PER_90.sub("", passage.text)
-    for match in _NUMBER.finditer(text):
-        number = Decimal(match["digits"].replace(",", ""))
-        if match["minutes"] or match["matches"]:
-            supported = number == (profile.minutes if match["minutes"] else profile.matches)
+    for number in stated_numbers(passage.text):
+        if number.unit in (Unit.MINUTES, Unit.MATCHES):
+            supported = (
+                profile.minutes if number.unit is Unit.MINUTES else profile.matches
+            ) in number.values
         else:
-            matching = {
-                statistic
-                for statistic, value in cited.items()
-                if number
-                == (value.percentile if match["percentile"] else Decimal(str(value.value)))
-                and (match["percentile"] or statistic.is_rate == bool(match["rate"]))
-            }
+            matching = {s for s, value in cited.items() if number.states(s, value)}
             supported = bool(matching)
             stated |= matching
         if not supported:
-            yield f'states "{match[0]}", which no statistic that it cites contains in this form'
+            yield f'states "{number.text}", which no statistic that it cites contains in this form'
     for statistic in cited.keys() - stated:
         yield f"cites {statistic} without stating its value or percentile"
 
@@ -153,7 +136,7 @@ def _passage_problems(passage: Passage, profile: PlayerProfile) -> Iterable[str]
             "means more of them than most players in the position, which is a weakness"
         )
 
-    for match in _NUMBER_WORD.finditer(text):
-        yield f'contains "{match[0]}": numbers must be copied from the statistics as digits'
-    for match in _UNSUPPORTED.finditer(text):
+    for word in number_words(passage.text):
+        yield f'contains "{word}": numbers must be copied from the statistics as digits'
+    for match in _UNSUPPORTED.finditer(passage.text):
         yield f'contains "{match[0]}", which the statistics do not support'

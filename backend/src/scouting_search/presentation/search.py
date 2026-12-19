@@ -33,8 +33,7 @@ from scouting_search.presentation.settings import Settings
 logger = logging.getLogger(__name__)
 
 CLAUDE_TIMEOUT_SECONDS = 60
-"""Per request, of which a search needs two. Without retries, because the scout is waiting and each
-one could be billed without being noticed."""
+"""Per request, of which a search needs two."""
 
 
 class ScoutingQuery(BaseModel):
@@ -104,7 +103,6 @@ def search_router(
             settings.claude_api_key.get_secret_value(),
             settings.claude_model,
             timeout_seconds=CLAUDE_TIMEOUT_SECONDS,
-            max_retries=0,
         )
     if language_model is not None and embedder is None:
         # Already there in the container. Not loaded at all if it is of no use, to save memory.
@@ -191,7 +189,7 @@ def _explain(error: LanguageModelUnavailable | InvalidAnswer) -> str:
 
 
 def _player(shortlisted: ShortlistedPlayer) -> PlayerOut:
-    profile = shortlisted.candidate.profile
+    profile = shortlisted.player.profile
     player = profile.player
     rationale = shortlisted.rationale
     return PlayerOut(

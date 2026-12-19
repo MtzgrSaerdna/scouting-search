@@ -53,9 +53,7 @@ def response(
 def claude(
     handler: Callable[[httpx2.Request], httpx2.Response], model: str = "claude-opus-5-5"
 ) -> ClaudeLanguageModel:
-    return ClaudeLanguageModel(
-        "test-key", model, max_retries=0, transport=httpx2.MockTransport(handler)
-    )
+    return ClaudeLanguageModel("test-key", model, transport=httpx2.MockTransport(handler))
 
 
 def answering(body: dict[str, Any], status: int = 200) -> ClaudeLanguageModel:
@@ -169,6 +167,23 @@ def test_a_failed_connection_means_that_the_model_is_unavailable(
         claude(handler).ask(REQUEST)
 
     assert error.value.possibly_billed == possibly_billed
+
+
+@pytest.mark.parametrize("status", [None, 429, 529])
+def test_a_failed_request_is_never_repeated_unnoticed(status: int | None) -> None:
+    """Each attempt could be billed, but only the last one would be reported."""
+    sent: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        if status is None:
+            raise httpx2.ReadTimeout("timed out", request=request)
+        return httpx2.Response(status, json={"type": "error", "error": {"message": "Busy"}})
+
+    with pytest.raises(LanguageModelUnavailable):
+        claude(handler).ask(REQUEST)
+
+    assert len(sent) == 1
 
 
 def test_a_model_without_a_known_price_is_refused() -> None:

@@ -7,8 +7,12 @@ from fake_language_model import USAGE, FakeLanguageModel
 from profiles import profile
 
 from scouting_search.application.extract_traits import Extraction, extract_traits
-from scouting_search.application.language_model import InvalidAnswer, LanguageModelUnavailable
-from scouting_search.application.paid_run import PaidRun, SpendingCapReached
+from scouting_search.application.language_model import (
+    BudgetSpent,
+    InvalidAnswer,
+    LanguageModelUnavailable,
+)
+from scouting_search.application.paid_run import CappedLanguageModel
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Position
 from scouting_search.domain.statistics import Statistic, StatisticValue
@@ -44,8 +48,8 @@ def run(
     repository: PostgresPlayerRepository, answers: Sequence[object], max_cost: str = "1000"
 ) -> FakeLanguageModel:
     model = FakeLanguageModel(answers)
-    paid = PaidRun(model, Decimal(max_cost))
-    for _ in extract_traits(repository.reports_without_traits(), paid, repository):
+    capped = CappedLanguageModel(model, Decimal(max_cost))
+    for _ in extract_traits(repository.reports_without_traits(), capped, repository):
         pass
     return model
 
@@ -115,7 +119,7 @@ def test_extraction_stops_before_it_could_exceed_the_highest_cost(
     repository: PostgresPlayerRepository,
 ) -> None:
     # A request costs 0.01, but could cost 0.02.
-    with pytest.raises(SpendingCapReached):
+    with pytest.raises(BudgetSpent):
         run(repository, [GOOD], max_cost="0.03")
 
     assert len(repository.current_traits()) == 2

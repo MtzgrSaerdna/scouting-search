@@ -25,11 +25,11 @@ from scouting_search.application.language_model import (
     LanguageModelUnavailable,
     Request,
 )
+from scouting_search.application.paid_run import CappedLanguageModel
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.application.search_players import Justification
 from scouting_search.domain.evaluation import EvaluationSet, Language
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.infrastructure.budget import CappedLanguageModel
 from scouting_search.infrastructure.claude import PRICES, estimate_input_tokens, highest_cost
 from scouting_search.infrastructure.evaluation_set import load_evaluation_set
 from scouting_search.infrastructure.saved_answers import AnswerSavingLanguageModel
@@ -98,6 +98,7 @@ def run_evaluation(
     _print_rankings(rankings)
 
     model: LanguageModel = saved
+    capped: CappedLanguageModel | None = None
     if missing:
         if options.max_cost is None:
             print(
@@ -118,8 +119,9 @@ def run_evaluation(
         raise SystemExit(
             f"{error}\nFinished answers are saved. Run the same command again to continue"
         ) from error
-    if missing:
-        print(f"Spent ${capped.spent_usd:.2f}")
+    finally:
+        if capped:
+            print(capped.spending)
     _print_measures(evaluations, model_name)
 
     if options.claims_sample:

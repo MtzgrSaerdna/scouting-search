@@ -79,7 +79,23 @@ def test_a_run_that_cannot_finish_names_everything_that_was_billed(
     with pytest.raises(SystemExit, match=r"offline(.|\n)*same command"):
         main(["extract-traits", "--max-cost", "1"])
 
-    assert "Saved the traits of 1 reports, rejected 0. Spent $0.02" in capsys.readouterr().out
+    assert "Saved 1, rejected 0. Spent $0.02" in capsys.readouterr().out
+
+
+def test_a_request_that_may_have_been_billed_counts_as_spent(
+    repository: PostgresPlayerRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    timeout = LanguageModelUnavailable("Timed out", possibly_billed=True)
+    use(monkeypatch, GOOD, timeout)
+
+    with pytest.raises(SystemExit, match="Timed out"):
+        main(["extract-traits", "--max-cost", "1"])
+
+    # The answer cost $0.01, and the other request can have cost $0.02.
+    output = capsys.readouterr().out
+    assert "Spent $0.03, including up to $0.02 for a request without an answer" in output
 
 
 def test_extracting_needs_an_api_key(

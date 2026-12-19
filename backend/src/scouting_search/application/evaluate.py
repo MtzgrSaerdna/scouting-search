@@ -15,7 +15,7 @@ from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.application.search_players import (
     NothingToSearchFor,
     ShortlistedPlayer,
-    find_candidates,
+    find_players,
     interpret,
     interpretation_request,
     justification_request,
@@ -32,7 +32,7 @@ from scouting_search.domain.evaluation import (
 )
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.search_criteria import SearchCriteria
-from scouting_search.domain.shortlist import SHORTLIST_LENGTH, Candidate
+from scouting_search.domain.shortlist import SHORTLIST_LENGTH, MatchingPlayer
 
 
 def follows_from_rule(query: EvaluationQuery, profiles: Iterable[PlayerProfile]) -> bool:
@@ -57,7 +57,7 @@ class RankingResult:
     query: EvaluationQuery
     matching: int
     """Players who pass the filters, of whom the shortlist shows the best ten."""
-    shortlist: tuple[Candidate, ...]
+    shortlist: tuple[MatchingPlayer, ...]
     recall: float | None
     """The share of the expected players on the shortlist. None if nobody is expected."""
     recall_by_chance: float | None
@@ -70,8 +70,8 @@ class RankingResult:
 def evaluate_ranking(
     query: EvaluationQuery, embedder: Embedder, repository: PlayerRepository
 ) -> RankingResult:
-    shortlist = find_candidates(query.criteria, embedder, repository)
-    by_style = find_candidates(replace(query.criteria, statistics=()), embedder, repository)
+    shortlist = find_players(query.criteria, embedder, repository)
+    by_style = find_players(replace(query.criteria, statistics=()), embedder, repository)
     matching = len(repository.search(query.criteria, None, embedder.name))
     return RankingResult(
         query,
@@ -116,7 +116,7 @@ class SearchEvaluation:
 
     @property
     def recall(self) -> float | None:
-        return _recall(self.query, [player.candidate for player in self.shortlist])
+        return _recall(self.query, [shortlisted.player for shortlisted in self.shortlist])
 
 
 def evaluate_search(
@@ -135,13 +135,13 @@ def evaluate_search(
         return SearchEvaluation(query, language, error.criteria, ())
     except InvalidAnswer as error:
         return SearchEvaluation(query, language, None, (), str(error))
-    candidates = find_candidates(criteria, embedder, repository)
-    if not candidates:
+    players = find_players(criteria, embedder, repository)
+    if not players:
         return SearchEvaluation(query, language, criteria, ())
     try:
-        shortlist = justify(text, criteria, candidates, model)
+        shortlist = justify(text, criteria, players, model)
     except InvalidAnswer as error:
-        without = tuple(ShortlistedPlayer(candidate, None, str(error)) for candidate in candidates)
+        without = tuple(ShortlistedPlayer(player, None, str(error)) for player in players)
         return SearchEvaluation(query, language, criteria, without, str(error))
     return SearchEvaluation(query, language, criteria, shortlist)
 
@@ -162,18 +162,18 @@ def unanswered_requests(
     requests: list[Request[object]] = []
     try:
         criteria = interpret(text, saved)
-        candidates = find_candidates(criteria, embedder, repository)
+        players = find_players(criteria, embedder, repository)
     except LanguageModelUnavailable:
         requests.append(interpretation_request(text))
-        criteria, candidates = query.criteria, list(ranking.shortlist)
+        criteria, players = query.criteria, list(ranking.shortlist)
     except (NothingToSearchFor, InvalidAnswer):
         return []
-    if not candidates:
+    if not players:
         return requests
     try:
-        justify(text, criteria, candidates, saved)
+        justify(text, criteria, players, saved)
     except LanguageModelUnavailable:
-        requests.append(justification_request(text, criteria, candidates))
+        requests.append(justification_request(text, criteria, players))
     except InvalidAnswer:
         pass
     return requests
@@ -205,8 +205,8 @@ class Summary:
     """Of those that should be empty."""
     rationales_accepted: Share
     """Of all players on the shortlists. Accepted means that every claim refers to supplied evidence
-    and states no number that this evidence does not contain. Whether the evidence supports the
-    words of the claim is not checked."""
+    and states no number that this evidence does not contain in the same unit. Whether the evidence
+    supports the words of the claim is not checked."""
     claims: int
     """In the accepted rationales."""
     rejections: Counter[str]
@@ -251,17 +251,17 @@ def summarize(evaluations: Sequence[SearchEvaluation]) -> Summary:
 
 def same_players(first: SearchEvaluation, second: SearchEvaluation) -> float | None:
     """The share of the players on two shortlists that are on both. None if both are empty."""
-    found = [{_key(player.candidate) for player in e.shortlist} for e in (first, second)]
+    found = [{_key(shortlisted.player) for shortlisted in e.shortlist} for e in (first, second)]
     either = found[0] | found[1]
     return len(found[0] & found[1]) / len(either) if either else None
 
 
-def _recall(query: EvaluationQuery, shortlist: Iterable[Candidate]) -> float | None:
+def _recall(query: EvaluationQuery, shortlist: Iterable[MatchingPlayer]) -> float | None:
     if not query.expected:
         return None
-    found = {_key(candidate) for candidate in shortlist}
+    found = {_key(player) for player in shortlist}
     return sum((e.id, e.competition) in found for e in query.expected) / len(query.expected)
 
 
-def _key(candidate: Candidate) -> tuple[int, str]:
-    return candidate.profile.player.id, candidate.profile.competition
+def _key(player: MatchingPlayer) -> tuple[int, str]:
+    return player.profile.player.id, player.profile.competition

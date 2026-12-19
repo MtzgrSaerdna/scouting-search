@@ -25,6 +25,6 @@ class Settings(BaseSettings):
     """Not called ANTHROPIC_API_KEY, so that a key meant for something else is never used."""
     claude_model: str = "claude-opus-5-5"
     daily_budget_eur: Decimal = Decimal(1)
-    """For searching. Generating reports and extracting traits are limited on the command line."""
+    """For searching. The commands that ask the language model have a limit for each run instead."""
 
     embedding_model_directory: Path = Path.home() / ".cache/scouting-search/embedding-model"
