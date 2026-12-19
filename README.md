@@ -5,9 +5,9 @@ The result is a ranked shortlist in which every claim is backed by a statistic o
 
 The project is being built in steps. So far, player profiles can be imported, synthetic reports can be
 generated and embedded, players can be searched, and their strengths and weaknesses can be explored as
-a graph. The quality of the search and of the strengths and weaknesses has not been measured yet. See
-the [MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
-[architecture decisions](docs/adr/).
+a graph. The quality of the whole search and of the strengths and weaknesses has not been measured
+yet, see [Evaluation](#evaluation). See also the [MVP specification](docs/specs/mvp.md), the
+[glossary](GLOSSARY.md) and the [architecture decisions](docs/adr/).
 
 ## Structure
 
@@ -123,8 +123,8 @@ These limits apply:
 
 Before each request, the most that it can cost is reserved from the budget, and replaced by the actual
 cost afterwards. Claude charges in US dollars, and a dollar counts as a full euro, without taxes. What
-`generate-reports` and `extract-traits` spend is not part of this budget. How strongly style and
-statistics count in the ranking is defined in `domain/shortlist.py`.
+`generate-reports`, `extract-traits` and `evaluate` spend is not part of this budget. How strongly
+style and statistics count in the ranking is defined in `domain/shortlist.py`.
 
 ### Traits
 
@@ -181,6 +181,79 @@ container applies them when it starts, both locally and on the server. Outside t
   They need a running Docker, but no setup. With Docker Desktop on Linux, set `DOCKER_HOST` to the
   endpoint shown by `docker context ls`. The first run downloads the embedding model (135 MB).
 - The deploy checks run `deploy/deploy.sh` with working and broken releases in real containers.
+
+## Evaluation
+
+The search is measured with 11 scouting queries, each in English and in German. Their expected results
+were defined before the ranking was run for any of them, by [written rules](evaluation/queries.toml)
+that use statistics and master data, but neither the ranking nor the reports.
+[The expected results](evaluation/expected-results.md) list them in a readable form.
+
+### Results
+
+**Whole search: not measured yet.** It needs Claude, and the maintainer has to review the expected
+results first. What follows here then: criteria accuracy, recall@10, evidence validity and the language
+gap, with the model and the date.
+
+**Ranking alone, preliminary.** This uses the criteria of the evaluation set instead of those that
+Claude would extract, so it says nothing about understanding queries, about rationales or about German.
+The ranking is untuned, and the expected results are unreviewed.
+
+| Mean recall@10 of the 10 queries with expected players | |
+|---|---|
+| Ranking as it is | 77% |
+| Same ranking by report similarity only, without statistics | 60% |
+| Random order of the players who pass the filters | 45% |
+
+The example query, "Left-back under 23 who crosses a lot and is comfortable in build-up play", says
+little about the ranking: only 12 players pass its filters, and only one is expected.
+
+### How to run it
+
+The command needs the profiles, the reports and their embeddings in the database.
+
+```sh
+cd backend
+export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
+uv run scouting-search evaluate                # free: estimates the cost, and ranks without Claude
+uv run scouting-search evaluate --max-cost 4   # measures the whole search
+```
+
+A full run sends 42 requests. The rough estimate is $1.66 with Claude Opus 5.5, $0.83 with Sonnet 5.5
+and $0.04 with Haiku 5.5. If every answer had the greatest length, it would be $4.00 with Opus.
+`--max-cost` is in US dollars, applies to one run, and is not part of the
+daily budget of the app.
+
+Every answer is saved in `evaluation/answers` as soon as it arrives, so after an interruption, or to see
+the results again, run the same command: only what is missing is paid for. After a change to the
+ranking, the interpretations are reused, and only the rationales of changed shortlists are asked for
+again. To ask for an answer again, delete its file. Commit the answers together with the results that
+are published here.
+
+| Measure | What is checked |
+|---|---|
+| Criteria accuracy | Every filter must be exactly right, and none may be added. Also reported: unsupported wishes that appear among those not applied, recognised by key words, and whether the statistics of the rule were chosen. |
+| Recall@10 | The share of the expected players on the shortlist, as a mean over the queries. The query without any matching player counts separately: its shortlist must stay empty. |
+| Evidence validity | Automatic: the share of rationales in which every claim refers to supplied evidence and states no number that this evidence does not contain. |
+| Language gap | Every measure for German minus the same for English. |
+
+Whether the evidence supports the *words* of a claim cannot be checked automatically: "crosses a lot"
+with a low number of crosses as evidence would pass. A person has to judge that.
+`--claims-sample <file>` writes 20 claims per language with their evidence for this purpose.
+
+### Weaknesses and limits
+
+- **Recall is optimistic.** In every query, the rule and the ranking share statistics, so the expected
+  players have an advantage by construction. Claude may choose other statistics. The result by report
+  similarity avoids this only in part, because the reports restate the same statistics.
+- **Synthetic reports are easier than real ones.** They describe every player with the same
+  vocabulary, and leave out what real scouts write about. The results do not predict the quality on
+  real reports.
+- **The set is small.** With 10 queries per language, one query more or less changes the mean recall by
+  up to 10 points, and small language gaps mean nothing. Half of the queries have at most 22 matching
+  players, of whom ten are shown anyway.
+- **Expected players come from rules, not from scouts.** A player just below a limit counts as wrong,
+  however well he fits.
 
 ## Deployment
 
