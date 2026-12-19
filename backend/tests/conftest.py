@@ -7,9 +7,19 @@ import pytest
 import yaml
 from testcontainers.community.postgres import PostgresContainer
 
+from scouting_search.infrastructure.embedding_model import download
 from scouting_search.infrastructure.migrate import migrate
+from scouting_search.infrastructure.onnx_embedder import OnnxEmbedder
+from scouting_search.presentation.settings import Settings
 
 COMPOSE_FILE = Path(__file__).parents[2] / "compose.yaml"
+
+
+@pytest.fixture(autouse=True)
+def no_local_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keeps a real API key out of the tests, so that they can never cost anything."""
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.delenv("CLAUDE_API_KEY", raising=False)
 
 
 @pytest.fixture(scope="session")
@@ -34,3 +44,11 @@ def migrated_database_url(empty_database_url: str) -> str:
     """Like empty_database_url, with the current schema."""
     migrate(empty_database_url)
     return empty_database_url
+
+
+@pytest.fixture(scope="session")
+def embedder() -> OnnxEmbedder:
+    """The real embedding model. The first run downloads its files (135 MB)."""
+    directory = Settings(database_url="").embedding_model_directory
+    download(directory)
+    return OnnxEmbedder(directory)
