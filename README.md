@@ -234,7 +234,7 @@ are published here.
 |---|---|
 | Criteria accuracy | Every filter must be exactly right, and none may be added. Also reported: unsupported wishes that appear among those not applied, recognised by key words, and whether the statistics of the rule were chosen. |
 | Recall@10 | The share of the expected players on the shortlist, as a mean over the queries. The query without any matching player counts separately: its shortlist must stay empty. |
-| Evidence validity | Automatic: the share of rationales in which every claim refers to supplied evidence and states no number that this evidence does not contain. |
+| Evidence validity | Automatic: the share of rationales in which every claim refers to supplied evidence and states no number that this evidence does not contain in the same unit. Numbers written as words are not accepted. |
 | Language gap | Every measure for German minus the same for English. |
 
 Whether the evidence supports the *words* of a claim cannot be checked automatically: "crosses a lot"

@@ -205,8 +205,8 @@ class Summary:
     """Of those that should be empty."""
     rationales_accepted: Share
     """Of all players on the shortlists. Accepted means that every claim refers to supplied evidence
-    and states no number that this evidence does not contain. Whether the evidence supports the
-    words of the claim is not checked."""
+    and states no number that this evidence does not contain in the same unit. Whether the evidence
+    supports the words of the claim is not checked."""
     claims: int
     """In the accepted rationales."""
     rejections: Counter[str]

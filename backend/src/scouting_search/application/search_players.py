@@ -1,10 +1,8 @@
 """Turns a scouting query into a justified shortlist: interpret, filter, rank and justify."""
 
 import json
-import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from decimal import Decimal
 
 from scouting_search.application.embedder import Embedder
 from scouting_search.application.language_model import (
@@ -25,6 +23,7 @@ from scouting_search.domain.shortlist import (
     available_evidence,
     rank,
 )
+from scouting_search.domain.stated_numbers import StatedNumber, number_words, stated_numbers
 from scouting_search.domain.statistics import statistics_for
 
 MAX_QUERY_LENGTH = 500
@@ -79,7 +78,8 @@ a claim.
 - Write in the language of the scouting query, English or German.
 - Each claim lists the keys of the evidence that supports it, which must belong to the same \
 player. State nothing that this evidence does not show, and make no claim without evidence.
-- The scout sees the evidence next to the claim, so do not repeat numbers.
+- The scout sees the evidence next to the claim, so do not state numbers, \
+neither as digits nor as words such as "twice" or "die Hälfte".
 - A percentile is the share of players in the same position with a lower value. It says how high \
 a value is, not how good. For fouls, dangerous losses and goals conceded, low is good.
 - The wording must fit the percentile. Below the 30th a value is low, from the 70th it is high, \
@@ -251,12 +251,17 @@ def _find_problem(claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]
             return (
                 "The rationale was rejected, because it refers to evidence that was not supplied."
             )
-        supported = _numbers(" ".join(_describe(supplied[key]) for key in claim.evidence))
-        if not _numbers(claim.text) <= supported | {Decimal(90)}:  # as in "per 90 minutes"
+        if number_words(claim.text):
             return (
-                "The rationale was rejected, because it states a number that its evidence does "
-                "not contain."
+                "The rationale was rejected, because it states a number as a word, which cannot be "
+                "checked."
             )
+        for number in stated_numbers(claim.text, or_german=True):
+            if not any(_states(supplied[key], number) for key in claim.evidence):
+                return (
+                    "The rationale was rejected, because it states a number that its evidence does "
+                    "not contain in this form."
+                )
     return None
 
 
@@ -269,6 +274,7 @@ def _to_rationale(claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]
     )
 
 
-def _numbers(text: str) -> set[Decimal]:
-    """With a decimal point or, as in German, a decimal comma."""
-    return {Decimal(number.replace(",", ".")) for number in re.findall(r"\d+(?:[.,]\d+)?", text)}
+def _states(evidence: Evidence, number: StatedNumber) -> bool:
+    if isinstance(evidence, StatisticEvidence):
+        return number.states(evidence.statistic, evidence.value)
+    return any(number.repeats(stated) for stated in stated_numbers(evidence.text))
