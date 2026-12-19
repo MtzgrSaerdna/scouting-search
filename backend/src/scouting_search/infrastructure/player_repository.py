@@ -75,9 +75,8 @@ class PostgresPlayerRepository:
             return [_from_row(row) for row in rows]
 
     def save_report(self, report: SyntheticReport) -> None:
-        profile = _to_row(report.profile)
         row = {
-            **{key: profile[key] for key in ("player_id", "competition", "season")},
+            **_key_columns(report.profile),
             **_content(report),
             "model": report.model,
             "cost_usd": report.cost_usd,
@@ -108,20 +107,13 @@ class PostgresPlayerRepository:
         ]
 
     def save_embedding(self, report: SyntheticReport, vector: Vector, embedder: str) -> None:
-        profile = report.profile
         with psycopg.connect(self._database_url) as connection:
             connection.execute(
                 """
                 UPDATE synthetic_report SET embedding = %s::vector, embedding_model = %s
                 WHERE (player_id, competition, season) = (%s, %s, %s)
                 """,
-                (
-                    str(list(vector)),
-                    embedder,
-                    profile.player.id,
-                    profile.competition,
-                    profile.season.name,
-                ),
+                (str(list(vector)), embedder, *report.profile.key),
             )
 
     def has_searchable_reports(self, embedder: str) -> bool:
@@ -170,13 +162,13 @@ class PostgresPlayerRepository:
             return [MatchingPlayer(_report_from_row(row), row["similarity"]) for row in rows]
 
     def reports_without_traits(self) -> list[SyntheticReport]:
-        finished = {_key(traits.report.profile) for traits in self.current_traits()}
-        return [report for report in self.current_reports() if _key(report.profile) not in finished]
+        finished = {traits.report.profile.key for traits in self.current_traits()}
+        return [report for report in self.current_reports() if report.profile.key not in finished]
 
     def save_traits(self, traits: PlayerTraits) -> None:
-        key = _key(traits.report.profile)
+        key = traits.report.profile.key
         row = {
-            **dict(zip(("player_id", "competition", "season"), key, strict=True)),
+            **_key_columns(traits.report.profile),
             **_content(traits.report),
             "model": traits.model,
             "cost_usd": traits.cost_usd,
@@ -252,7 +244,7 @@ class PostgresPlayerRepository:
                 ORDER BY own.trait, profile.position <> %s, player.name, player.id,
                     profile.competition
                 """,
-                [*_key(profile), list(Trait), profile.position],
+                [*profile.key, list(Trait), profile.position],
             )
             shared: dict[Trait, list[PlayerProfile]] = {}
             for row in rows:
@@ -271,8 +263,8 @@ class PostgresPlayerRepository:
             ).fetchall()
 
 
-def _key(profile: PlayerProfile) -> tuple[int, str, str]:
-    return profile.player.id, profile.competition, profile.season.name
+def _key_columns(profile: PlayerProfile) -> dict[str, Any]:
+    return dict(zip(("player_id", "competition", "season"), profile.key, strict=True))
 
 
 def _content(report: SyntheticReport) -> dict[str, Jsonb]:
@@ -290,15 +282,13 @@ def _content(report: SyntheticReport) -> dict[str, Jsonb]:
 def _to_row(profile: PlayerProfile) -> dict[str, Any]:
     player = profile.player
     return {
-        "player_id": player.id,
+        **_key_columns(profile),
         "name": player.name,
         "full_name": player.full_name,
         "birth_date": player.birth_date,
         "nationality": player.nationality,
         "foot": player.foot,
         "height_cm": player.height_cm,
-        "competition": profile.competition,
-        "season": profile.season.name,
         "clubs": list(profile.clubs),
         "position": profile.position,
         "position_share": profile.position_share,

@@ -25,7 +25,7 @@ class CappedLanguageModel:
 
     def __init__(self, model: LanguageModel, max_cost_usd: Decimal) -> None:
         self._model = model
-        self._max_cost = max_cost_usd
+        self.max_cost_usd = max_cost_usd
         self.spent_usd = Decimal(0)
         self.unanswered_usd = Decimal(0)
         """The part of it that may not have been billed."""
@@ -48,10 +48,10 @@ class CappedLanguageModel:
     def ask[T](self, request: Request[T]) -> Answer[T]:
         """Also raises BudgetSpent."""
         highest = self._model.highest_cost(request)
-        if self.spent_usd + highest > self._max_cost:
+        if self.spent_usd + highest > self.max_cost_usd:
             raise BudgetSpent(
-                f"Spent ${self.spent_usd:.2f} of at most ${self._max_cost}, and the next request "
-                f"could cost ${highest:.2f}"
+                f"Spent ${self.spent_usd:.2f} of at most ${self.max_cost_usd}, and the next "
+                f"request could cost ${highest:.2f}"
             )
         try:
             answer = self._model.ask(request)

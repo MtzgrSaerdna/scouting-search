@@ -52,6 +52,11 @@ class PlayerProfile:
     """Without actions that never occurred."""
     statistics: Mapping[Statistic, StatisticValue]
 
+    @property
+    def key(self) -> tuple[int, Competition, str]:
+        """The player, the competition and the name of the season."""
+        return self.player.id, self.competition, self.season.name
+
 
 def build_profiles(appearances: Iterable[Appearance]) -> list[PlayerProfile]:
     """Aggregates appearances, given in chronological order, for everyone with enough minutes.

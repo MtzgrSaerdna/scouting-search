@@ -100,13 +100,15 @@ def test_an_incomplete_answer_is_asked_for_again(repository: PostgresPlayerRepos
 def test_a_report_that_stays_wrong_is_not_saved(repository: PostgresPlayerRepository) -> None:
     model = FakeLanguageModel([WRONG])
 
-    results = list(generate_reports(missing_reports(repository), model, repository))
+    outcomes = [
+        outcome for _, outcome in generate_reports(missing_reports(repository), model, repository)
+    ]
 
     assert repository.current_reports() == []
     assert len(model.requests) == 9
-    assert [result.report for result in results] == [None] * 3
-    assert "9.99" in results[0].problems[0]
-    assert results[0].cost_usd == 3 * USAGE.cost_usd
+    assert [outcome.value for outcome in outcomes] == [None] * 3
+    assert "9.99" in outcomes[0].problems[0]
+    assert outcomes[0].cost_usd == 3 * USAGE.cost_usd
 
 
 def test_generation_stops_before_it_could_exceed_the_highest_cost(

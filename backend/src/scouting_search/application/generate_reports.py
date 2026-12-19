@@ -1,9 +1,8 @@
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from decimal import Decimal
 
 from scouting_search.application.language_model import LanguageModel, Request
-from scouting_search.application.paid_run import ask_until_accepted
+from scouting_search.application.paid_run import Outcome, ask_until_accepted
 from scouting_search.application.player_repository import PlayerRepository
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.report_selection import select_for_reports
@@ -63,28 +62,18 @@ class Draft:
     passages: tuple[Passage, ...]
 
 
-@dataclass(frozen=True)
-class Result:
-    profile: PlayerProfile
-    report: SyntheticReport | None
-    """None if every draft was rejected."""
-    problems: Sequence[str]
-    """Why the last draft was rejected."""
-    cost_usd: Decimal
-
-
 def missing_reports(repository: PlayerRepository) -> list[PlayerProfile]:
     """The selected profiles without a report that still describes them, in a fixed order."""
-    finished = {_key(report.profile) for report in repository.current_reports()}
+    finished = {report.profile.key for report in repository.current_reports()}
     selected = select_for_reports(repository.profiles())
-    return [profile for profile in selected if _key(profile) not in finished]
+    return [profile for profile in selected if profile.key not in finished]
 
 
 def generate_reports(
     profiles: Iterable[PlayerProfile],
     model: LanguageModel,
     repository: PlayerRepository,
-) -> Iterator[Result]:
+) -> Iterator[tuple[PlayerProfile, Outcome[SyntheticReport]]]:
     """Generates and saves one report after the other, so that an interruption loses at most one.
 
     Passes on LanguageModelUnavailable.
@@ -94,12 +83,12 @@ def generate_reports(
         def problems(draft: Draft, profile: PlayerProfile = profile) -> list[str]:
             return find_problems(draft.passages, profile)
 
-        outcome = ask_until_accepted(model, report_request(profile), problems)
+        draft = ask_until_accepted(model, report_request(profile), problems)
         report = None
-        if outcome.value:
-            report = SyntheticReport(profile, outcome.value.passages, model.name, outcome.cost_usd)
+        if draft.value:
+            report = SyntheticReport(profile, draft.value.passages, model.name, draft.cost_usd)
             repository.save_report(report)
-        yield Result(profile, report, outcome.problems, outcome.cost_usd)
+        yield profile, Outcome(report, draft.problems, draft.cost_usd)
 
 
 def report_request(profile: PlayerProfile) -> Request[Draft]:
@@ -116,10 +105,6 @@ def report_request(profile: PlayerProfile) -> Request[Draft]:
         percentile = f"{_ordinal(value.percentile)} percentile, {_level(value)}"
         lines.append(f"- {statistic}: {value.value}{unit} ({percentile})")
     return Request(_INSTRUCTIONS, "\n".join(lines), Draft, MAX_OUTPUT_TOKENS)
-
-
-def _key(profile: PlayerProfile) -> tuple[int, str, str]:
-    return profile.player.id, profile.competition, profile.season.name
 
 
 def _ordinal(number: int) -> str:

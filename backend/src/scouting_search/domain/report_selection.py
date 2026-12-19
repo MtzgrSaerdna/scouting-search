@@ -52,5 +52,4 @@ def _is_required(profile: PlayerProfile) -> bool:
 
 def shuffled(profile: PlayerProfile) -> str:
     """Sorts profiles in an order that has nothing to do with the player and never changes."""
-    key = f"{profile.player.id}/{profile.competition}/{profile.season.name}"
-    return sha256(key.encode()).hexdigest()
+    return sha256("/".join(map(str, profile.key)).encode()).hexdigest()

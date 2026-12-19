@@ -79,7 +79,7 @@ def test_a_run_that_cannot_finish_names_everything_that_was_billed(
     with pytest.raises(SystemExit, match=r"offline(.|\n)*same command"):
         main(["extract-traits", "--max-cost", "1"])
 
-    assert "Saved the traits of 1 reports, rejected 0. Spent $0.02" in capsys.readouterr().out
+    assert "Saved 1, rejected 0. Spent $0.02" in capsys.readouterr().out
 
 
 def test_a_request_that_may_have_been_billed_counts_as_spent(
