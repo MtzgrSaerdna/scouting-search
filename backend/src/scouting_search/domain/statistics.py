@@ -89,6 +89,11 @@ class Statistic(StrEnum):
     GOALS_CONCEDED_PER_90 = "goals_conceded_per_90"
     GOALKEEPER_EXITS_PER_90 = "goalkeeper_exits_per_90"
 
+    @property
+    def is_rate(self) -> bool:
+        """Whether the value is in percent rather than per 90 minutes."""
+        return self in _RATES
+
 
 @dataclass(frozen=True)
 class StatisticValue:

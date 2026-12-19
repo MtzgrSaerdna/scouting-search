@@ -71,7 +71,9 @@ Midfielders and forwards cannot be filtered more finely, for example by wing or 
 
 Import, report generation and report embedding run offline on a development machine. Only aggregated profiles, reports and embeddings are loaded onto the server; raw events are not.
 
-**Reports:** about 200 synthetic reports in English, spread across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). In the MVP, only players with a report are searchable.
+**Reports:** 200 synthetic reports in English, spread evenly across positions and competitions, under the rules of [ADR 0002](../adr/0002-synthetic-reports-derived-from-statistics.md). Within a position and competition the choice is arbitrary but reproducible, except that all 13 left-backs under 23 are included for the example query. In the MVP, only players with a report are searchable. A report whose profile has changed since is outdated and not searched.
+
+A report consists of passages, each linked to the statistics it is based on. The application rejects a report if a number does not match a linked statistic, or if it touches on subjects that the statistics do not cover. It cannot check whether the words around a number interpret it correctly; that needs a reader, and the evaluation.
 
 ## Evaluation
 
@@ -96,7 +98,9 @@ Results are published in the README, including weaknesses. They come from synthe
 
 **Limits:** €1 per day, enforced by the application, and €10 per month, set as a spending limit with the provider. Requests are rate limited per IP address.
 
-**Memory:** the server has 4 GB. The embedding model must be small enough to run beside Postgres and the app, confirmed by measurement before it is fixed.
+**Memory:** the server has 4 GB. The embedding model is [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) with 8-bit weights, run by ONNX Runtime. With it loaded, the backend container uses 0.5 GB, and 0.75 GB at most while embedding four long texts at once. Postgres peaked at 0.14 GB and the proxy at 0.02 GB, so about 0.9 GB of the 4 GB are used. This was measured on a development machine with 200 reports, and each additional web worker would load the model again.
+
+It finds English reports less reliably for German descriptions than for English ones, so the style description should reach it in English whatever the language of the query.
 
 ## Done when
 

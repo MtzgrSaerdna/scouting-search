@@ -3,8 +3,8 @@
 Helps a scout find football players by describing, in English or German, who they are looking for.
 The result is a ranked shortlist in which every claim is backed by a statistic or a report passage.
 
-The project is being built in steps. So far, the app shows whether it is healthy, and player profiles
-can be imported. See the
+The project is being built in steps. So far, the app shows whether it is healthy, player profiles can
+be imported, and synthetic reports can be generated and embedded. See the
 [MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
 [architecture decisions](docs/adr/).
 
@@ -61,6 +61,50 @@ export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
 uv run scouting-search import-wyscout ../data/wyscout
 ```
 
+### Synthetic reports
+
+About 200 players get a [synthetic report](GLOSSARY.md), written by Claude from their statistics and
+spread over positions and competitions. This costs money, so nothing is sent to Claude unless you
+state how much it may cost.
+
+1. Create an API key in the [Claude Console](https://platform.claude.com/), with a spending limit for
+   its workspace. Put it into the file `.env` in the root of the repository, which Git ignores:
+
+   ```sh
+   CLAUDE_API_KEY=<key>
+   ```
+
+2. See what it would cost. This needs no key and sends nothing.
+
+   ```sh
+   cd backend
+   export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
+   uv run scouting-search migrate
+   uv run scouting-search generate-reports
+   ```
+
+   The estimate compares three models. `CLAUDE_MODEL` in `.env` selects one of them.
+
+3. Try it with one report per position, and read the reports that are printed.
+
+   ```sh
+   uv run scouting-search generate-reports --limit 6 --max-cost 0.50
+   ```
+
+4. Generate the others, and embed them all. Embedding happens on your machine, and downloads the
+   model (135 MB) the first time.
+
+   ```sh
+   uv run scouting-search generate-reports --max-cost 10
+   uv run scouting-search embed-reports
+   ```
+
+`--max-cost` is in US dollars and applies to one run. Every report is saved as soon as it is finished,
+so after an interruption, run the same command again: it only asks for what is missing. A report
+becomes outdated, and is generated again, when an import changes the profile it describes. To discard
+reports, for example after changing the instructions for Claude, delete them from the table
+`synthetic_report`.
+
 ### Database schema
 
 [Alembic](https://alembic.sqlalchemy.org/) migrations in
@@ -75,7 +119,7 @@ container applies them when it starts, both locally and on the server. Outside t
 
 - The backend tests start a disposable Postgres with pgvector, using the image from `compose.yaml`.
   They need a running Docker, but no setup. With Docker Desktop on Linux, set `DOCKER_HOST` to the
-  endpoint shown by `docker context ls`.
+  endpoint shown by `docker context ls`. The first run downloads the embedding model (135 MB).
 - The deploy checks run `deploy/deploy.sh` with working and broken releases in real containers.
 
 ## Deployment
@@ -140,7 +184,8 @@ The next merge to `main` deploys the app. To deploy the current commit, run all 
 ### Loading data
 
 Raw events never go to the server. Load the finished data from your local database instead, after the
-release with the same schema has been deployed:
+release with the same schema has been deployed. The export contains the profiles, the synthetic
+reports and their embeddings, so this does not call Claude:
 
 ```sh
 scripts/export-data.sh > data/export.sql
