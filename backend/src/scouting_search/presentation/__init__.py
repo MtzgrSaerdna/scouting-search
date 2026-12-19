@@ -1,1 +1,1 @@
-"""FastAPI routes and the wiring of the application."""
+"""FastAPI routes, the command line and the wiring of the application."""

@@ -12,7 +12,7 @@ COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "--factory", "scouting_search.presentation.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "scouting-search migrate && exec uvicorn --factory scouting_search.presentation.app:create_app --host 0.0.0.0 --port 8000"]
 # Last, because it changes with every commit.
 ARG APP_VERSION=development
 ENV APP_VERSION=$APP_VERSION

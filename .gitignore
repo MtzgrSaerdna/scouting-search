@@ -1,6 +1,9 @@
 # Secrets and local configuration
 .env
 
+# Downloaded datasets and exported data
+/data/
+
 # Python
 .venv/
 __pycache__/

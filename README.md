@@ -3,7 +3,8 @@
 Helps a scout find football players by describing, in English or German, who they are looking for.
 The result is a ranked shortlist in which every claim is backed by a statistic or a report passage.
 
-The project is being built in steps. So far, the app shows whether it is healthy. See the
+The project is being built in steps. So far, the app shows whether it is healthy, and player profiles
+can be imported. See the
 [MVP specification](docs/specs/mvp.md), the [glossary](GLOSSARY.md) and the
 [architecture decisions](docs/adr/).
 
@@ -38,13 +39,34 @@ To work with automatic reloading, run only Postgres in Docker:
 docker compose up --wait db
 
 cd backend
-DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting \
-  uv run uvicorn --factory scouting_search.presentation.app:create_app --reload
+export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
+uv run scouting-search migrate
+uv run uvicorn --factory scouting_search.presentation.app:create_app --reload
 
 cd frontend   # in another terminal
 npm ci
 npm run dev
 ```
+
+### Player profiles
+
+The profiles are built on your machine from the [Wyscout open dataset](#data). The import
+takes about half a minute and 1.5 GB of memory. Both can be repeated.
+
+```sh
+scripts/download-wyscout.sh data/wyscout # about 80 MB
+
+cd backend
+export DATABASE_URL=postgresql://scouting:local-only@127.0.0.1:15432/scouting
+uv run scouting-search import-wyscout ../data/wyscout
+```
+
+### Database schema
+
+[Alembic](https://alembic.sqlalchemy.org/) migrations in
+`backend/src/scouting_search/infrastructure/migrations/versions` define the schema. The backend
+container applies them when it starts, both locally and on the server. Outside the container, run
+`uv run scouting-search migrate`.
 
 ### Checks
 
@@ -64,7 +86,7 @@ database work together, and when the site answers over HTTPS with a valid certif
 login. Otherwise the server returns to the previous release and the workflow fails.
 
 A rollback restores the images and `compose.yaml`, but not the database. Schema changes must
-therefore also work with the previous release.
+therefore also work with the previous release, which leaves a newer schema as it is.
 
 ### Server setup
 
@@ -115,6 +137,19 @@ Do this once. Steps 1 to 4 are on the server, step 5 is on GitHub.
 The next merge to `main` deploys the app. To deploy the current commit, run all jobs of the latest
 *Deploy* workflow again.
 
+### Loading data
+
+Raw events never go to the server. Load the finished data from your local database instead, after the
+release with the same schema has been deployed:
+
+```sh
+scripts/export-data.sh > data/export.sql
+ssh deploy@<host> docker compose -p scouting-search exec -T db \
+  psql --username scouting --single-transaction --set ON_ERROR_STOP=1 < data/export.sql
+```
+
+This replaces the data on the server completely, or leaves it untouched if anything fails.
+
 ### Operation
 
 As the deploy user on the server:
@@ -125,3 +160,16 @@ ls ~/scouting-search/releases                  # the running and the previous re
 ~/scouting-search/releases/<commit>/deploy.sh  # return to the previous release by hand
 docker compose -p scouting-search logs --tail 100
 ```
+
+## Data
+
+The player profiles are aggregated from the
+[Soccer match event dataset](https://doi.org/10.6084/m9.figshare.c.4415000) by Luca Pappalardo and
+Emanuele Massucco, with data provided by Wyscout, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dataset is described in:
+
+> Pappalardo, L., Cintia, P., Rossi, A. et al. A public data set of spatio-temporal match events in
+> soccer competitions. *Scientific Data* 6, 236 (2019). <https://doi.org/10.1038/s41597-019-0247-7>
+
+The data is historical. It covers the 2017/18 season of the Bundesliga, Premier League, La Liga,
+Serie A and Ligue 1, and ages refer to 30 June 2018.
