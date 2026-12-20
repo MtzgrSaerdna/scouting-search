@@ -8,8 +8,11 @@ import {
   type SearchResult,
   type SearchStep,
 } from "./api";
+import { useTexts } from "../i18n/context";
 import { CriteriaView } from "./CriteriaView";
 import { failureMessage, unavailableMessage } from "./messages";
+import { detectQueryLanguage } from "./queryLanguage";
+import { QueryText } from "./QueryText";
 import { SearchSteps } from "./SearchSteps";
 import { Shortlist } from "./Shortlist";
 import "./search.css";
@@ -21,8 +24,11 @@ type State =
   | { step: "done"; result: SearchResult };
 
 export function Search() {
+  const t = useTexts();
   const [availability, setAvailability] = useState<Availability>();
   const [query, setQuery] = useState("");
+  /** The query of the search that is shown, which may have been edited since. */
+  const [searched, setSearched] = useState("");
   const [state, setState] = useState<State>({ step: "idle" });
   const [steps, setSteps] = useState<SearchStep[]>([]);
 
@@ -38,12 +44,23 @@ export function Search() {
   const searching = state.step === "searching";
 
   const interpreted = steps.find((step) => step.type === "interpreted");
+  const notAvailable =
+    state.step === "failed" && state.problem?.code === "nothing_to_search_for"
+      ? state.problem.not_applied
+      : [];
+  const queryLanguage = detectQueryLanguage([
+    searched,
+    ...(interpreted?.criteria.wishes.map(({ wish }) => wish) ?? []),
+    ...(interpreted?.criteria.not_applied ?? notAvailable),
+    ...(state.step === "done" ? rationaleTexts(state.result) : []),
+  ]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (searching || !query.trim()) return;
     setState({ step: "searching" });
     setSteps([]);
+    setSearched(query);
     search(query, (step) => setSteps((finished) => [...finished, step])).then(
       (result) => setState({ step: "done", result }),
       (error: SearchError) => setState({ step: "failed", problem: error.problem }),
@@ -53,39 +70,59 @@ export function Search() {
   return (
     <div className="search">
       <form onSubmit={submit}>
-        <label htmlFor="query">Which player are you looking for?</label>
+        <label htmlFor="query">{t.search.label}</label>
         <textarea
           id="query"
           rows={3}
           required
           maxLength={availability?.max_query_length}
-          placeholder="Left-back under 23 who crosses a lot and is comfortable in build-up play"
+          placeholder={t.search.example}
           aria-describedby="query-hint"
           disabled={unavailable}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            event.target.setCustomValidity("");
+            setQuery(event.target.value);
+          }}
+          // The browser would say it in its own language.
+          onInvalid={(event) => event.currentTarget.setCustomValidity(t.search.missing)}
         />
         <p id="query-hint" className="hint">
-          In English or German. The query is sent to Claude, a language model by Anthropic.
+          {t.search.hint}
         </p>
         <button type="submit" disabled={unavailable || searching}>
-          Search
+          {t.search.submit}
         </button>
       </form>
       {unavailable && (
         <p role="alert" className="notice">
-          {unavailableMessage(availability.reason)}
+          {unavailableMessage(availability.reason, t)}
         </p>
       )}
-      <p role="status">{searching && "Searching. This can take up to a minute or two."}</p>
+      <p role="status">{searching && t.search.searching}</p>
       {state.step === "failed" && (
         <p role="alert" className="notice">
-          {failureMessage(state.problem)}
+          {failureMessage(state.problem, t)}
+          {notAvailable.length > 0 && (
+            <>
+              {" "}
+              {t.search.notAvailable}{" "}
+              <QueryText language={queryLanguage}>{notAvailable.join("; ")}</QueryText>.
+            </>
+          )}
         </p>
       )}
-      {(searching || steps.length > 0) && <SearchSteps steps={steps} running={searching} />}
-      {interpreted && <CriteriaView criteria={interpreted.criteria} />}
-      {state.step === "done" && <Shortlist result={state.result} />}
+      {(searching || steps.length > 0) && (
+        <SearchSteps steps={steps} running={searching} queryLanguage={queryLanguage} />
+      )}
+      {interpreted && (
+        <CriteriaView criteria={interpreted.criteria} queryLanguage={queryLanguage} />
+      )}
+      {state.step === "done" && <Shortlist result={state.result} queryLanguage={queryLanguage} />}
     </div>
   );
+}
+
+function rationaleTexts(result: SearchResult): string[] {
+  return result.shortlist.flatMap((player) => player.rationale?.map(({ text }) => text) ?? []);
 }

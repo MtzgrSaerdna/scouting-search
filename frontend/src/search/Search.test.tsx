@@ -391,7 +391,7 @@ test("shows each step as soon as it is finished", async () => {
   backend.send(interpreted(CRITERIA));
   await screen.findByRole("region", { name: "How the query was understood" });
   expect(step(1)).toContain("3.00 s");
-  expect(step(1)).toContain("claude-test: 1000 tokens read, 500 written, $0.0100");
+  expect(step(1)).toContain("claude-test: 1,000 tokens read, 500 written, $0.0100");
   expect(step(2)).toContain("running…");
 
   backend.send(FILTERED);

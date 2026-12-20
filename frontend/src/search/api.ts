@@ -1,17 +1,50 @@
 export type Position =
   "goalkeeper" | "left_back" | "right_back" | "centre_back" | "midfielder" | "forward";
 
+export type Foot = "left" | "right" | "both";
+
+export type Statistic =
+  | "goals_per_90"
+  | "shots_per_90"
+  | "shot_accuracy"
+  | "assists_per_90"
+  | "key_passes_per_90"
+  | "passes_per_90"
+  | "pass_accuracy"
+  | "progressive_passes_per_90"
+  | "long_passes_per_90"
+  | "long_pass_accuracy"
+  | "through_balls_per_90"
+  | "crosses_per_90"
+  | "cross_accuracy"
+  | "dribbles_per_90"
+  | "dribble_success_rate"
+  | "accelerations_per_90"
+  | "dangerous_losses_per_90"
+  | "defensive_duels_per_90"
+  | "defensive_duel_win_rate"
+  | "aerial_duels_per_90"
+  | "aerial_duel_win_rate"
+  | "interceptions_per_90"
+  | "sliding_tackles_per_90"
+  | "clearances_per_90"
+  | "fouls_per_90"
+  | "saves_per_90"
+  | "save_rate"
+  | "goals_conceded_per_90"
+  | "goalkeeper_exits_per_90";
+
 export interface Wish {
   /** In the language of the query. */
   wish: string;
   /** Empty only if no statistic covers any wish, so that the style ranks alone. */
-  statistics: { statistic: string; preferred: "high" | "low" }[];
+  statistics: { statistic: Statistic; preferred: "high" | "low" }[];
 }
 
 export interface Criteria {
   positions: Position[];
   competitions: string[];
-  feet: string[];
+  feet: Foot[];
   min_age: number | null;
   max_age: number | null;
   min_height_cm: number | null;
@@ -32,7 +65,7 @@ export type Unavailability = "no_api_key" | "no_reports";
 export type LanguageModelProblem =
   "budget_spent" | "unusable_answer" | "language_model_unavailable";
 
-/** Why a search failed. The codes are put into words in messages.ts. */
+/** Why a search failed. The codes are put into words in messages.ts, with the texts in i18n. */
 export type Problem =
   | { code: Unavailability | LanguageModelProblem }
   | { code: "rate_limited"; minutes: number }
@@ -49,7 +82,7 @@ export type RationaleProblem =
 export type Warning = "ranked_by_style_alone";
 
 export type Evidence =
-  | { type: "statistic"; statistic: string; value: number; is_rate: boolean; percentile: number }
+  | { type: "statistic"; statistic: Statistic; value: number; is_rate: boolean; percentile: number }
   | { type: "passage"; text: string; source: Source };
 
 export interface Claim {
@@ -64,7 +97,7 @@ export interface Player {
   competition: string;
   position: Position;
   age: number;
-  foot: string | null;
+  foot: Foot | null;
   height_cm: number | null;
   minutes: number;
   rationale: Claim[] | null;

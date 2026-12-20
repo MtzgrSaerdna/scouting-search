@@ -1,64 +1,63 @@
-import type { Criteria, FilterName, Position, Wish } from "./api";
+import type { Texts } from "../i18n/en";
+import { textOf } from "../i18n/textOf";
+import type { Criteria, FilterName, Foot, Position, Statistic, Wish } from "./api";
 
-const POSITIONS: Record<Position, string> = {
-  goalkeeper: "goalkeeper",
-  left_back: "left-back",
-  right_back: "right-back",
-  centre_back: "centre-back",
-  midfielder: "midfielder",
-  forward: "forward",
-};
-
-export function positionLabel(position: Position): string {
-  return POSITIONS[position];
+export function positionLabel(position: Position, t: Texts): string {
+  return textOf(t.positions, position, t.unknown.position);
 }
 
-/** Turns "crosses_per_90" into "crosses per 90 minutes". */
-export function statisticLabel(name: string): string {
-  return name.replaceAll("_", " ").replace(/per 90$/, "per 90 minutes");
+export function footLabel(foot: Foot, t: Texts): string {
+  return textOf(t.feet, foot, t.unknown.foot);
+}
+
+export function statisticLabel(statistic: Statistic, t: Texts): string {
+  return textOf(t.statistics, statistic, t.unknown.statistic);
 }
 
 /** Such as "high pass accuracy, low fouls per 90 minutes". */
-export function statisticsLabel(wish: Wish): string {
+export function statisticsLabel(wish: Wish, t: Texts): string {
   return wish.statistics
-    .map(({ statistic, preferred }) => `${preferred} ${statisticLabel(statistic)}`)
+    .map(({ statistic, preferred }) =>
+      t.criteria.preference(statisticLabel(statistic, t), preferred),
+    )
     .join(", ");
 }
 
+/** Such as "after preferred foot". */
+export function afterFilterLabel(filter: FilterName, t: Texts): string {
+  return textOf(t.afterFilter, filter, t.unknown.afterFilter);
+}
+
 export interface Filter {
-  name: string;
+  name: FilterName;
+  label: string;
   value: string;
 }
 
-const FILTERS: Record<FilterName, string> = {
-  position: "position",
-  competition: "competition",
-  age: "age",
-  height: "height",
-  foot: "preferred foot",
-  minutes: "minutes played",
-};
-
-export function filterLabel(filter: FilterName): string {
-  return FILTERS[filter];
-}
-
 /** The filters that restrict the search, in words. */
-export function activeFilters(criteria: Criteria): Filter[] {
-  return [
-    { name: "Position", value: criteria.positions.map(positionLabel).join(" or ") },
-    { name: "Competition", value: criteria.competitions.join(" or ") },
-    { name: "Age", value: range(criteria.min_age, criteria.max_age, "years") },
-    { name: "Height", value: range(criteria.min_height_cm, criteria.max_height_cm, "cm") },
-    { name: "Preferred foot", value: criteria.feet.join(" or ") },
-    { name: "Minutes played", value: range(criteria.min_minutes, criteria.max_minutes) },
-  ].filter((filter) => filter.value);
+export function activeFilters(criteria: Criteria, t: Texts): Filter[] {
+  const { or } = t.format;
+  const age = range(criteria.min_age, criteria.max_age, t);
+  const height = range(criteria.min_height_cm, criteria.max_height_cm, t);
+  const values: Record<FilterName, string> = {
+    position: or(criteria.positions.map((position) => positionLabel(position, t))),
+    competition: or(criteria.competitions),
+    age: age && t.criteria.years(age),
+    height: height && `${height} cm`,
+    foot: or(criteria.feet.map((foot) => footLabel(foot, t))),
+    minutes: range(criteria.min_minutes, criteria.max_minutes, t),
+  };
+  return (Object.keys(values) as FilterName[])
+    .map((name) => ({ name, label: t.filters[name], value: values[name] }))
+    .filter((filter) => filter.value);
 }
 
-function range(min: number | null, max: number | null, unit = ""): string {
-  let text = "";
-  if (min !== null && max !== null) text = min === max ? `${min}` : `${min} to ${max}`;
-  else if (min !== null) text = `at least ${min}`;
-  else if (max !== null) text = `at most ${max}`;
-  return text && unit ? `${text} ${unit}` : text;
+function range(min: number | null, max: number | null, t: Texts): string {
+  const { number } = t.format;
+  if (min !== null && max !== null) {
+    return min === max ? number(min) : t.criteria.between(number(min), number(max));
+  }
+  if (min !== null) return t.criteria.atLeast(number(min));
+  if (max !== null) return t.criteria.atMost(number(max));
+  return "";
 }

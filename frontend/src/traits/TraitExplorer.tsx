@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
+import { useTexts } from "../i18n/context";
+import type { Texts } from "../i18n/en";
+import { textOf } from "../i18n/textOf";
 import { positionLabel } from "../search/labels";
-import { sourceLabel } from "../search/messages";
+import { Passage } from "../search/Passage";
 import {
   fetchPlayersWithTraits,
   fetchTraits,
   type PlayerSummary,
   type Trait,
+  type TraitName,
   type TraitsOfPlayer,
 } from "./api";
 import { allTraitsHref, searchHref, traitsHref, type TraitRoute } from "./route";
@@ -13,11 +17,12 @@ import "./traits.css";
 
 /** Explores the graph of players and traits: from a player to the traits, and on to others. */
 export function TraitExplorer({ route }: { route: TraitRoute }) {
+  const t = useTexts();
   const { player } = route;
   return (
     <section className="traits">
       <p>
-        <a href={searchHref}>Back to the search</a>
+        <a href={searchHref}>{t.explorer.back}</a>
       </p>
       {player ? (
         <PlayerTraits
@@ -33,6 +38,7 @@ export function TraitExplorer({ route }: { route: TraitRoute }) {
 }
 
 function PlayerList() {
+  const t = useTexts();
   const [players, setPlayers] = useState<PlayerSummary[] | "failed">();
   const [filter, setFilter] = useState("");
 
@@ -44,22 +50,20 @@ function PlayerList() {
   const wanted = searchable(filter.trim());
   return (
     <>
-      <h2>Strengths and weaknesses</h2>
-      {players === undefined && <p role="status">Loading players…</p>}
-      {players === "failed" && <p role="alert">The players cannot be loaded at the moment.</p>}
-      {Array.isArray(players) && players.length === 0 && (
-        <p>No traits have been extracted from the synthetic reports yet.</p>
-      )}
+      <h2>{t.explorer.title}</h2>
+      {players === undefined && <p role="status">{t.explorer.loadingPlayers}</p>}
+      {players === "failed" && <p role="alert">{t.explorer.playersFailed}</p>}
+      {Array.isArray(players) && players.length === 0 && <p>{t.explorer.nothingExtracted}</p>}
       {Array.isArray(players) && players.length > 0 && (
         <>
           <label>
-            Name or club{" "}
+            {t.explorer.filter}{" "}
             <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </label>
           <PlayerLinks
             players={players
-              .filter((player) => searchable(describe(player)).includes(wanted))
-              .sort((a, b) => a.name.localeCompare(b.name))}
+              .filter((player) => searchable(describe(player, t)).includes(wanted))
+              .sort((a, b) => a.name.localeCompare(b.name, t.language))}
           />
         </>
       )}
@@ -68,6 +72,7 @@ function PlayerList() {
 }
 
 function PlayerTraits({ id, competition }: { id: string; competition: string }) {
+  const t = useTexts();
   const [found, setFound] = useState<TraitsOfPlayer | null | "failed">();
 
   useEffect(
@@ -78,17 +83,17 @@ function PlayerTraits({ id, competition }: { id: string; competition: string }) 
   return (
     <>
       <p>
-        <a href={allTraitsHref}>All players with traits</a>
+        <a href={allTraitsHref}>{t.explorer.all}</a>
       </p>
-      {found === undefined && <p role="status">Loading traits…</p>}
-      {found === "failed" && <p role="alert">The traits cannot be loaded at the moment.</p>}
-      {found === null && <p>No traits are known for this player.</p>}
+      {found === undefined && <p role="status">{t.explorer.loadingTraits}</p>}
+      {found === "failed" && <p role="alert">{t.explorer.traitsFailed}</p>}
+      {found === null && <p>{t.explorer.noneKnown}</p>}
       {found && found !== "failed" && (
         <>
           <h2>{found.player.name}</h2>
-          <p>{details(found.player)}</p>
-          <TraitList title="Strengths" kind="strength" found={found} />
-          <TraitList title="Weaknesses" kind="weakness" found={found} />
+          <p>{details(found.player, t)}</p>
+          <TraitList title={t.explorer.strengths} kind="strength" found={found} />
+          <TraitList title={t.explorer.weaknesses} kind="weakness" found={found} />
         </>
       )}
     </>
@@ -104,26 +109,21 @@ function TraitList({
   kind: Trait["kind"];
   found: TraitsOfPlayer;
 }) {
+  const t = useTexts();
   const traits = found.traits.filter((trait) => trait.kind === kind);
   return (
     <section aria-label={title}>
       <h3>{title}</h3>
-      {traits.length === 0 && <p>None found in the synthetic report.</p>}
+      {traits.length === 0 && <p>{t.explorer.noneFound}</p>}
       {traits.map((trait) => (
-        <article key={trait.name} aria-label={readable(trait.name)}>
-          <h4>{readable(trait.name)}</h4>
-          <figure>
-            <blockquote>{trait.passage}</blockquote>
-            <figcaption>{sourceLabel(found.source)}</figcaption>
-          </figure>
+        <article key={trait.name} aria-label={traitLabel(trait.name, t)}>
+          <h4>{traitLabel(trait.name, t)}</h4>
+          <Passage text={trait.passage} source={found.source} />
           {trait.shared_by.length === 0 ? (
-            <p>No other player shares this trait.</p>
+            <p>{t.explorer.notShared}</p>
           ) : (
             <details>
-              <summary>
-                Shared by {trait.shared_by.length} other{" "}
-                {trait.shared_by.length === 1 ? "player" : "players"}
-              </summary>
+              <summary>{t.explorer.sharedBy(trait.shared_by.length)}</summary>
               <PlayerLinks players={trait.shared_by} />
             </details>
           )}
@@ -134,12 +134,13 @@ function TraitList({
 }
 
 function PlayerLinks({ players }: { players: PlayerSummary[] }) {
-  if (players.length === 0) return <p>No player matches.</p>;
+  const t = useTexts();
+  if (players.length === 0) return <p>{t.explorer.noMatch}</p>;
   return (
     <ul>
       {players.map((player) => (
         <li key={`${player.player_id}/${player.competition}`}>
-          <a href={traitsHref(player)}>{player.name}</a> ({details(player)})
+          <a href={traitsHref(player)}>{player.name}</a> ({details(player, t)})
         </li>
       ))}
     </ul>
@@ -161,17 +162,16 @@ function load<T, F>(
   return () => controller.abort();
 }
 
-function describe(player: PlayerSummary): string {
-  return `${player.name} ${details(player)}`;
+function describe(player: PlayerSummary, t: Texts): string {
+  return `${player.name} ${details(player, t)}`;
 }
 
-function details(player: PlayerSummary): string {
-  return `${player.clubs.join(", ")}, ${positionLabel(player.position)}, ${player.competition}`;
+function details(player: PlayerSummary, t: Texts): string {
+  return `${player.clubs.join(", ")}, ${positionLabel(player.position, t)}, ${player.competition}`;
 }
 
-function readable(name: string): string {
-  const words = name.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+function traitLabel(trait: TraitName, t: Texts): string {
+  return textOf(t.traits, trait, t.unknown.trait);
 }
 
 /** Finds "Özil" also as "ozil". */
