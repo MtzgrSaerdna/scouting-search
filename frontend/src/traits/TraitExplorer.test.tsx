@@ -5,7 +5,7 @@ import type { SearchResult } from "../search/api";
 import type { PlayerSummary, TraitsOfPlayer } from "./api";
 import { traitsHref } from "./route";
 
-const SOURCE = "Synthetic report, generated from match statistics. Not written by a scout.";
+const LABEL = "Synthetic report, generated from match statistics. Not written by a scout.";
 
 function player(id: number, name: string, club: string): PlayerSummary {
   return {
@@ -23,7 +23,7 @@ const third = player(3, "A. Same", "Club Three");
 
 const traitsOfFirst: TraitsOfPlayer = {
   player: first,
-  source: SOURCE,
+  source: "synthetic_report",
   traits: [
     {
       name: "few_fouls",
@@ -70,7 +70,7 @@ const searchResult: SearchResult = {
       problem: null,
     },
   ],
-  message: null,
+  justification_error: null,
   warning: null,
 };
 
@@ -81,7 +81,11 @@ beforeEach(() => {
     "/api/search/steps": Response.json({ type: "finished", result: searchResult }),
     "/api/traits": Response.json([first, second, third]),
     "/api/traits/1/La%20Liga": Response.json(traitsOfFirst),
-    "/api/traits/2/La%20Liga": Response.json({ player: second, source: SOURCE, traits: [] }),
+    "/api/traits/2/La%20Liga": Response.json({
+      player: second,
+      source: "synthetic_report",
+      traits: [],
+    }),
   };
   vi.stubGlobal("fetch", (url: string) =>
     Promise.resolve(
@@ -136,13 +140,13 @@ test("shows every trait with the labelled passage that supports it", async () =>
   const strengths = within(await screen.findByRole("region", { name: "Strengths" }));
   const strength = strengths.getByRole("article", { name: "Few fouls" });
   expect(strength.textContent).toContain("He rarely fouls.");
-  expect(strength.textContent).toContain(SOURCE);
+  expect(strength.textContent).toContain(LABEL);
   expect(strengths.queryByText("Inaccurate crossing")).toBeNull();
 
   const weaknesses = within(screen.getByRole("region", { name: "Weaknesses" }));
   const weakness = weaknesses.getByRole("article", { name: "Inaccurate crossing" });
   expect(weakness.textContent).toContain("His crosses rarely arrive.");
-  expect(weakness.textContent).toContain(SOURCE);
+  expect(weakness.textContent).toContain(LABEL);
   expect(weakness.textContent).toContain("No other player shares this trait.");
 });
 

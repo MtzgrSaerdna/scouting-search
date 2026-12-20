@@ -23,9 +23,34 @@ export interface Criteria {
   not_applied: string[];
 }
 
+/** Where a passage comes from. */
+export type Source = "synthetic_report";
+
+/** Why searching is not possible at all. */
+export type Unavailability = "no_api_key" | "no_reports";
+
+export type LanguageModelProblem =
+  "budget_spent" | "unusable_answer" | "language_model_unavailable";
+
+/** Why a search failed. The codes are put into words in messages.ts. */
+export type Problem =
+  | { code: Unavailability | LanguageModelProblem }
+  | { code: "rate_limited"; minutes: number }
+  | { code: "nothing_to_search_for"; not_applied: string[] };
+
+/** Why a player has no rationale, although the language model answered. */
+export type RationaleProblem =
+  | "not_written"
+  | "claim_without_evidence"
+  | "unknown_evidence"
+  | "number_as_word"
+  | "unsupported_number";
+
+export type Warning = "ranked_by_style_alone";
+
 export type Evidence =
   | { type: "statistic"; statistic: string; value: number; is_rate: boolean; percentile: number }
-  | { type: "passage"; text: string; label: string };
+  | { type: "passage"; text: string; source: Source };
 
 export interface Claim {
   text: string;
@@ -44,16 +69,16 @@ export interface Player {
   minutes: number;
   rationale: Claim[] | null;
   /** Why there is no rationale for this player. */
-  problem: string | null;
+  problem: RationaleProblem | null;
 }
 
 export interface SearchResult {
   criteria: Criteria;
   shortlist: Player[];
   /** Why there are no rationales at all. */
-  message: string | null;
+  justification_error: LanguageModelProblem | null;
   /** Why the order is less reliable than usual. */
-  warning: string | null;
+  warning: Warning | null;
 }
 
 interface Usage {
@@ -93,26 +118,29 @@ export type SearchStep = { seconds: number } & (
   | { type: "justified"; usage: Usage; accepted: number }
 );
 
-type Ending = { type: "finished"; result: SearchResult } | { type: "failed"; message: string };
+type Ending = { type: "finished"; result: SearchResult } | { type: "failed"; error: Problem };
 
-export interface Availability {
-  available: boolean;
-  message: string | null;
-  max_query_length: number;
+export type Availability = { max_query_length: number } & (
+  { available: true; reason: null } | { available: false; reason: Unavailability }
+);
+
+export class SearchError extends Error {
+  /** Null if the backend gave no reason. */
+  readonly problem: Problem | null;
+
+  constructor(problem: Problem | null) {
+    super(problem?.code ?? "The backend gave no reason");
+    this.problem = problem;
+  }
 }
-
-const FAILED = "Search failed. Try again later.";
-
-/** Its message can be shown to the scout. */
-export class SearchError extends Error {}
 
 export async function fetchAvailability(signal: AbortSignal): Promise<Availability> {
   const response = await fetch("/api/search", { signal });
-  if (!response.ok) throw new SearchError(FAILED);
+  if (!response.ok) throw new SearchError(null);
   return (await response.json()) as Availability;
 }
 
-/** Calls onStep as soon as a step of the search is finished. */
+/** Calls onStep as soon as a step of the search is finished. Throws only SearchError. */
 export async function search(
   query: string,
   onStep: (step: SearchStep) => void,
@@ -128,16 +156,21 @@ export async function search(
       for await (const line of lines(response.body)) {
         const message = JSON.parse(line) as SearchStep | Ending;
         if (message.type === "finished") return message.result;
-        if (message.type === "failed") throw new SearchError(message.message);
+        if (message.type === "failed") throw new SearchError(message.error);
         onStep(message);
       }
-      throw new SearchError(FAILED);
+      throw new SearchError(null);
     }
   } catch (error) {
-    throw error instanceof SearchError ? error : new SearchError(FAILED);
+    throw error instanceof SearchError ? error : new SearchError(null);
   }
   const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-  throw new SearchError(typeof body?.detail === "string" ? body.detail : FAILED);
+  throw new SearchError(isProblem(body?.detail) ? body.detail : null);
+}
+
+/** For an invalid request, the detail is a list instead. */
+function isProblem(detail: unknown): detail is Problem {
+  return typeof detail === "object" && detail !== null && "code" in detail;
 }
 
 async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {

@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 from scouting_search.application.embedder import Embedder
 from scouting_search.application.language_model import (
@@ -119,12 +120,25 @@ class Justification:
     rationales: tuple[DraftRationale, ...]
 
 
+class RationaleProblem(StrEnum):
+    """Why a player has no rationale, although the language model answered."""
+
+    NOT_WRITTEN = "not_written"
+    CLAIM_WITHOUT_EVIDENCE = "claim_without_evidence"
+    UNKNOWN_EVIDENCE = "unknown_evidence"
+    """It refers to evidence that was not supplied."""
+    NUMBER_AS_WORD = "number_as_word"
+    """It cannot be checked."""
+    UNSUPPORTED_NUMBER = "unsupported_number"
+    """The evidence does not contain the number in this form."""
+
+
 @dataclass(frozen=True)
 class ShortlistedPlayer:
     player: MatchingPlayer
     rationale: Rationale | None
-    problem: str | None
-    """Why there is no rationale."""
+    problem: RationaleProblem | None
+    """Why there is no rationale. None also if the language model gave no usable answer at all."""
 
 
 @dataclass(frozen=True)
@@ -338,27 +352,21 @@ def _describe(evidence: Evidence) -> str:
     return f"{value.value}{unit}, percentile {value.percentile}"
 
 
-def _find_problem(claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]) -> str | None:
+def _find_problem(
+    claims: Sequence[DraftClaim], supplied: Mapping[str, Evidence]
+) -> RationaleProblem | None:
     if not claims:
-        return "No rationale was written for this player."
+        return RationaleProblem.NOT_WRITTEN
     for claim in claims:
         if not claim.evidence:
-            return "The rationale was rejected, because it contains a claim without evidence."
+            return RationaleProblem.CLAIM_WITHOUT_EVIDENCE
         if any(key not in supplied for key in claim.evidence):
-            return (
-                "The rationale was rejected, because it refers to evidence that was not supplied."
-            )
+            return RationaleProblem.UNKNOWN_EVIDENCE
         if number_words(claim.text):
-            return (
-                "The rationale was rejected, because it states a number as a word, which cannot be "
-                "checked."
-            )
+            return RationaleProblem.NUMBER_AS_WORD
         for number in stated_numbers(claim.text, or_german=True):
             if not any(_states(supplied[key], number) for key in claim.evidence):
-                return (
-                    "The rationale was rejected, because it states a number that its evidence does "
-                    "not contain in this form."
-                )
+                return RationaleProblem.UNSUPPORTED_NUMBER
     return None
 
 

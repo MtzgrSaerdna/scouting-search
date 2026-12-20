@@ -3,10 +3,13 @@ import {
   fetchAvailability,
   search,
   type Availability,
+  type Problem,
+  type SearchError,
   type SearchResult,
   type SearchStep,
 } from "./api";
 import { CriteriaView } from "./CriteriaView";
+import { failureMessage, unavailableMessage } from "./messages";
 import { SearchSteps } from "./SearchSteps";
 import { Shortlist } from "./Shortlist";
 import "./search.css";
@@ -14,7 +17,7 @@ import "./search.css";
 type State =
   | { step: "idle" }
   | { step: "searching" }
-  | { step: "failed"; message: string }
+  | { step: "failed"; problem: Problem | null }
   | { step: "done"; result: SearchResult };
 
 export function Search() {
@@ -43,7 +46,7 @@ export function Search() {
     setSteps([]);
     search(query, (step) => setSteps((finished) => [...finished, step])).then(
       (result) => setState({ step: "done", result }),
-      (error: Error) => setState({ step: "failed", message: error.message }),
+      (error: SearchError) => setState({ step: "failed", problem: error.problem }),
     );
   }
 
@@ -71,13 +74,13 @@ export function Search() {
       </form>
       {unavailable && (
         <p role="alert" className="notice">
-          {availability.message}
+          {unavailableMessage(availability.reason)}
         </p>
       )}
       <p role="status">{searching && "Searching. This can take up to a minute or two."}</p>
       {state.step === "failed" && (
         <p role="alert" className="notice">
-          {state.message}
+          {failureMessage(state.problem)}
         </p>
       )}
       {(searching || steps.length > 0) && <SearchSteps steps={steps} running={searching} />}

@@ -141,7 +141,7 @@ def evaluate_search(
     try:
         shortlist = justify(text, criteria, players, model)
     except InvalidAnswer as error:
-        without = tuple(ShortlistedPlayer(player, None, str(error)) for player in players)
+        without = tuple(ShortlistedPlayer(player, None, None) for player in players)
         return SearchEvaluation(query, language, criteria, without, str(error))
     return SearchEvaluation(query, language, criteria, shortlist)
 
@@ -210,6 +210,7 @@ class Summary:
     claims: int
     """In the accepted rationales."""
     rejections: Counter[str]
+    """Why players have no rationale."""
 
 
 def summarize(evaluations: Sequence[SearchEvaluation]) -> Summary:
@@ -245,7 +246,12 @@ def summarize(evaluations: Sequence[SearchEvaluation]) -> Summary:
         ),
         rationales_accepted=Share(len(rationales), len(players)),
         claims=sum(len(rationale.claims) for rationale in rationales),
-        rejections=Counter(player.problem for player in players if player.problem),
+        rejections=Counter(
+            str(player.problem or evaluation.problem)
+            for evaluation in evaluations
+            for player in evaluation.shortlist
+            if player.rationale is None
+        ),
     )
 
 

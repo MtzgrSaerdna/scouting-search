@@ -11,6 +11,7 @@ from scouting_search.application.search_players import (
     DraftClaim,
     DraftRationale,
     Justification,
+    RationaleProblem,
     justify,
 )
 from scouting_search.domain.search_criteria import StatisticPreference, Wish
@@ -40,7 +41,7 @@ WANTED = criteria(
 )
 
 
-def problem(text: str, *evidence: str) -> str | None:
+def problem(text: str, *evidence: str) -> RationaleProblem | None:
     claim = DraftClaim(text, tuple(f"1.{key}" for key in evidence))
     model = FakeLanguageModel([Justification((DraftRationale(1, (claim,)),))])
     (player,) = justify("query", WANTED, [PLAYER], model)
@@ -81,7 +82,10 @@ def problem(text: str, *evidence: str) -> str | None:
     ],
 )
 def test_a_number_that_the_evidence_does_not_contain_in_this_unit_is_rejected(text: str) -> None:
-    assert "a number" in (problem(text, "pass_accuracy") or "")
+    assert problem(text, "pass_accuracy") in (
+        RationaleProblem.UNSUPPORTED_NUMBER,
+        RationaleProblem.NUMBER_AS_WORD,
+    )
 
 
 @pytest.mark.parametrize(

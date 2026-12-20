@@ -51,14 +51,14 @@ const PLAYER: Player = {
           is_rate: false,
           percentile: 81,
         },
-        { type: "passage", text: "Crosses are his strength.", label: "Synthetic, not real." },
+        { type: "passage", text: "Crosses are his strength.", source: "synthetic_report" },
       ],
     },
   ],
   problem: null,
 };
 
-const AVAILABLE = { available: true, message: null, max_query_length: 500 };
+const AVAILABLE = { available: true, reason: null, max_query_length: 500 };
 
 const USAGE = { model: "claude-test", input_tokens: 1000, output_tokens: 500, cost_usd: 0.01 };
 
@@ -139,7 +139,13 @@ function searchFor(query: string) {
 }
 
 function result(changes: Partial<SearchResult>): SearchResult {
-  return { criteria: CRITERIA, shortlist: [PLAYER], message: null, warning: null, ...changes };
+  return {
+    criteria: CRITERIA,
+    shortlist: [PLAYER],
+    justification_error: null,
+    warning: null,
+    ...changes,
+  };
 }
 
 afterEach(() => {
@@ -180,7 +186,7 @@ test("shows each player with club, rationale and labelled evidence", async () =>
     "crosses per 90 minutes: 3.2 (higher than 81% of the other left-backs)",
   );
   expect(within(evidence).getByRole("figure").textContent).toBe(
-    "Crosses are his strength.Synthetic, not real.",
+    "Crosses are his strength.Synthetic report, generated from match statistics. Not written by a scout.",
   );
 });
 
@@ -210,10 +216,15 @@ test("warns if only the style could be used for the order", async () => {
     ...RANKED,
     players: [{ name: "F. Example", competition: "Serie A", total: 1, style: 1, wishes: [] }],
   });
-  backend.send({ type: "finished", result: result({ criteria, warning: "Less reliable." }) });
+  backend.send({
+    type: "finished",
+    result: result({ criteria, warning: "ranked_by_style_alone" }),
+  });
 
   const shortlist = await screen.findByRole("region", { name: "Shortlist" });
-  expect(within(shortlist).getByRole("alert").textContent).toBe("Less reliable.");
+  expect(within(shortlist).getByRole("alert").textContent).toBe(
+    "This order is less reliable. No statistic shows directly what the query asks for, so the players are only ranked by how similar their synthetic reports are to the playing style.",
+  );
   expect(screen.getByText(/Only the style counts/)).toBeDefined();
   const understood = screen.getByRole("region", { name: "How the query was understood" });
   expect(understood.textContent).toContain("abgeklärt: no statistic shows this directly");
@@ -233,22 +244,110 @@ test("names the active filters if nobody matches", async () => {
   ).toEqual(["Position: left-back", "Age: at most 22 years"]);
 });
 
-test("says why rationales are missing", async () => {
-  const rejected = { ...PLAYER, rationale: null, problem: "The rationale was rejected." };
-  backendAnswers(AVAILABLE, 200, result({ shortlist: [rejected], message: "Budget is spent." }));
+const BUDGET_SPENT =
+  "The daily budget for the language model is spent. It is renewed at midnight UTC.";
+const UNUSABLE_ANSWER = "The language model gave an unusable answer. Trying again may help.";
+const MODEL_UNAVAILABLE = "The language model is unavailable at the moment. Try again later.";
+
+test.each([
+  ["budget_spent", `The rationales are missing. ${BUDGET_SPENT}`],
+  ["unusable_answer", `The rationales are missing. ${UNUSABLE_ANSWER}`],
+  ["language_model_unavailable", `The rationales are missing. ${MODEL_UNAVAILABLE}`],
+  ["added_later", "The rationales are missing."],
+])("says why all rationales are missing: %s", async (code, text) => {
+  const changes = { justification_error: code } as Partial<SearchResult>;
+  backendAnswers(AVAILABLE, 200, result(changes));
 
   searchFor("left-back");
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Budget is spent.");
-  expect(screen.getByRole("article").textContent).toContain("The rationale was rejected.");
+  expect((await screen.findByRole("alert")).textContent).toBe(text);
 });
 
-test.each([429, 503])("shows the reason given with status %i", async (status) => {
-  backendAnswers(AVAILABLE, status, { detail: "Not now, because of this." });
+test.each([
+  ["not_written", "No rationale was written for this player."],
+  [
+    "claim_without_evidence",
+    "The rationale was rejected, because it contains a claim without evidence.",
+  ],
+  [
+    "unknown_evidence",
+    "The rationale was rejected, because it refers to evidence that was not supplied.",
+  ],
+  [
+    "number_as_word",
+    "The rationale was rejected, because it states a number as a word, which cannot be checked.",
+  ],
+  [
+    "unsupported_number",
+    "The rationale was rejected, because it states a number that its evidence does not contain in this form.",
+  ],
+  ["added_later", "There is no rationale for this player."],
+])("says why a player has no rationale: %s", async (problem, text) => {
+  const rejected = { ...PLAYER, rationale: null, problem } as Player;
+  backendAnswers(AVAILABLE, 200, result({ shortlist: [rejected] }));
 
   searchFor("left-back");
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Not now, because of this.");
+  const player = await screen.findByRole("article");
+  expect(within(player).getByText(text)).toBeDefined();
+});
+
+test("a warning that is not known is still shown", async () => {
+  const changes = { warning: "added_later" } as unknown as Partial<SearchResult>;
+  backendAnswers(AVAILABLE, 200, result(changes));
+
+  searchFor("left-back");
+
+  expect((await screen.findByRole("alert")).textContent).toBe("This order is less reliable.");
+});
+
+test("a passage from a source that is not known is not shown without a label", async () => {
+  const evidence = [{ type: "passage", text: "Crosses.", source: "added_later" }];
+  const player = { ...PLAYER, rationale: [{ text: "He crosses.", evidence }] } as unknown as Player;
+  backendAnswers(AVAILABLE, 200, result({ shortlist: [player] }));
+
+  searchFor("left-back");
+
+  expect((await screen.findByRole("figure")).textContent).toBe(
+    "Crosses.Source unknown. The text may be synthetic.",
+  );
+});
+
+const NOTHING_TO_SEARCH_FOR =
+  "The query contains nothing to search for. Describe a player by position, age, competition, minutes, preferred foot, height or playing style.";
+
+test.each([
+  [
+    429,
+    { code: "rate_limited", minutes: 1 },
+    "Too many searches from your address. Try again in 1 minute.",
+  ],
+  [
+    429,
+    { code: "rate_limited", minutes: 10 },
+    "Too many searches from your address. Try again in 10 minutes.",
+  ],
+  [422, { code: "nothing_to_search_for", not_applied: [] }, NOTHING_TO_SEARCH_FOR],
+  [
+    422,
+    { code: "nothing_to_search_for", not_applied: ["cheap", "fast"] },
+    `${NOTHING_TO_SEARCH_FOR} Not available: cheap; fast.`,
+  ],
+  [
+    503,
+    { code: "no_reports" },
+    "Search is unavailable, because no synthetic reports have been loaded yet.",
+  ],
+  [503, { code: "budget_spent" }, `Search failed. ${BUDGET_SPENT}`],
+  [503, { code: "unusable_answer" }, `Search failed. ${UNUSABLE_ANSWER}`],
+  [503, { code: "language_model_unavailable" }, `Search failed. ${MODEL_UNAVAILABLE}`],
+  [503, { code: "added_later" }, "Search failed. Try again later."],
+])("says why a search failed with status %i and %o", async (status, detail, text) => {
+  backendAnswers(AVAILABLE, status, { detail });
+
+  searchFor("left-back");
+
+  expect((await screen.findByRole("alert")).textContent).toBe(text);
   expect(screen.getByRole("button").hasAttribute("disabled")).toBe(false);
 });
 
@@ -260,12 +359,16 @@ test("a failure without a readable reason is still reported", async () => {
   expect((await screen.findByRole("alert")).textContent).toBe("Search failed. Try again later.");
 });
 
-test("says beforehand if search is unavailable", async () => {
-  backendAnswers({ available: false, message: "There is no key.", max_query_length: 500 });
+test.each([
+  ["no_api_key", "Search is unavailable, because no API key for the language model is configured."],
+  ["no_reports", "Search is unavailable, because no synthetic reports have been loaded yet."],
+  ["added_later", "Search is unavailable."],
+])("says beforehand if search is unavailable: %s", async (reason, text) => {
+  backendAnswers({ available: false, reason, max_query_length: 500 });
 
   render(<Search />);
 
-  expect((await screen.findByRole("alert")).textContent).toBe("There is no key.");
+  expect((await screen.findByRole("alert")).textContent).toBe(text);
   expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
 });
 
@@ -341,9 +444,9 @@ test("keeps the finished steps if a later one fails", async () => {
   searchFor("cheap");
 
   backend.send(interpreted(CRITERIA));
-  backend.send({ type: "failed", message: "Nothing to search for." });
+  backend.send({ type: "failed", error: { code: "nothing_to_search_for", not_applied: [] } });
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Nothing to search for.");
+  expect((await screen.findByRole("alert")).textContent).toBe(NOTHING_TO_SEARCH_FOR);
   const steps = screen.getByRole("region", { name: "What happens in the background" });
   expect(steps.textContent).toContain("3.00 s");
   expect(steps.textContent).toContain("skipped");
