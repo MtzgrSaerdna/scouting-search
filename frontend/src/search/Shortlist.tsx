@@ -1,9 +1,15 @@
 import type { Criteria, Evidence, Player, SearchResult } from "./api";
 import { activeFilters, positionLabel, statisticLabel } from "./labels";
+import {
+  justificationErrorMessage,
+  rationaleProblemMessage,
+  sourceLabel,
+  warningMessage,
+} from "./messages";
 import { traitsHref } from "../traits/route";
 
 export function Shortlist({ result }: { result: SearchResult }) {
-  const { criteria, shortlist, message, warning } = result;
+  const { criteria, shortlist, justification_error, warning } = result;
   return (
     <section aria-labelledby="shortlist">
       <h2 id="shortlist">Shortlist</h2>
@@ -17,12 +23,12 @@ export function Shortlist({ result }: { result: SearchResult }) {
           </p>
           {warning && (
             <p role="alert" className="notice">
-              {warning}
+              {warningMessage(warning)}
             </p>
           )}
-          {message && (
+          {justification_error && (
             <p role="alert" className="notice">
-              {message}
+              {justificationErrorMessage(justification_error)}
             </p>
           )}
           <ol>
@@ -72,7 +78,7 @@ function PlayerView({ player }: { player: Player }) {
           Strengths and weaknesses of {player.name}
         </a>
       </p>
-      {player.problem && <p className="hint">{player.problem}</p>}
+      {player.problem && <p className="hint">{rationaleProblemMessage(player.problem)}</p>}
       {player.rationale?.map((claim, index) => (
         <div key={index} className="claim">
           <p>{claim.text}</p>
@@ -94,7 +100,7 @@ function EvidenceView({ evidence, player }: { evidence: Evidence; player: Player
     return (
       <figure>
         <blockquote>{evidence.text}</blockquote>
-        <figcaption>{evidence.label}</figcaption>
+        <figcaption>{sourceLabel(evidence.source)}</figcaption>
       </figure>
     );
   }

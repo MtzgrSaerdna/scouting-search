@@ -32,6 +32,8 @@ While the search runs, the UI shows what each finished step did: the number of p
 
 If the LLM is unavailable or the budget is spent, the app says so clearly. If that happens only after the ranking, the shortlist is shown without rationales. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
 
+The API says such things as stable codes, with their values as separate fields, and the frontend puts them into words. This covers failures, warnings, missing rationales and the label of synthetic reports, but not the texts by the LLM.
+
 ## Architecture
 
 Dependencies point inwards:

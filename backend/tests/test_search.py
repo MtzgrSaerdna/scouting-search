@@ -22,7 +22,7 @@ from scouting_search.domain.player import Foot, Position
 from scouting_search.domain.player_profile import PlayerProfile
 from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference, Wish
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
-from scouting_search.domain.synthetic_report import SYNTHETIC_LABEL, Passage, SyntheticReport
+from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 from scouting_search.infrastructure.player_repository import PostgresPlayerRepository
 from scouting_search.presentation.app import create_app
 from scouting_search.presentation.settings import Settings
@@ -113,7 +113,7 @@ def test_a_query_leads_to_criteria_and_a_shortlist_with_rationales(start: Apps) 
         }
     ]
     assert body["criteria"]["not_applied"] == ["cheap"]
-    assert body["message"] is None
+    assert body["justification_error"] is None
     assert body["warning"] is None
     assert body["shortlist"] == [
         {
@@ -137,7 +137,7 @@ def test_a_query_leads_to_criteria_and_a_shortlist_with_rationales(start: Apps) 
                             "is_rate": False,
                             "percentile": 81,
                         },
-                        {"type": "passage", "text": "Defends.", "label": SYNTHETIC_LABEL},
+                        {"type": "passage", "text": "Defends.", "source": "synthetic_report"},
                     ],
                 }
             ],
@@ -208,7 +208,7 @@ def test_if_only_the_style_ranks_the_result_is_said_to_be_less_reliable(start: A
     response = start([wanted, GOOD]).search()
 
     assert found(response) == [2, 1]
-    assert "less reliable" in response.json()["warning"]
+    assert response.json()["warning"] == "ranked_by_style_alone"
     assert response.json()["criteria"]["not_applied"] == []
     assert response.json()["criteria"]["wishes"] == [
         {"wish": "composed on the ball", "statistics": []}
@@ -265,22 +265,23 @@ def test_an_empty_shortlist_comes_with_the_filters_and_costs_no_rationales(start
 
     assert found(response) == []
     assert response.json()["criteria"]["max_age"] == 18
-    assert response.json()["message"] is None
+    assert response.json()["justification_error"] is None
     assert len(app.model.requests) == 1
 
 
 @pytest.mark.parametrize(
-    ("claim", "reason"),
+    ("claim", "problem"),
     [
-        (DraftClaim("He crosses.", ("1.assists_per_90",)), "evidence that was not supplied"),
-        (DraftClaim("He crosses.", ("1.passage_2",)), "evidence that was not supplied"),
-        (DraftClaim("He crosses.", ("2.passage_1",)), "evidence that was not supplied"),
-        (DraftClaim("He crosses.", ()), "without evidence"),
-        (DraftClaim("He crosses 4.5 times.", ("1.crosses_per_90",)), "a number"),
+        (DraftClaim("He crosses.", ("1.assists_per_90",)), "unknown_evidence"),
+        (DraftClaim("He crosses.", ("1.passage_2",)), "unknown_evidence"),
+        (DraftClaim("He crosses.", ("2.passage_1",)), "unknown_evidence"),
+        (DraftClaim("He crosses.", ()), "claim_without_evidence"),
+        (DraftClaim("He crosses 4.5 times.", ("1.crosses_per_90",)), "unsupported_number"),
+        (DraftClaim("He crosses twice.", ("1.crosses_per_90",)), "number_as_word"),
     ],
 )
 def test_a_rationale_with_an_unsupported_claim_is_rejected(
-    start: Apps, claim: DraftClaim, reason: str
+    start: Apps, claim: DraftClaim, problem: str
 ) -> None:
     supported = DraftClaim("He crosses a lot.", ("1.crosses_per_90",))
     other = DraftRationale(2, (DraftClaim("He crosses too.", ("2.passage_1",)),))
@@ -289,7 +290,7 @@ def test_a_rationale_with_an_unsupported_claim_is_rejected(
     first, second = start([LEFT_BACKS, answer]).search().json()["shortlist"]
 
     assert first["rationale"] is None
-    assert reason in first["problem"]
+    assert first["problem"] == problem
     assert second["rationale"][0]["text"] == "He crosses too."
     assert second["problem"] is None
 
@@ -308,7 +309,7 @@ def test_a_player_without_a_rationale_says_so(start: Apps) -> None:
     _, second = start([LEFT_BACKS, GOOD]).search().json()["shortlist"]
 
     assert second["rationale"] is None
-    assert second["problem"] == "No rationale was written for this player."
+    assert second["problem"] == "not_written"
 
 
 def test_the_model_gets_the_query_as_data_and_does_not_learn_who_the_players_are(
@@ -330,24 +331,23 @@ def test_the_model_gets_the_query_as_data_and_does_not_learn_who_the_players_are
 
 
 @pytest.mark.parametrize(
-    ("error", "message"),
+    ("error", "code"),
     [
-        (LanguageModelUnavailable("secret detail"), "unavailable at the moment"),
-        (InvalidAnswer("secret detail", USAGE), "unusable answer"),
+        (LanguageModelUnavailable("secret detail"), "language_model_unavailable"),
+        (InvalidAnswer("secret detail", USAGE), "unusable_answer"),
     ],
 )
-def test_a_failing_language_model_is_explained(start: Apps, error: Exception, message: str) -> None:
+def test_a_failing_language_model_is_explained(start: Apps, error: Exception, code: str) -> None:
     response = start([error]).search()
 
     assert response.status_code == 503
-    assert message in response.json()["detail"]
+    assert response.json()["detail"] == {"code": code}
     assert "secret" not in response.text
 
     response = start([LEFT_BACKS, error]).search()
 
     assert found(response) == [1, 2]
-    assert "rationales are missing" in response.json()["message"]
-    assert message in response.json()["message"]
+    assert response.json()["justification_error"] == code
     assert "secret" not in response.text
 
 
@@ -357,11 +357,11 @@ def test_a_spent_budget_is_explained(start: Apps) -> None:
 
     response = app.search()
     assert found(response) == [1, 2]
-    assert "daily budget" in response.json()["message"]
+    assert response.json()["justification_error"] == "budget_spent"
 
     response = app.search()
     assert response.status_code == 503
-    assert "daily budget" in response.json()["detail"]
+    assert response.json()["detail"] == {"code": "budget_spent"}
     assert len(app.model.requests) == 1
 
 
@@ -369,8 +369,10 @@ def test_a_query_without_a_player_is_explained(start: Apps) -> None:
     response = start([criteria(not_applied=("cheap",))]).search("Cheap")
 
     assert response.status_code == 422
-    assert "nothing to search for" in response.json()["detail"]
-    assert "cheap" in response.json()["detail"]
+    assert response.json()["detail"] == {
+        "code": "nothing_to_search_for",
+        "not_applied": ["cheap"],
+    }
 
 
 @pytest.mark.parametrize("query", ["", "   ", "x" * 501])
@@ -389,7 +391,7 @@ def test_an_address_can_only_search_ten_times_in_ten_minutes(start: Apps) -> Non
     response = app.search()
 
     assert response.status_code == 429
-    assert "Try again in 10 minutes" in response.json()["detail"]
+    assert response.json()["detail"] == {"code": "rate_limited", "minutes": 10}
     assert 590 <= int(response.headers["Retry-After"]) <= 600
     assert len(app.model.requests) == 10
 
@@ -397,7 +399,7 @@ def test_an_address_can_only_search_ten_times_in_ten_minutes(start: Apps) -> Non
 def test_search_is_available_with_a_language_model_and_reports(start: Apps) -> None:
     response = start([]).client.get("/api/search")
 
-    assert response.json() == {"available": True, "message": None, "max_query_length": 500}
+    assert response.json() == {"available": True, "reason": None, "max_query_length": 500}
 
 
 @pytest.mark.parametrize("key", [None, ""])
@@ -411,20 +413,20 @@ def test_without_a_key_the_app_is_healthy_but_cannot_search(
     assert client.get("/api/health").status_code == 200
     availability = client.get("/api/search").json()
     assert availability["available"] is False
-    assert "API key" in availability["message"]
+    assert availability["reason"] == "no_api_key"
     response = client.post("/api/search", json={"query": QUERY})
     assert response.status_code == 503
-    assert response.json()["detail"] == availability["message"]
+    assert response.json()["detail"] == {"code": "no_api_key"}
 
 
 def test_without_reports_nothing_is_paid_for(migrated_database_url: str) -> None:
     app = Apps(migrated_database_url)([LEFT_BACKS, GOOD])
 
-    assert "no synthetic reports" in app.client.get("/api/search").json()["message"]
+    assert app.client.get("/api/search").json()["reason"] == "no_reports"
     response = app.search()
 
     assert response.status_code == 503
-    assert "no synthetic reports" in response.json()["detail"]
+    assert response.json()["detail"] == {"code": "no_reports"}
     assert app.model.requests == []
 
 
@@ -476,8 +478,13 @@ def test_the_steps_end_where_the_search_ends(start: Apps) -> None:
 def test_a_failure_among_the_steps_is_explained(start: Apps) -> None:
     (failed,) = start([LanguageModelUnavailable("secret detail")]).steps()
 
-    assert "unavailable at the moment" in failed["message"]
-    assert "secret" not in failed["message"]
+    assert failed == {"type": "failed", "error": {"code": "language_model_unavailable"}}
+
+
+def test_a_query_without_a_player_is_explained_among_the_steps_too(start: Apps) -> None:
+    _, failed = start([criteria(not_applied=("cheap",))]).steps()
+
+    assert failed["error"] == {"code": "nothing_to_search_for", "not_applied": ["cheap"]}
 
 
 def test_a_search_with_steps_counts_towards_the_same_rate_limit(start: Apps) -> None:
@@ -489,4 +496,4 @@ def test_a_search_with_steps_counts_towards_the_same_rate_limit(start: Apps) -> 
     response = app.client.post("/api/search/steps", json={"query": QUERY})
 
     assert response.status_code == 429
-    assert "Try again in 10 minutes" in response.json()["detail"]
+    assert response.json()["detail"] == {"code": "rate_limited", "minutes": 10}

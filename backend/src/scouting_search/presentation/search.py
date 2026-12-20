@@ -3,7 +3,7 @@ import time
 from collections.abc import Iterator
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, StringConstraints
 
@@ -22,6 +22,7 @@ from scouting_search.application.search_players import (
     Justified,
     NothingToSearchFor,
     Ranked,
+    RationaleProblem,
     SearchResult,
     ShortlistedPlayer,
     Step,
@@ -37,12 +38,21 @@ from scouting_search.domain.shortlist import (
     StatisticEvidence,
 )
 from scouting_search.domain.statistics import Statistic
-from scouting_search.domain.synthetic_report import SYNTHETIC_LABEL
 from scouting_search.infrastructure import embedding_model
 from scouting_search.infrastructure.budget import BudgetedLanguageModel
 from scouting_search.infrastructure.claude import ClaudeLanguageModel
 from scouting_search.infrastructure.onnx_embedder import OnnxEmbedder
 from scouting_search.infrastructure.player_repository import PostgresPlayerRepository
+from scouting_search.presentation.problems import (
+    LanguageModelProblem,
+    NothingDescribed,
+    PlainProblem,
+    Problem,
+    RateLimited,
+    Source,
+    Unavailability,
+    http_error,
+)
 from scouting_search.presentation.rate_limit import RateLimiter
 from scouting_search.presentation.settings import Settings
 
@@ -60,7 +70,7 @@ class ScoutingQuery(BaseModel):
 
 class Availability(BaseModel):
     available: bool
-    message: str | None
+    reason: Unavailability | None
     """Why searching is not possible."""
     max_query_length: int = MAX_QUERY_LENGTH
 
@@ -76,7 +86,7 @@ class StatisticOut(BaseModel):
 class PassageOut(BaseModel):
     type: Literal["passage"] = "passage"
     text: str
-    label: str = SYNTHETIC_LABEL
+    source: Source = "synthetic_report"
 
 
 class ClaimOut(BaseModel):
@@ -95,16 +105,16 @@ class PlayerOut(BaseModel):
     height_cm: int | None
     minutes: int
     rationale: list[ClaimOut] | None
-    problem: str | None
+    problem: RationaleProblem | None
     """Why this player has no rationale."""
 
 
 class ResultOut(BaseModel):
     criteria: SearchCriteria
     shortlist: list[PlayerOut]
-    message: str | None
+    justification_error: LanguageModelProblem | None
     """Why nobody on the shortlist has a rationale."""
-    warning: str | None
+    warning: Literal["ranked_by_style_alone"] | None
     """Why the order is less reliable than usual."""
 
 
@@ -171,7 +181,7 @@ class FinishedOut(BaseModel):
 
 class FailedOut(BaseModel):
     type: Literal["failed"] = "failed"
-    message: str
+    error: Problem
 
 
 def search_router(
@@ -196,48 +206,42 @@ def search_router(
         language_model, settings.database_url, settings.daily_budget_eur
     )
 
-    def why_unavailable() -> str | None:
+    def why_unavailable() -> Unavailability | None:
         if embedder is None:
-            return "Search is unavailable, because no API key for the language model is configured."
+            return Unavailability.NO_API_KEY
         if not repository.has_searchable_reports(embedder.name):
-            return "Search is unavailable, because no synthetic reports have been loaded yet."
+            return Unavailability.NO_REPORTS
         return None
 
     def limit_rate(request: Request) -> None:
         # Behind the proxy, this is the address that the proxy saw. See compose.yaml.
         address = request.client.host if request.client else "unknown"
         if seconds := limiter.seconds_to_wait(address):
-            minutes = (seconds + 59) // 60
-            raise HTTPException(
+            raise http_error(
                 status.HTTP_429_TOO_MANY_REQUESTS,
-                "Too many searches from your address. Try again in "
-                f"{minutes} {'minute' if minutes == 1 else 'minutes'}.",
+                RateLimited(minutes=(seconds + 59) // 60),
                 headers={"Retry-After": str(seconds)},
             )
 
     @router.get("/search")
     def availability() -> Availability:
-        message = why_unavailable()
-        return Availability(available=message is None, message=message)
+        reason = why_unavailable()
+        return Availability(available=reason is None, reason=reason)
 
     def require_available() -> None:
         if reason := why_unavailable():
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, reason)
+            raise http_error(status.HTTP_503_SERVICE_UNAVAILABLE, PlainProblem(code=reason))
 
     @router.post("/search", dependencies=[Depends(limit_rate), Depends(require_available)])
     def search(body: ScoutingQuery) -> ResultOut:
-        """Errors have a detail that can be shown to the scout."""
+        """The detail of an error is a Problem, except for an invalid request."""
         assert budgeted and embedder
         try:
             result = search_players(body.query, budgeted, embedder, repository)
         except NothingToSearchFor as error:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, _explain_failure(error)
-            ) from error
+            raise http_error(status.HTTP_422_UNPROCESSABLE_CONTENT, _problem(error)) from error
         except (LanguageModelUnavailable, InvalidAnswer) as error:
-            raise HTTPException(
-                status.HTTP_503_SERVICE_UNAVAILABLE, _explain_failure(error)
-            ) from error
+            raise http_error(status.HTTP_503_SERVICE_UNAVAILABLE, _problem(error)) from error
         return _result(result)
 
     @router.post("/search/steps", dependencies=[Depends(limit_rate), Depends(require_available)])
@@ -259,7 +263,7 @@ def _lines(steps: Iterator[Step | SearchResult]) -> Iterator[str]:
             yield _step(step, round(now - started, 2)).model_dump_json() + "\n"
             started = now
     except (NothingToSearchFor, LanguageModelUnavailable, InvalidAnswer) as error:
-        yield FailedOut(message=_explain_failure(error)).model_dump_json() + "\n"
+        yield FailedOut(error=_problem(error)).model_dump_json() + "\n"
 
 
 def _step(step: Step | SearchResult, seconds: float) -> BaseModel:
@@ -302,52 +306,32 @@ def _usage(model: str, usage: Usage) -> UsageOut:
 
 
 def _result(result: SearchResult) -> ResultOut:
-    message = None
-    if result.justification_error:
-        message = f"The rationales are missing. {_explain(result.justification_error)}"
-    warning = None
-    if result.shortlist and result.criteria.style_ranks_alone:
-        warning = (
-            "This order is less reliable. No statistic shows directly what the query asks for, so "
-            "the players are only ranked by how similar their synthetic reports are to the "
-            "playing style."
-        )
+    error = result.justification_error
+    style_ranks_alone = result.shortlist and result.criteria.style_ranks_alone
     return ResultOut(
         criteria=result.criteria,
         shortlist=[_player(player) for player in result.shortlist],
-        message=message,
-        warning=warning,
+        justification_error=error and _log_and_classify(error),
+        warning="ranked_by_style_alone" if style_ranks_alone else None,
     )
 
 
-def _explain_failure(error: NothingToSearchFor | LanguageModelUnavailable | InvalidAnswer) -> str:
+def _problem(error: NothingToSearchFor | LanguageModelUnavailable | InvalidAnswer) -> Problem:
     if isinstance(error, NothingToSearchFor):
-        return _nothing_to_search_for(error.criteria)
-    return f"Search failed. {_explain(error)}"
+        return NothingDescribed(not_applied=list(error.criteria.not_applied))
+    return PlainProblem(code=_log_and_classify(error))
 
 
-def _nothing_to_search_for(criteria: SearchCriteria) -> str:
-    message = (
-        "The query contains nothing to search for. Describe a player by position, age, "
-        "competition, minutes, preferred foot, height or playing style."
-    )
-    if criteria.not_applied:
-        message += f" Not available: {'; '.join(criteria.not_applied)}."
-    return message
-
-
-def _explain(error: LanguageModelUnavailable | InvalidAnswer) -> str:
-    """For the scout. The details are only logged."""
+def _log_and_classify(error: LanguageModelUnavailable | InvalidAnswer) -> LanguageModelProblem:
+    """The details are only logged."""
     logger.warning("The language model did not help: %s", error)
     match error:
         case BudgetSpent():
-            return (
-                "The daily budget for the language model is spent. It is renewed at midnight UTC."
-            )
+            return LanguageModelProblem.BUDGET_SPENT
         case InvalidAnswer():
-            return "The language model gave an unusable answer. Trying again may help."
+            return LanguageModelProblem.UNUSABLE_ANSWER
         case _:
-            return "The language model is unavailable at the moment. Try again later."
+            return LanguageModelProblem.UNAVAILABLE
 
 
 def _player(shortlisted: ShortlistedPlayer) -> PlayerOut:

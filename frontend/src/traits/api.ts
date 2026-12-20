@@ -1,4 +1,4 @@
-import type { Position } from "../search/api";
+import type { Position, Source } from "../search/api";
 
 /** Player and competition identify a profile. Names are not unique, so show the clubs too. */
 export interface PlayerSummary {
@@ -19,7 +19,8 @@ export interface Trait {
 
 export interface TraitsOfPlayer {
   player: PlayerSummary;
-  source: string;
+  /** Of all passages. */
+  source: Source;
   traits: Trait[];
 }
 

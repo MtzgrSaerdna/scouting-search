@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { positionLabel } from "../search/labels";
+import { sourceLabel } from "../search/messages";
 import {
   fetchPlayersWithTraits,
   fetchTraits,
@@ -113,7 +114,7 @@ function TraitList({
           <h4>{readable(trait.name)}</h4>
           <figure>
             <blockquote>{trait.passage}</blockquote>
-            <figcaption>{found.source}</figcaption>
+            <figcaption>{sourceLabel(found.source)}</figcaption>
           </figure>
           {trait.shared_by.length === 0 ? (
             <p>No other player shares this trait.</p>

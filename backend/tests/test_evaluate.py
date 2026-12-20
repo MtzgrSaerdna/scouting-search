@@ -158,7 +158,7 @@ def test_with_a_spending_cap_it_reports_every_measure_by_language(evaluation: Ev
     assert row(output, "Recall@10") == ["100%", "0%", "-100"]
     assert row(output, "Rationales accepted") == ["2/2", "0/1", "-100"]
     assert "German crossing-left-back: positions wrong" in output
-    assert "states a number" in output
+    assert "1 x unsupported_number" in output
     assert "Spent $0.04" in output
 
 
@@ -222,6 +222,7 @@ def test_unusable_rationales_count_as_not_accepted(evaluation: Evaluation) -> No
     output, _ = evaluation.run([UNDERSTOOD, unusable, UNDERSTOOD, GOOD], max_cost="1")
 
     assert row(output, "Rationales accepted") == ["0/2", "2/2", "+100"]
+    assert "2 x Too long" in output
 
 
 def test_an_empty_shortlist_that_is_expected_counts_separately(evaluation: Evaluation) -> None:
