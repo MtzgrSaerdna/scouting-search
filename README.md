@@ -262,8 +262,10 @@ The language gap is German minus English. Of the players that either language fi
 the previous ranking, mean recall was 71% in English and 74% in German, and both languages found 75%. No
 query has a lower recall than before in either language.
 
-Evidence validity covers references and numbers only. No person has judged yet whether the evidence
-supports the words of the claims.
+Evidence validity covers references and numbers only. Whether the evidence supports the words was judged
+by the maintainer for 40 claims, 20 per language. All 40 count as supported: 35 in the first pass, and 5
+after the verdicts were checked against the rules of the sample. The sample is small, has a single judge,
+and was drawn before the ranking changed. The instructions for writing rationales have not changed since.
 
 **Ranking alone.** This uses the criteria of the evaluation set instead of those that Claude extracts, to
 compare the ranking with simpler ones.
