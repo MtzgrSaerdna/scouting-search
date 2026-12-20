@@ -55,7 +55,7 @@ server](#loading-data). The [evaluation](#evaluation) also runs there.
    [wishes](GLOSSARY.md), each with at most two statistics that show it directly.
 3. The embedding model, which runs in the backend, turns the style description into a vector.
 4. Postgres applies the filters and computes how similar each remaining report is to that vector. The
-   backend ranks at most ten players by the statistics: half of the score is the weakest wish, and half
+   backend ranks at most ten players by the statistics: half of the [fit](GLOSSARY.md) is the weakest wish, and half
    the mean of all wishes. The similarity only breaks ties, or ranks alone if no statistic covers any
    wish. The app then says that the result is less reliable.
 5. Claude writes the rationales from the statistics and report passages of these players. The backend

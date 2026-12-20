@@ -139,10 +139,8 @@ export const de: Texts = {
 
   app: {
     language: "Sprache",
-    checking: "Das Backend wird geprüft…",
     unreachable: "Backend nicht erreichbar",
     databaseUnavailable: "Datenbank nicht verfügbar",
-    healthy: (version) => `Backend erreichbar (Version ${version})`,
     exploreTraits: "Stärken und Schwächen erkunden",
     dataFrom: "Historische Daten der Saison 2017/18, zusammengefasst aus dem",
     dataBy: "von Luca Pappalardo und Emanuele Massucco, mit Daten von Wyscout, lizenziert unter",
@@ -150,7 +148,14 @@ export const de: Texts = {
 
   search: {
     label: "Welchen Spieler suchst du?",
-    example: "Linksverteidiger unter 23, der viel flankt und sicher im Spielaufbau ist",
+    examples: "Beispiele",
+    exampleQueries: [
+      "Linksverteidiger unter 23, der viel flankt und sicher im Spielaufbau ist",
+      "Innenverteidiger, mindestens 1,88 m groß, der in der Luft dominiert",
+      "Torwart, der mitspielt und zuverlässige Pässe spielt",
+    ],
+    about:
+      "Enthält die Saison 2017/18 der Bundesliga, Premier League, La Liga, Serie A und Ligue 1, mit Statistiken aus dem offenen Datensatz von Wyscout. Die Scouting-Berichte sind synthetisch: aus diesen Statistiken erzeugt, nicht von Scouts geschrieben.",
     hint: "Auf Deutsch oder Englisch. Die Anfrage wird an Claude gesendet, ein Sprachmodell von Anthropic.",
     missing: "Bitte beschreibe zuerst einen Spieler.",
     submit: "Suchen",
@@ -217,7 +222,8 @@ export const de: Texts = {
       `Berichte werden nach ihrer Bedeutung verglichen: ${name} macht aus Texten Vektoren, und pgvector berechnet, wie nah sie sich sind. Der Graph der Stärken und Schwächen wird nicht verwendet.`,
     points: "Punkte der einzelnen Spieler",
     player: "Spieler",
-    total: "Gesamt",
+    summary: (searchable, matching, shown) =>
+      `${format.number(searchable)} Spieler mit Bericht · ${format.number(matching)} passend · ${format.number(shown)} auf der Shortlist`,
     style: "Spielweise",
     pointsHint:
       "Von 0 bis 100, und mehr passt immer besser. Eine Statistik zählt mit ihrem Perzentil, umgekehrt, wenn ein niedriger Wert gewünscht ist, und mit 0 bei zu wenigen Versuchen. Ein Wunsch mit zwei Statistiken zählt mit ihrem Mittelwert, und sie folgen in Klammern. Spielweise: der Anteil der anderen passenden Spieler, deren Bericht weniger ähnlich ist.",
@@ -230,6 +236,23 @@ export const de: Texts = {
     age: (years) => `${years} Jahre`,
     foot: (foot) => `bevorzugter Fuß: ${foot}`,
     minutes: (minutes) => `${format.number(minutes)} Minuten`,
+    players: "Spieler, die beste Übereinstimmung zuerst",
+    fit: "Passung zur Anfrage",
+    fitOf: (points) => `Passung zur Anfrage: ${points} von 100`,
+    fitHint:
+      "Passung zur Anfrage von 0 bis 100: wie gut ein Spieler die Wünsche erfüllt, nicht wie gut er ist.",
+    wishes: "Wünsche",
+    weakest: "schwächster Wunsch",
+    weakestOf: (all) =>
+      `Die Liste zeigt je Spieler die drei schwächsten von ${all} Wünschen, die Details zeigen alle.`,
+    pointsHint:
+      "Punkte von 0 bis 100 vergleichen einen Spieler mit anderen auf seiner Position, und mehr passt immer besser zum Wunsch. 0 kann auch bedeuten, dass es zu wenige Versuche gab.",
+    rationale: "Begründung",
+    detailsOf: (player) => `Details zu ${player}`,
+    rationalePending: "Die Begründung wird geschrieben und geprüft.",
+    noRationale: "Ohne Begründung",
+    orderUnaffected: "Reihenfolge und Punkte hängen nicht davon ab.",
+    statisticsOnly: "Diese Begründung stützt sich nur auf Statistiken und zitiert keinen Bericht.",
     traitsOf: (player) => `Stärken und Schwächen von ${player}`,
     evidence: "Belege",
     comparison: (percentile, position) =>

@@ -1,6 +1,7 @@
 import type { Texts } from "../i18n/en";
 import { textOf } from "../i18n/textOf";
 import type { Criteria, FilterName, Foot, Position, Statistic, Wish } from "./api";
+import type { Ranked } from "./ranking";
 
 export function positionLabel(position: Position, t: Texts): string {
   return textOf(t.positions, position, t.unknown.position);
@@ -16,11 +17,26 @@ export function statisticLabel(statistic: Statistic, t: Texts): string {
 
 /** Such as "high pass accuracy, low fouls per 90 minutes". */
 export function statisticsLabel(wish: Wish, t: Texts): string {
-  return wish.statistics
-    .map(({ statistic, preferred }) =>
-      t.criteria.preference(statisticLabel(statistic, t), preferred),
-    )
-    .join(", ");
+  return wish.statistics.map((preference) => preferenceLabel(preference, t)).join(", ");
+}
+
+/** Such as "high pass accuracy". */
+export function preferenceLabel(
+  { statistic, preferred }: Wish["statistics"][number],
+  t: Texts,
+): string {
+  return t.criteria.preference(statisticLabel(statistic, t), preferred);
+}
+
+/** What the order of the players depends on. */
+export function orderLabel(ranked: Ranked, coveredWishes: number, t: Texts): string {
+  const usesStyle = ranked.embedder !== null;
+  if (coveredWishes === 0) return usesStyle ? t.steps.onlyStyle : t.steps.noStyle;
+  const weights =
+    coveredWishes === 1
+      ? t.steps.onlyStatistics
+      : t.steps.weights(100 * ranked.weakest_wish_weight, 100 * ranked.mean_weight);
+  return usesStyle ? `${weights} ${t.steps.styleBreaksTies}` : weights;
 }
 
 /** Such as "after preferred foot". */

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import {
   fetchAvailability,
   search,
@@ -9,13 +9,14 @@ import {
   type SearchStep,
 } from "./api";
 import { useTexts } from "../i18n/context";
+import { Notice } from "../ui/Notice";
 import { CriteriaView } from "./CriteriaView";
 import { failureMessage, unavailableMessage } from "./messages";
 import { detectQueryLanguage } from "./queryLanguage";
+import { QueryForm } from "./QueryForm";
 import { QueryText } from "./QueryText";
 import { SearchSteps } from "./SearchSteps";
 import { Shortlist } from "./Shortlist";
-import "./search.css";
 
 type State =
   | { step: "idle" }
@@ -26,10 +27,10 @@ type State =
 export function Search() {
   const t = useTexts();
   const [availability, setAvailability] = useState<Availability>();
-  const [query, setQuery] = useState("");
   /** The query of the search that is shown, which may have been edited since. */
   const [searched, setSearched] = useState("");
   const [state, setState] = useState<State>({ step: "idle" });
+  const [searchNumber, setSearchNumber] = useState(0);
   const [steps, setSteps] = useState<SearchStep[]>([]);
 
   useEffect(() => {
@@ -44,6 +45,9 @@ export function Search() {
   const searching = state.step === "searching";
 
   const interpreted = steps.find((step) => step.type === "interpreted");
+  const ranked = steps.find((step) => step.type === "ranked");
+  const result = state.step === "done" ? state.result : undefined;
+  const criteria = result?.criteria ?? interpreted?.criteria;
   const notAvailable =
     state.step === "failed" && state.problem?.code === "nothing_to_search_for"
       ? state.problem.not_applied
@@ -52,14 +56,13 @@ export function Search() {
     searched,
     ...(interpreted?.criteria.wishes.map(({ wish }) => wish) ?? []),
     ...(interpreted?.criteria.not_applied ?? notAvailable),
-    ...(state.step === "done" ? rationaleTexts(state.result) : []),
+    ...(result ? rationaleTexts(result) : []),
   ]);
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (searching || !query.trim()) return;
+  function start(query: string) {
     setState({ step: "searching" });
     setSteps([]);
+    setSearchNumber((before) => before + 1);
     setSearched(query);
     search(query, (step) => setSteps((finished) => [...finished, step])).then(
       (result) => setState({ step: "done", result }),
@@ -68,40 +71,20 @@ export function Search() {
   }
 
   return (
-    <div className="search">
-      <form onSubmit={submit}>
-        <label htmlFor="query">{t.search.label}</label>
-        <textarea
-          id="query"
-          rows={3}
-          required
-          maxLength={availability?.max_query_length}
-          placeholder={t.search.example}
-          aria-describedby="query-hint"
-          disabled={unavailable}
-          value={query}
-          onChange={(event) => {
-            event.target.setCustomValidity("");
-            setQuery(event.target.value);
-          }}
-          // The browser would say it in its own language.
-          onInvalid={(event) => event.currentTarget.setCustomValidity(t.search.missing)}
-        />
-        <p id="query-hint" className="hint">
-          {t.search.hint}
-        </p>
-        <button type="submit" disabled={unavailable || searching}>
-          {t.search.submit}
-        </button>
-      </form>
-      {unavailable && (
-        <p role="alert" className="notice">
-          {unavailableMessage(availability.reason, t)}
-        </p>
-      )}
-      <p role="status">{searching && t.search.searching}</p>
+    <div className="grid grid-cols-1 gap-6">
+      {unavailable && <Notice role="alert">{unavailableMessage(availability.reason, t)}</Notice>}
+      <QueryForm
+        maxLength={availability?.max_query_length}
+        unavailable={unavailable}
+        searching={searching}
+        showStart={state.step === "idle"}
+        onSearch={start}
+      />
+      <p role="status" className="text-muted empty:hidden">
+        {searching && t.search.searching}
+      </p>
       {state.step === "failed" && (
-        <p role="alert" className="notice">
+        <Notice role="alert">
           {failureMessage(state.problem, t)}
           {notAvailable.length > 0 && (
             <>
@@ -110,15 +93,29 @@ export function Search() {
               <QueryText language={queryLanguage}>{notAvailable.join("; ")}</QueryText>.
             </>
           )}
-        </p>
-      )}
-      {(searching || steps.length > 0) && (
-        <SearchSteps steps={steps} running={searching} queryLanguage={queryLanguage} />
+        </Notice>
       )}
       {interpreted && (
         <CriteriaView criteria={interpreted.criteria} queryLanguage={queryLanguage} />
       )}
-      {state.step === "done" && <Shortlist result={state.result} queryLanguage={queryLanguage} />}
+      {(searching || steps.length > 0) && (
+        <SearchSteps
+          key={searchNumber}
+          steps={steps}
+          running={searching}
+          collapsed={ranked !== undefined || result !== undefined}
+          queryLanguage={queryLanguage}
+        />
+      )}
+      {criteria && (ranked || result) && (
+        <Shortlist
+          criteria={criteria}
+          ranked={ranked}
+          result={result}
+          running={searching}
+          queryLanguage={queryLanguage}
+        />
+      )}
     </div>
   );
 }

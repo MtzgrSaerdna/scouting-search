@@ -52,6 +52,10 @@ _Avoid_: Requirement, preference, criterion
 The ranked Players returned for a Scouting Query, each with a Rationale.
 _Avoid_: Results, hits
 
+**Fit**:
+How well a Player meets the Wishes of one Scouting Query, from 0 to 100. It says nothing about how good the Player is.
+_Avoid_: Score, rating, grade
+
 **Rationale**:
 The explanation of why a Player is on the Shortlist, with every claim backed by Evidence.
 _Avoid_: Summary, explanation

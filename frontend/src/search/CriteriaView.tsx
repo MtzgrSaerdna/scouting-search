@@ -1,8 +1,13 @@
 import { useTexts } from "../i18n/context";
 import type { Language } from "../i18n/language";
+import { Notice } from "../ui/Notice";
 import type { Criteria } from "./api";
 import { activeFilters, statisticsLabel } from "./labels";
 import { QueryText } from "./QueryText";
+
+const CHIP = "flex self-start flex-wrap gap-x-2 rounded-card bg-raised px-3 py-1.5";
+const BLOCK = "grow basis-72 rounded-card bg-panel px-4 py-3";
+const TERM = "text-muted";
 
 interface Props {
   criteria: Criteria;
@@ -17,30 +22,36 @@ export function CriteriaView({ criteria, queryLanguage }: Props) {
     (position) => position === "midfielder" || position === "forward",
   );
   return (
-    <section aria-labelledby="criteria">
-      <h2 id="criteria">{t.criteria.title}</h2>
-      <dl>
+    <section aria-labelledby="criteria" className="grid gap-3">
+      <h2 id="criteria" className="text-sm text-muted">
+        {t.criteria.title}
+      </h2>
+      <dl className="flex flex-wrap gap-2 text-sm">
         {filters.map(({ name, label, value }) => (
-          <div key={name}>
-            <dt>{label}</dt>
+          <div key={name} className={CHIP}>
+            <dt className={TERM}>{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
         {filters.length === 0 && (
-          <div>
-            <dt>{t.criteria.filters}</dt>
+          <div className={CHIP}>
+            <dt className={TERM}>{t.criteria.filters}</dt>
             <dd>{t.criteria.noFilters}</dd>
           </div>
         )}
         {criteria.wishes.length > 0 && (
-          <div>
-            <dt>{t.criteria.wishes}</dt>
+          <div className={BLOCK}>
+            <dt className={TERM}>{t.criteria.wishes}</dt>
             <dd>
-              <ul>
+              <ul className="grid gap-1">
                 {criteria.wishes.map((wish, index) => (
                   <li key={index}>
-                    <QueryText language={queryLanguage}>{wish.wish}</QueryText>:{" "}
-                    {statisticsLabel(wish, t) || t.criteria.noStatistic}
+                    <strong className="font-semibold">
+                      <QueryText language={queryLanguage}>{wish.wish}</QueryText>:
+                    </strong>{" "}
+                    <span className="text-muted">
+                      {statisticsLabel(wish, t) || t.criteria.noStatistic}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -48,28 +59,28 @@ export function CriteriaView({ criteria, queryLanguage }: Props) {
           </div>
         )}
         {criteria.style && (
-          <div>
-            <dt>{t.criteria.style}</dt>
+          <div className={BLOCK}>
+            <dt className={TERM}>{t.criteria.style}</dt>
             <dd>
               <span lang="en">{criteria.style}</span>
-              {t.englishOriginal && <p className="hint">{t.englishOriginal}</p>}
+              {t.englishOriginal && <p className="text-sm text-muted">{t.englishOriginal}</p>}
             </dd>
           </div>
         )}
       </dl>
       {criteria.not_applied.length > 0 && (
-        <div className="notice">
+        <Notice>
           <p>{t.criteria.notApplied}</p>
-          <ul>
+          <ul className="list-disc pl-5 text-sm">
             {criteria.not_applied.map((wish, index) => (
               <li key={index}>
                 <QueryText language={queryLanguage}>{wish}</QueryText>
               </li>
             ))}
           </ul>
-        </div>
+        </Notice>
       )}
-      {isCoarse && <p className="hint">{t.criteria.coarse}</p>}
+      {isCoarse && <p className="text-sm text-muted">{t.criteria.coarse}</p>}
     </section>
   );
 }

@@ -6,9 +6,11 @@ import { sourceLabel } from "./messages";
 export function Passage({ text, source }: { text: string; source: Source }) {
   const t = useTexts();
   return (
-    <figure>
-      <blockquote lang="en">{text}</blockquote>
-      <figcaption>
+    <figure className="rounded-card bg-raised px-4 py-3">
+      <blockquote lang="en" className="text-base">
+        {text}
+      </blockquote>
+      <figcaption className="mt-1 text-sm text-muted">
         {[sourceLabel(source, t), t.englishOriginal].filter(Boolean).join(" ")}
       </figcaption>
     </figure>

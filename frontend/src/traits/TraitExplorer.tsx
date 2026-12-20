@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTexts } from "../i18n/context";
 import type { Texts } from "../i18n/en";
 import { textOf } from "../i18n/textOf";
+import { Notice } from "../ui/Notice";
 import { positionLabel } from "../search/labels";
 import { Passage } from "../search/Passage";
 import {
@@ -13,14 +14,13 @@ import {
   type TraitsOfPlayer,
 } from "./api";
 import { allTraitsHref, searchHref, traitsHref, type TraitRoute } from "./route";
-import "./traits.css";
 
 /** Explores the graph of players and traits: from a player to the traits, and on to others. */
 export function TraitExplorer({ route }: { route: TraitRoute }) {
   const t = useTexts();
   const { player } = route;
   return (
-    <section className="traits">
+    <section className="grid max-w-[48rem] gap-5">
       <p>
         <a href={searchHref}>{t.explorer.back}</a>
       </p>
@@ -50,15 +50,20 @@ function PlayerList() {
   const wanted = searchable(filter.trim());
   return (
     <>
-      <h2>{t.explorer.title}</h2>
+      <h2 className="display text-3xl">{t.explorer.title}</h2>
       {players === undefined && <p role="status">{t.explorer.loadingPlayers}</p>}
-      {players === "failed" && <p role="alert">{t.explorer.playersFailed}</p>}
+      {players === "failed" && <Notice role="alert">{t.explorer.playersFailed}</Notice>}
       {Array.isArray(players) && players.length === 0 && <p>{t.explorer.nothingExtracted}</p>}
       {Array.isArray(players) && players.length > 0 && (
         <>
-          <label>
+          <label className="grid gap-1 text-muted">
             {t.explorer.filter}{" "}
-            <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <input
+              className="min-h-12 w-full rounded-control border border-edge bg-panel px-3 text-ink"
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
           </label>
           <PlayerLinks
             players={players
@@ -86,12 +91,12 @@ function PlayerTraits({ id, competition }: { id: string; competition: string }) 
         <a href={allTraitsHref}>{t.explorer.all}</a>
       </p>
       {found === undefined && <p role="status">{t.explorer.loadingTraits}</p>}
-      {found === "failed" && <p role="alert">{t.explorer.traitsFailed}</p>}
+      {found === "failed" && <Notice role="alert">{t.explorer.traitsFailed}</Notice>}
       {found === null && <p>{t.explorer.noneKnown}</p>}
       {found && found !== "failed" && (
         <>
-          <h2>{found.player.name}</h2>
-          <p>{details(found.player, t)}</p>
+          <h2 className="display text-3xl">{found.player.name}</h2>
+          <p className="text-muted">{details(found.player, t)}</p>
           <TraitList title={t.explorer.strengths} kind="strength" found={found} />
           <TraitList title={t.explorer.weaknesses} kind="weakness" found={found} />
         </>
@@ -112,18 +117,24 @@ function TraitList({
   const t = useTexts();
   const traits = found.traits.filter((trait) => trait.kind === kind);
   return (
-    <section aria-label={title}>
-      <h3>{title}</h3>
+    <section aria-label={title} className="grid gap-4">
+      <h3 className="display text-xl">{title}</h3>
       {traits.length === 0 && <p>{t.explorer.noneFound}</p>}
       {traits.map((trait) => (
-        <article key={trait.name} aria-label={traitLabel(trait.name, t)}>
-          <h4>{traitLabel(trait.name, t)}</h4>
+        <article
+          key={trait.name}
+          aria-label={traitLabel(trait.name, t)}
+          className="grid gap-3 rounded-card bg-panel p-4"
+        >
+          <h4 className="font-semibold">{traitLabel(trait.name, t)}</h4>
           <Passage text={trait.passage} source={found.source} />
           {trait.shared_by.length === 0 ? (
-            <p>{t.explorer.notShared}</p>
+            <p className="text-sm text-muted">{t.explorer.notShared}</p>
           ) : (
             <details>
-              <summary>{t.explorer.sharedBy(trait.shared_by.length)}</summary>
+              <summary className="py-1 text-sm text-muted hover:text-ink">
+                {t.explorer.sharedBy(trait.shared_by.length)}
+              </summary>
               <PlayerLinks players={trait.shared_by} />
             </details>
           )}
@@ -137,10 +148,13 @@ function PlayerLinks({ players }: { players: PlayerSummary[] }) {
   const t = useTexts();
   if (players.length === 0) return <p>{t.explorer.noMatch}</p>;
   return (
-    <ul>
+    <ul className="divide-y divide-line">
       {players.map((player) => (
-        <li key={`${player.player_id}/${player.competition}`}>
-          <a href={traitsHref(player)}>{player.name}</a> ({details(player, t)})
+        <li key={`${player.player_id}/${player.competition}`} className="py-2 text-muted">
+          <a className="text-ink" href={traitsHref(player)}>
+            {player.name}
+          </a>{" "}
+          ({details(player, t)})
         </li>
       ))}
     </ul>
