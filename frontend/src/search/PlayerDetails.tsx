@@ -9,7 +9,7 @@ import type { Claim, Evidence, Player } from "./api";
 import { footLabel, positionLabel, preferenceLabel, statisticLabel } from "./labels";
 import { rationaleProblemMessage } from "./messages";
 import { Passage } from "./Passage";
-import { Pitch } from "./Pitch";
+import { PlayerHeader } from "./PlayerHeader";
 import { PointsLine } from "./PointsLine";
 import { QueryText } from "./QueryText";
 import type { Entry, WishPoints } from "./ranking";
@@ -28,17 +28,18 @@ export function PlayerDetails({ entry, pending, queryLanguage }: Props) {
   const { name, competition, profile, wishes, fit } = entry;
   return (
     <article aria-labelledby={title} className="rounded-card bg-panel">
-      <div className="flex flex-wrap items-center justify-between gap-5 rounded-t-card bg-raised p-5 sm:flex-nowrap sm:p-7">
-        <div className="grid gap-1">
+      <PlayerHeader
+        heading={
           <h3 id={title} className="display text-3xl sm:text-4xl">
             {name}
           </h3>
-          <p>{profile ? `${t.format.and(profile.clubs)}, ${competition}` : competition}</p>
-          {profile && <p className="text-sm text-muted">{factsOf(profile, t).join(" · ")}</p>}
-          {fit !== null && <p className="mt-2 text-sm">{t.shortlist.fitOf(fit)}</p>}
-        </div>
-        {profile && <Pitch position={profile.position} />}
-      </div>
+        }
+        competition={competition}
+        profile={profile}
+      >
+        {profile && <p className="text-sm text-muted">{factsOf(profile, t).join(" · ")}</p>}
+        {fit !== null && <p className="mt-2 text-sm">{t.shortlist.fitOf(fit)}</p>}
+      </PlayerHeader>
       <div className="grid gap-8 p-5 sm:p-7">
         {wishes.length > 0 && <Wishes wishes={wishes} queryLanguage={queryLanguage} />}
         {pending && <p className="text-muted">{t.shortlist.rationalePending}</p>}

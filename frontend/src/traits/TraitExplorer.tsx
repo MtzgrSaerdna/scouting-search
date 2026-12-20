@@ -5,6 +5,7 @@ import { textOf } from "../i18n/textOf";
 import { Notice } from "../ui/Notice";
 import { positionLabel } from "../search/labels";
 import { Passage } from "../search/Passage";
+import { PlayerHeader } from "../search/PlayerHeader";
 import {
   fetchPlayersWithTraits,
   fetchTraits,
@@ -13,16 +14,27 @@ import {
   type TraitName,
   type TraitsOfPlayer,
 } from "./api";
+import { KindMark } from "./KindMark";
 import { allTraitsHref, searchHref, traitsHref, type TraitRoute } from "./route";
+
+/** Easy to hit on a phone. */
+const LINK = "inline-block py-2";
 
 /** Explores the graph of players and traits: from a player to the traits, and on to others. */
 export function TraitExplorer({ route }: { route: TraitRoute }) {
   const t = useTexts();
   const { player } = route;
   return (
-    <section className="grid max-w-[48rem] gap-5">
-      <p>
-        <a href={searchHref}>{t.explorer.back}</a>
+    <section className="grid grid-cols-1 gap-5">
+      <p className="flex flex-wrap gap-x-6">
+        <a className={LINK} href={searchHref}>
+          {t.explorer.back}
+        </a>
+        {player && (
+          <a className={LINK} href={allTraitsHref}>
+            {t.explorer.all}
+          </a>
+        )}
       </p>
       {player ? (
         <PlayerTraits
@@ -49,8 +61,8 @@ function PlayerList() {
 
   const wanted = searchable(filter.trim());
   return (
-    <>
-      <h2 className="display text-3xl">{t.explorer.title}</h2>
+    <div className="grid max-w-[48rem] grid-cols-1 gap-5">
+      <h2 className="display text-2xl sm:text-3xl">{t.explorer.title}</h2>
       {players === undefined && <p role="status">{t.explorer.loadingPlayers}</p>}
       {players === "failed" && <Notice role="alert">{t.explorer.playersFailed}</Notice>}
       {Array.isArray(players) && players.length === 0 && <p>{t.explorer.nothingExtracted}</p>}
@@ -67,12 +79,12 @@ function PlayerList() {
           </label>
           <PlayerLinks
             players={players
-              .filter((player) => searchable(describe(player, t)).includes(wanted))
+              .filter((player) => searchable(filterText(player, t)).includes(wanted))
               .sort((a, b) => a.name.localeCompare(b.name, t.language))}
           />
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -87,19 +99,23 @@ function PlayerTraits({ id, competition }: { id: string; competition: string }) 
 
   return (
     <>
-      <p>
-        <a href={allTraitsHref}>{t.explorer.all}</a>
-      </p>
       {found === undefined && <p role="status">{t.explorer.loadingTraits}</p>}
       {found === "failed" && <Notice role="alert">{t.explorer.traitsFailed}</Notice>}
       {found === null && <p>{t.explorer.noneKnown}</p>}
       {found && found !== "failed" && (
-        <>
-          <h2 className="display text-3xl">{found.player.name}</h2>
-          <p className="text-muted">{details(found.player, t)}</p>
-          <TraitList title={t.explorer.strengths} kind="strength" found={found} />
-          <TraitList title={t.explorer.weaknesses} kind="weakness" found={found} />
-        </>
+        <div className="rounded-card bg-panel">
+          <PlayerHeader
+            heading={<h2 className="display text-3xl sm:text-4xl">{found.player.name}</h2>}
+            competition={found.player.competition}
+            profile={found.player}
+          >
+            <p className="text-sm text-muted">{positionLabel(found.player.position, t)}</p>
+          </PlayerHeader>
+          <div className="grid grid-cols-1 items-start gap-8 p-5 sm:p-7 wide:grid-cols-2">
+            <TraitList title={t.explorer.strengths} kind="strength" found={found} />
+            <TraitList title={t.explorer.weaknesses} kind="weakness" found={found} />
+          </div>
+        </div>
       )}
     </>
   );
@@ -117,22 +133,25 @@ function TraitList({
   const t = useTexts();
   const traits = found.traits.filter((trait) => trait.kind === kind);
   return (
-    <section aria-label={title} className="grid gap-4">
-      <h3 className="display text-xl">{title}</h3>
+    <section aria-label={title} className="grid grid-cols-1 gap-4">
+      <h3 className="display text-lg">{title}</h3>
       {traits.length === 0 && <p>{t.explorer.noneFound}</p>}
       {traits.map((trait) => (
         <article
           key={trait.name}
           aria-label={traitLabel(trait.name, t)}
-          className="grid gap-3 rounded-card bg-panel p-4"
+          className="grid grid-cols-1 gap-3 border-t border-line pt-4"
         >
-          <h4 className="font-semibold">{traitLabel(trait.name, t)}</h4>
+          <h4 className="flex gap-2 text-lg font-semibold">
+            <KindMark kind={kind} />
+            {traitLabel(trait.name, t)}
+          </h4>
           <Passage text={trait.passage} source={found.source} />
           {trait.shared_by.length === 0 ? (
             <p className="text-sm text-muted">{t.explorer.notShared}</p>
           ) : (
             <details>
-              <summary className="py-1 text-sm text-muted hover:text-ink">
+              <summary className="py-2 text-sm text-muted hover:text-ink">
                 {t.explorer.sharedBy(trait.shared_by.length)}
               </summary>
               <PlayerLinks players={trait.shared_by} />
@@ -148,13 +167,17 @@ function PlayerLinks({ players }: { players: PlayerSummary[] }) {
   const t = useTexts();
   if (players.length === 0) return <p>{t.explorer.noMatch}</p>;
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-line border-y border-line">
       {players.map((player) => (
-        <li key={`${player.player_id}/${player.competition}`} className="py-2 text-muted">
-          <a className="text-ink" href={traitsHref(player)}>
+        <li
+          key={`${player.player_id}/${player.competition}`}
+          className="relative px-3 py-3 hover:bg-raised"
+        >
+          {/* The link covers the whole row, but is only called like the player. */}
+          <a className="font-semibold after:absolute after:inset-0" href={traitsHref(player)}>
             {player.name}
           </a>{" "}
-          ({details(player, t)})
+          <span className="block text-sm text-muted">{details(player, t)}</span>
         </li>
       ))}
     </ul>
@@ -176,12 +199,16 @@ function load<T, F>(
   return () => controller.abort();
 }
 
-function describe(player: PlayerSummary, t: Texts): string {
-  return `${player.name} ${details(player, t)}`;
+/** What the filter looks at, with the commas that a scout would type. */
+function filterText(player: PlayerSummary, t: Texts): string {
+  const { name, clubs, position, competition } = player;
+  return `${name} ${[...clubs, positionLabel(position, t), competition].join(", ")}`;
 }
 
 function details(player: PlayerSummary, t: Texts): string {
-  return `${player.clubs.join(", ")}, ${positionLabel(player.position, t)}, ${player.competition}`;
+  return [t.format.and(player.clubs), positionLabel(player.position, t), player.competition].join(
+    " · ",
+  );
 }
 
 function traitLabel(trait: TraitName, t: Texts): string {

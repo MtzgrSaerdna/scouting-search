@@ -116,7 +116,7 @@ test("is reachable from the start page and lists players with their club", async
 
   const link = await screen.findByRole("link", { name: "A. Özil" });
   expect(link.getAttribute("href")).toBe("#/traits/1/La%20Liga");
-  expect(link.parentElement?.textContent).toBe("A. Özil (Club One, left-back, La Liga)");
+  expect(link.parentElement?.textContent).toBe("A. Özil Club One · left-back · La Liga");
 });
 
 test("filters the players by name or club, with or without accents", async () => {
@@ -125,10 +125,13 @@ test("filters the players by name or club, with or without accents", async () =>
   const shown = () => screen.queryAllByRole("listitem").map((item) => item.textContent);
 
   fireEvent.change(filter, { target: { value: "ozil" } });
-  expect(shown()).toEqual(["A. Özil (Club One, left-back, La Liga)"]);
+  expect(shown()).toEqual(["A. Özil Club One · left-back · La Liga"]);
 
   fireEvent.change(filter, { target: { value: "club three" } });
-  expect(shown()).toEqual(["A. Same (Club Three, left-back, La Liga)"]);
+  expect(shown()).toEqual(["A. Same Club Three · left-back · La Liga"]);
+
+  fireEvent.change(filter, { target: { value: "club two, left-back" } });
+  expect(shown()).toEqual(["A. Same Club Two · left-back · La Liga"]);
 
   fireEvent.change(filter, { target: { value: "nobody" } });
   expect(screen.getByText("No player matches.")).toBeTruthy();
@@ -150,14 +153,24 @@ test("shows every trait with the labelled passage that supports it", async () =>
   expect(weakness.textContent).toContain("No other player shares this trait.");
 });
 
+test("marks every trait as a strength or a weakness by more than colour", async () => {
+  open(traitsHref(first));
+
+  const strength = within(await screen.findByRole("article", { name: "Few fouls" }));
+  expect(strength.getByRole("img", { name: "Strength" })).toBeTruthy();
+  const weakness = within(screen.getByRole("article", { name: "Inaccurate crossing" }));
+  expect(weakness.getByRole("img", { name: "Weakness" })).toBeTruthy();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
 test("leads to other players who share a trait", async () => {
   open(traitsHref(first));
   const strength = within(await screen.findByRole("article", { name: "Few fouls" }));
   expect(strength.getByText("Shared by 2 other players")).toBeTruthy();
   const links = strength.getAllByRole("link", { name: "A. Same", hidden: true });
   expect(links.map((link) => link.parentElement?.textContent)).toEqual([
-    "A. Same (Club Three, left-back, La Liga)",
-    "A. Same (Club Two, left-back, La Liga)",
+    "A. Same Club Three · left-back · La Liga",
+    "A. Same Club Two · left-back · La Liga",
   ]);
 
   fireEvent.click(links[1]!);
