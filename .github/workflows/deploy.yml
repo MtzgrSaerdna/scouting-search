@@ -46,7 +46,7 @@ jobs:
 
   deploy:
     needs: publish
-    # Skipped until the server is set up, see the README.
+    # Skipped until the server is set up, see docs/deployment.md.
     if: vars.DEPLOY_HOST != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20

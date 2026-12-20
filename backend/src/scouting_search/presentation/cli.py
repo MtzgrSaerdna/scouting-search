@@ -57,7 +57,7 @@ ESTIMATED_TRAIT_OUTPUT_TOKENS = 500
 ESTIMATED_ANSWERS_PER_REPORT = Decimal("1.1")
 
 EVALUATION = Path("../evaluation")
-"""Relative to backend/, where the commands of the README run."""
+"""Relative to backend/, where the commands of docs/development.md run."""
 
 
 def main(arguments: Sequence[str] | None = None) -> None:
@@ -355,5 +355,7 @@ def _capped(settings: Settings, max_cost: Decimal) -> CappedLanguageModel:
 
 def _language_model(settings: Settings) -> LanguageModel:
     if not settings.claude_api_key:
-        raise SystemExit("Set CLAUDE_API_KEY in the .env file of the repository, see the README")
+        raise SystemExit(
+            "Set CLAUDE_API_KEY in the .env file of the repository, see docs/development.md"
+        )
     return ClaudeLanguageModel(settings.claude_api_key.get_secret_value(), settings.claude_model)

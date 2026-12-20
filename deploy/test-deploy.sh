@@ -92,7 +92,7 @@ only_web_ports_are_published() {
 export_data() { COMPOSE_ENV_FILES=$server/.env scripts/export-data.sh "$server/data.sql" >"$server/log" 2>&1; }
 export_from_missing_database() { COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME-missing export_data; }
 no_export_is_left() { ! compgen -G "$server/data.sql*" >/dev/null; }
-# As described in the README.
+# As described in docs/deployment.md.
 load_data() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" exec -T db \
     psql --username scouting --single-transaction --set ON_ERROR_STOP=1 \

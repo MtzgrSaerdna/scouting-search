@@ -5,7 +5,7 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPOSITORY_ENV_FILE = Path("../.env")
-"""Relative to backend/, where the commands of the README run. Does not exist in the container."""
+"""Relative to backend/, where the documented commands run. Does not exist in the container."""
 
 
 class Settings(BaseSettings):

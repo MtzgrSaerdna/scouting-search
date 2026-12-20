@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes the finished data of the local database to a file, as SQL that replaces the same data in
-# another database: export-data.sh <file>. The README shows how to load it on the server.
+# another database: export-data.sh <file>. docs/deployment.md shows how to load it on the server.
 #
 # The file only exists if the export succeeded. Loading it changes nothing if a part is missing.
 set -euo pipefail
