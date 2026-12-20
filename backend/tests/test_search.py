@@ -20,7 +20,7 @@ from scouting_search.application.search_players import (
 from scouting_search.domain.competition import Competition
 from scouting_search.domain.player import Foot, Position
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference
+from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference, Wish
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import SYNTHETIC_LABEL, Passage, SyntheticReport
 from scouting_search.infrastructure.player_repository import PostgresPlayerRepository
@@ -29,7 +29,7 @@ from scouting_search.presentation.settings import Settings
 
 QUERY = "Left-back under 23 who crosses a lot"
 CROSSES = StatisticPreference(Statistic.CROSSES_PER_90, Level.HIGH)
-LEFT_BACKS = criteria(positions=(Position.LEFT_BACK,), statistics=(CROSSES,))
+LEFT_BACKS = criteria(positions=(Position.LEFT_BACK,), wishes=(Wish("crosses a lot", (CROSSES,)),))
 
 YOUNG = profile(1, age=20)
 OLD = profile(2, age=30)
@@ -106,9 +106,15 @@ def test_a_query_leads_to_criteria_and_a_shortlist_with_rationales(start: Apps) 
     body = response.json()
     assert body["criteria"]["positions"] == ["left_back"]
     assert body["criteria"]["max_age"] == 22
-    assert body["criteria"]["statistics"] == [{"statistic": "crosses_per_90", "preferred": "high"}]
+    assert body["criteria"]["wishes"] == [
+        {
+            "wish": "crosses a lot",
+            "statistics": [{"statistic": "crosses_per_90", "preferred": "high"}],
+        }
+    ]
     assert body["criteria"]["not_applied"] == ["cheap"]
     assert body["message"] is None
+    assert body["warning"] is None
     assert body["shortlist"] == [
         {
             "id": 1,
@@ -170,6 +176,74 @@ def test_reports_similar_to_the_wanted_style_come_first(start: Apps) -> None:
 
     assert found(app.search("Linksverteidiger, der viel flankt")) == [2, 1]
     assert app.embedder.queries == ["Often crosses"]
+
+
+def test_a_wish_that_no_statistic_covers_is_listed_as_not_applied(start: Apps) -> None:
+    composed = Wish("composed on the ball", ())
+    wanted = replace(LEFT_BACKS, wishes=(*LEFT_BACKS.wishes, composed), not_applied=("cheap",))
+
+    body = start([wanted, GOOD]).search().json()
+
+    assert [wish["wish"] for wish in body["criteria"]["wishes"]] == ["crosses a lot"]
+    assert body["criteria"]["not_applied"] == ["cheap", "composed on the ball"]
+    assert body["warning"] is None
+
+
+def test_a_wish_is_not_listed_twice_as_not_applied(start: Apps) -> None:
+    fast = Wish("Fast", ())
+    wanted = replace(LEFT_BACKS, wishes=(*LEFT_BACKS.wishes, fast), not_applied=("fast",))
+
+    body = start([wanted, GOOD]).search().json()
+
+    assert body["criteria"]["not_applied"] == ["fast"]
+
+
+def test_if_only_the_style_ranks_the_result_is_said_to_be_less_reliable(start: Apps) -> None:
+    wanted = criteria(
+        positions=(Position.LEFT_BACK,),
+        style="Often crosses",
+        wishes=(Wish("composed on the ball", ()),),
+    )
+
+    response = start([wanted, GOOD]).search()
+
+    assert found(response) == [2, 1]
+    assert "less reliable" in response.json()["warning"]
+    assert response.json()["criteria"]["not_applied"] == []
+    assert response.json()["criteria"]["wishes"] == [
+        {"wish": "composed on the ball", "statistics": []}
+    ]
+
+
+def test_without_a_style_an_uncovered_wish_is_not_applied_either(start: Apps) -> None:
+    wanted = criteria(positions=(Position.LEFT_BACK,), wishes=(Wish("fast", ()),))
+
+    body = start([wanted, GOOD]).search().json()
+
+    assert body["criteria"]["not_applied"] == ["fast"]
+    assert body["warning"] is None
+
+
+def test_a_statistic_that_no_wanted_position_has_does_not_cover_a_wish(start: Apps) -> None:
+    saves = Wish("saves a lot", (StatisticPreference(Statistic.SAVE_RATE, Level.HIGH),))
+    wanted = replace(LEFT_BACKS, wishes=(*LEFT_BACKS.wishes, saves))
+
+    criteria_shown = start([wanted, GOOD]).search().json()["criteria"]
+
+    assert [wish["wish"] for wish in criteria_shown["wishes"]] == ["crosses a lot"]
+    assert criteria_shown["not_applied"] == ["saves a lot"]
+
+
+def test_only_two_statistics_count_for_a_wish(start: Apps) -> None:
+    others = tuple(
+        StatisticPreference(statistic, Level.HIGH)
+        for statistic in (Statistic.CROSS_ACCURACY, Statistic.ASSISTS_PER_90)
+    )
+    wanted = replace(LEFT_BACKS, wishes=(Wish("crosses a lot", (CROSSES, CROSSES, *others)),))
+
+    (wish,) = start([wanted, GOOD]).search().json()["criteria"]["wishes"]
+
+    assert [s["statistic"] for s in wish["statistics"]] == ["crosses_per_90", "cross_accuracy"]
 
 
 def test_only_current_reports_embedded_by_the_same_model_are_searched(
@@ -376,9 +450,9 @@ def test_each_step_of_a_search_says_what_it_did(start: Apps) -> None:
         {
             "name": "F. Secretname1",
             "competition": "Bundesliga",
-            "total": 0.405,
+            "total": 0.81,
             "style": 0,
-            "statistics": [0.81],
+            "wishes": [{"total": 0.81, "statistics": [0.81]}],
         }
     ]
     assert justified["type"] == "justified"

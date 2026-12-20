@@ -71,7 +71,7 @@ def evaluate_ranking(
     query: EvaluationQuery, embedder: Embedder, repository: PlayerRepository
 ) -> RankingResult:
     shortlist = find_players(query.criteria, embedder, repository)
-    by_style = find_players(replace(query.criteria, statistics=()), embedder, repository)
+    by_style = find_players(replace(query.criteria, wishes=()), embedder, repository)
     matching = len(repository.search(query.criteria, None, embedder.name))
     return RankingResult(
         query,

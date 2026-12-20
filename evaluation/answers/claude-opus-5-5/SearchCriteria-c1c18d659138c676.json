@@ -1,0 +1,40 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Centre-back, at least 1.88 m tall, who dominates in the air.\"",
+  "answer": {
+    "positions": [
+      "centre_back"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": 188,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He dominates in the air.",
+    "wishes": [
+      {
+        "wish": "dominates in the air",
+        "statistics": [
+          {
+            "statistic": "aerial_duel_win_rate",
+            "preferred": "high"
+          },
+          {
+            "statistic": "aerial_duels_per_90",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 3140,
+    "output_tokens": 180,
+    "cost_usd": "0.0043496"
+  }
+}

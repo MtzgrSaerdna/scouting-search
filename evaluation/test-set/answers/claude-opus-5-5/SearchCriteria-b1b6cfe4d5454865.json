@@ -1,0 +1,38 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Spieler, der viele erfolgreiche Flanken schlägt\"",
+  "answer": {
+    "positions": [],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He delivers many crosses that successfully reach a teammate.",
+    "wishes": [
+      {
+        "wish": "viele erfolgreiche Flanken",
+        "statistics": [
+          {
+            "statistic": "crosses_per_90",
+            "preferred": "high"
+          },
+          {
+            "statistic": "cross_accuracy",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 3139,
+    "output_tokens": 186,
+    "cost_usd": "0.0044656"
+  }
+}

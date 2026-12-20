@@ -14,7 +14,19 @@ const CRITERIA: Criteria = {
   min_minutes: null,
   max_minutes: null,
   style: "He crosses a lot.",
-  statistics: [{ statistic: "crosses_per_90", preferred: "high" }],
+  wishes: [
+    {
+      wish: "flankt viel",
+      statistics: [{ statistic: "crosses_per_90", preferred: "high" }],
+    },
+    {
+      wish: "sicher im Spielaufbau",
+      statistics: [
+        { statistic: "pass_accuracy", preferred: "high" },
+        { statistic: "dangerous_losses_per_90", preferred: "low" },
+      ],
+    },
+  ],
   not_applied: [],
 };
 
@@ -68,10 +80,19 @@ const RANKED: SearchStep = {
   type: "ranked",
   seconds: 0.05,
   embedder: "test-embedder",
-  style_weight: 0.5,
-  statistics_weight: 0.5,
+  weakest_wish_weight: 0.5,
+  mean_weight: 0.5,
   players: [
-    { name: "F. Example", competition: "Serie A", total: 0.905, style: 1, statistics: [0.81] },
+    {
+      name: "F. Example",
+      competition: "Serie A",
+      total: 0.655,
+      style: 1,
+      wishes: [
+        { total: 0.81, statistics: [0.81] },
+        { total: 0.6, statistics: [0.9, 0.3] },
+      ],
+    },
   ],
 };
 
@@ -118,7 +139,7 @@ function searchFor(query: string) {
 }
 
 function result(changes: Partial<SearchResult>): SearchResult {
-  return { criteria: CRITERIA, shortlist: [PLAYER], message: null, ...changes };
+  return { criteria: CRITERIA, shortlist: [PLAYER], message: null, warning: null, ...changes };
 }
 
 afterEach(() => {
@@ -135,7 +156,10 @@ test("sends the query and shows how it was understood", async () => {
   expect(criteria.textContent).toContain("Positionleft-back");
   expect(criteria.textContent).toContain("Ageat most 22 years");
   expect(criteria.textContent).toContain("He crosses a lot.");
-  expect(criteria.textContent).toContain("high crosses per 90 minutes");
+  expect(criteria.textContent).toContain("flankt viel: high crosses per 90 minutes");
+  expect(criteria.textContent).toContain(
+    "sicher im Spielaufbau: high pass accuracy, low dangerous losses per 90 minutes",
+  );
   expect(criteria.textContent).not.toContain("Could not be applied");
   expect(fetch.mock.lastCall?.[1]?.body).toBe('{"query":"Linksverteidiger unter 23"}');
 });
@@ -169,6 +193,30 @@ test("shows what could not be applied", async () => {
   expect(await screen.findByText("Could not be applied, or only roughly:")).toBeDefined();
   expect(screen.getByText("on the left")).toBeDefined();
   expect(screen.getByText(/does not divide midfielders and forwards/)).toBeDefined();
+});
+
+test("warns if only the style could be used for the order", async () => {
+  const criteria: Criteria = {
+    ...CRITERIA,
+    style: "He is composed.",
+    wishes: [{ wish: "abgeklärt", statistics: [] }],
+  };
+  const backend = backendSends();
+  searchFor("abgeklärter Linksverteidiger");
+
+  backend.send(interpreted(criteria));
+  backend.send(FILTERED);
+  backend.send({
+    ...RANKED,
+    players: [{ name: "F. Example", competition: "Serie A", total: 1, style: 1, wishes: [] }],
+  });
+  backend.send({ type: "finished", result: result({ criteria, warning: "Less reliable." }) });
+
+  const shortlist = await screen.findByRole("region", { name: "Shortlist" });
+  expect(within(shortlist).getByRole("alert").textContent).toBe("Less reliable.");
+  expect(screen.getByText(/Only the style counts/)).toBeDefined();
+  const understood = screen.getByRole("region", { name: "How the query was understood" });
+  expect(understood.textContent).toContain("abgeklärt: no statistic shows this directly");
 });
 
 test("names the active filters if nobody matches", async () => {
@@ -253,12 +301,20 @@ test("shows each step as soon as it is finished", async () => {
 
   backend.send(RANKED);
   await screen.findByText(/The best 1 of 12 matching players/);
-  expect(step(3)).toContain("The style counts 50%, the statistics together 50%.");
+  expect(step(3)).toContain(
+    "The wish that a player meets least counts 50%, the mean of all wishes 50%. The style only decides between players with equal points.",
+  );
   expect(step(3)).toContain("The graph of strengths and weaknesses is not used.");
   const rows = steps.querySelectorAll("tr");
   const cells = (row?: Element) => [...(row?.children ?? [])].map((cell) => cell.textContent);
-  expect(cells(rows[0])).toEqual(["Player", "Total", "Style", "high crosses per 90 minutes"]);
-  expect(cells(rows[1])).toEqual(["F. Example", "91", "100", "81"]);
+  expect(cells(rows[0])).toEqual([
+    "Player",
+    "Total",
+    "flankt viel (high crosses per 90 minutes)",
+    "sicher im Spielaufbau (high pass accuracy, low dangerous losses per 90 minutes)",
+    "Style",
+  ]);
+  expect(cells(rows[1])).toEqual(["F. Example", "66", "81", "60 (90, 30)", "100"]);
   expect(step(4)).toContain("running…");
   expect(screen.queryByRole("region", { name: "Shortlist" })).toBeNull();
 

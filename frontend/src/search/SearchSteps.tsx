@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Criteria, SearchStep } from "./api";
-import { filterLabel, statisticLabel } from "./labels";
+import { filterLabel, statisticsLabel } from "./labels";
 
 type StepOf<Type extends SearchStep["type"]> = Extract<SearchStep, { type: Type }>;
 
@@ -23,7 +23,8 @@ export function SearchSteps({ steps, running }: Props) {
   const views = [
     {
       title: "Understand the query",
-      active: "Claude turns the query into filters, a style description and statistics.",
+      active:
+        "Claude turns the query into filters, a style description and wishes with statistics.",
       step: interpreted,
       details: interpreted && <UsageView usage={interpreted.usage} />,
     },
@@ -35,7 +36,7 @@ export function SearchSteps({ steps, running }: Props) {
     },
     {
       title: "Rank the players",
-      active: "The style is compared with the reports, and combined with the statistics.",
+      active: "The statistics decide, and the similarity of the reports to the style breaks ties.",
       step: ranked,
       details: ranked && interpreted && (
         <RankedView step={ranked} criteria={interpreted.criteria} matching={matches(filtered)} />
@@ -130,12 +131,13 @@ interface RankedProps {
 
 function RankedView({ step, criteria, matching }: RankedProps) {
   const usesStyle = step.embedder !== null;
-  const usesStatistics = criteria.statistics.length > 0;
+  const covered = criteria.wishes.filter((wish) => wish.statistics.length > 0);
+  const usesStatistics = covered.length > 0;
   return (
     <>
       <p>
         The best {step.players.length} of {matching} matching players.{" "}
-        {explain(usesStyle, usesStatistics, step)}
+        {explain(usesStyle, covered.length, step)}
       </p>
       {usesStyle && (
         <p className="hint">
@@ -153,12 +155,12 @@ function RankedView({ step, criteria, matching }: RankedProps) {
                 <tr>
                   <th scope="col">Player</th>
                   <th scope="col">Total</th>
-                  {usesStyle && <th scope="col">Style</th>}
-                  {criteria.statistics.map(({ statistic, preferred }, index) => (
+                  {covered.map((wish, index) => (
                     <th scope="col" key={index}>
-                      {preferred} {statisticLabel(statistic)}
+                      {wish.wish} ({statisticsLabel(wish)})
                     </th>
                   ))}
+                  {usesStyle && <th scope="col">Style</th>}
                 </tr>
               </thead>
               <tbody>
@@ -166,19 +168,20 @@ function RankedView({ step, criteria, matching }: RankedProps) {
                   <tr key={`${player.name} ${player.competition}`}>
                     <th scope="row">{player.name}</th>
                     <Points value={player.total} />
-                    {player.style !== null && <Points value={player.style} />}
-                    {player.statistics.map((value, index) => (
-                      <Points key={index} value={value} />
+                    {player.wishes.map(({ total, statistics }, index) => (
+                      <Points key={index} value={total} parts={statistics} />
                     ))}
+                    {player.style !== null && <Points value={player.style} />}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="hint">
-            From 0 to 100, and more always fits better. Style: the share of the other matching
-            players whose report is less similar. Statistics: the percentile, reversed if a low
-            value is wanted. 0 can also mean that there were too few attempts.
+            From 0 to 100, and more always fits better. A statistic counts as its percentile,
+            reversed if a low value is wanted, and as 0 if there were too few attempts. A wish with
+            two statistics counts as their mean, and they follow in brackets. Style: the share of
+            the other matching players whose report is less similar.
           </p>
         </details>
       )}
@@ -186,16 +189,27 @@ function RankedView({ step, criteria, matching }: RankedProps) {
   );
 }
 
-function explain(usesStyle: boolean, usesStatistics: boolean, step: StepOf<"ranked">): ReactNode {
-  if (usesStyle && usesStatistics) {
+function explain(usesStyle: boolean, coveredWishes: number, step: StepOf<"ranked">): ReactNode {
+  if (coveredWishes > 0) {
     const percent = (weight: number) => `${Math.round(100 * weight)}%`;
-    return `The style counts ${percent(step.style_weight)}, the statistics together ${percent(step.statistics_weight)}.`;
+    const weights =
+      coveredWishes === 1
+        ? "Only the statistics count."
+        : `The wish that a player meets least counts ${percent(step.weakest_wish_weight)}, the mean of all wishes ${percent(step.mean_weight)}.`;
+    return usesStyle
+      ? `${weights} The style only decides between players with equal points.`
+      : weights;
   }
-  if (usesStyle) return "Only the style counts.";
-  if (usesStatistics) return "Only the statistics count.";
+  if (usesStyle) return "Only the style counts, because no statistic shows a wish directly.";
   return "The query names no style, so those who played most come first.";
 }
 
-function Points({ value }: { value: number }) {
-  return <td>{Math.round(100 * value)}</td>;
+function Points({ value, parts = [] }: { value: number; parts?: number[] }) {
+  const points = (share: number) => Math.round(100 * share);
+  return (
+    <td>
+      {points(value)}
+      {parts.length > 1 && ` (${parts.map(points).join(", ")})`}
+    </td>
+  );
 }

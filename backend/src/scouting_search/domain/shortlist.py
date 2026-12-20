@@ -4,16 +4,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from scouting_search.domain.player_profile import PlayerProfile
-from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference
+from scouting_search.domain.search_criteria import SearchCriteria, StatisticPreference, Wish
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 
 SHORTLIST_LENGTH = 10
 
-STYLE_WEIGHT = 0.5
-STATISTICS_WEIGHT = 0.5
-"""How much each part counts if the criteria contain both. A simple starting point: the evaluation
-decides whether other weights are better."""
+WEAKEST_WISH_WEIGHT = 0.5
+MEAN_WEIGHT = 0.5
+"""How much the weakest wish and the mean of all wishes count. Not tuned, see ADR 0004."""
 
 
 @dataclass(frozen=True)
@@ -30,14 +29,22 @@ class MatchingPlayer:
 
 
 @dataclass(frozen=True)
+class WishScore:
+    total: float
+    """The mean of the statistics."""
+    statistics: tuple[float, ...]
+    """One for each statistic of the wish, in their order."""
+
+
+@dataclass(frozen=True)
 class Score:
     """Why a player is ranked where he is. All values are between 0 and 1, and more is better."""
 
     total: float
     style: float | None
-    """None if no style is wanted."""
-    statistics: tuple[float, ...]
-    """One for each statistic in the criteria, in their order."""
+    """None if no style is wanted. Part of the total only if the style ranks alone."""
+    wishes: tuple[WishScore, ...]
+    """One for each wish that a statistic covers, in the order of the criteria."""
 
 
 @dataclass(frozen=True)
@@ -71,32 +78,38 @@ def rank(
 ) -> list[RankedPlayer]:
     """The best players, best first.
 
-    The score combines two values between 0 and 1. The style counts as the share of the other
-    players whose report is less similar to it, because the similarities themselves are all
-    close together. The statistics count as the mean of their percentiles.
+    The statistics decide, as percentiles. The style breaks ties, and ranks alone if no statistic
+    covers any wish. It counts as the share of the other players whose report is less similar,
+    because the similarities themselves are all close together.
     """
     similarities = [p.similarity for p in players if p.similarity is not None]
 
     def score(player: MatchingPlayer) -> Score:
-        parts = []
         style = None
         if player.similarity is not None:
             less_similar = sum(other < player.similarity for other in similarities)
             style = less_similar / max(len(similarities) - 1, 1)
-            parts.append((STYLE_WEIGHT, style))
-        fits = tuple(_fit(player.profile, preference) for preference in criteria.statistics)
-        if fits:
-            parts.append((STATISTICS_WEIGHT, sum(fits) / len(fits)))
-        total = sum(weight for weight, _ in parts)
-        combined = sum(weight * value for weight, value in parts) / total if total else 0.0
-        return Score(combined, style, fits)
+        wishes = tuple(_score_wish(player.profile, wish) for wish in criteria.covered_wishes)
+        return Score(_combine(wishes) if wishes else style or 0.0, style, wishes)
 
-    # Those who played more come first if the score is equal, and the order never varies.
-    def order(ranked: RankedPlayer) -> tuple[float, int, int, str]:
-        profile = ranked.player.profile
-        return -ranked.score.total, -profile.minutes, profile.player.id, profile.competition
+    # Those who played more come first if even the style is equal, and the order never varies.
+    def order(ranked: RankedPlayer) -> tuple[float, float, int, int, str]:
+        profile, score = ranked.player.profile, ranked.score
+        # Rounded, because equal points can differ in the last digit of a float.
+        total = round(score.total, 9)
+        return -total, -(score.style or 0), -profile.minutes, profile.player.id, profile.competition
 
     return sorted((RankedPlayer(player, score(player)) for player in players), key=order)[:length]
+
+
+def _score_wish(profile: PlayerProfile, wish: Wish) -> WishScore:
+    fits = tuple(_fit(profile, preference) for preference in wish.statistics)
+    return WishScore(sum(fits) / len(fits), fits)
+
+
+def _combine(wishes: Sequence[WishScore]) -> float:
+    totals = [wish.total for wish in wishes]
+    return WEAKEST_WISH_WEIGHT * min(totals) + MEAN_WEIGHT * sum(totals) / len(totals)
 
 
 def available_evidence(player: MatchingPlayer, criteria: SearchCriteria) -> list[Evidence]:

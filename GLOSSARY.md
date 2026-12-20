@@ -41,7 +41,7 @@ The Scout's natural-language description of the player they need, in English or 
 _Avoid_: Prompt, question
 
 **Search Criteria**:
-The structured interpretation of a Scouting Query: hard filters plus a description of playing style.
+The structured interpretation of a Scouting Query: hard filters, Wishes with the statistics that show them, and a description of the playing style.
 _Avoid_: Parsed query, parameters
 
 **Wish**:

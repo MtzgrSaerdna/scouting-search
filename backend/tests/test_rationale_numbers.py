@@ -13,7 +13,7 @@ from scouting_search.application.search_players import (
     Justification,
     justify,
 )
-from scouting_search.domain.search_criteria import StatisticPreference
+from scouting_search.domain.search_criteria import StatisticPreference, Wish
 from scouting_search.domain.shortlist import MatchingPlayer
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
@@ -33,8 +33,9 @@ PLAYER = MatchingPlayer(
     None,
 )
 WANTED = criteria(
-    statistics=tuple(
-        StatisticPreference(statistic, Level.HIGH) for statistic in (ACCURACY, CROSSES)
+    wishes=tuple(
+        Wish(statistic, (StatisticPreference(statistic, Level.HIGH),))
+        for statistic in (ACCURACY, CROSSES)
     )
 )
 

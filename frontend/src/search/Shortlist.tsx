@@ -3,7 +3,7 @@ import { activeFilters, positionLabel, statisticLabel } from "./labels";
 import { traitsHref } from "../traits/route";
 
 export function Shortlist({ result }: { result: SearchResult }) {
-  const { criteria, shortlist, message } = result;
+  const { criteria, shortlist, message, warning } = result;
   return (
     <section aria-labelledby="shortlist">
       <h2 id="shortlist">Shortlist</h2>
@@ -15,6 +15,11 @@ export function Shortlist({ result }: { result: SearchResult }) {
             Best match first. Ages refer to 30 June 2018. A comparison with other players says how
             high a value is, not how good.
           </p>
+          {warning && (
+            <p role="alert" className="notice">
+              {warning}
+            </p>
+          )}
           {message && (
             <p role="alert" className="notice">
               {message}

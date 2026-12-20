@@ -1,4 +1,4 @@
-import type { Criteria, FilterName, Position } from "./api";
+import type { Criteria, FilterName, Position, Wish } from "./api";
 
 const POSITIONS: Record<Position, string> = {
   goalkeeper: "goalkeeper",
@@ -16,6 +16,13 @@ export function positionLabel(position: Position): string {
 /** Turns "crosses_per_90" into "crosses per 90 minutes". */
 export function statisticLabel(name: string): string {
   return name.replaceAll("_", " ").replace(/per 90$/, "per 90 minutes");
+}
+
+/** Such as "high pass accuracy, low fouls per 90 minutes". */
+export function statisticsLabel(wish: Wish): string {
+  return wish.statistics
+    .map(({ statistic, preferred }) => `${preferred} ${statisticLabel(statistic)}`)
+    .join(", ");
 }
 
 export interface Filter {

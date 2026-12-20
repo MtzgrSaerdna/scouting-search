@@ -1,0 +1,38 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Player who delivers many successful crosses\"",
+  "answer": {
+    "positions": [],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He delivers many crosses and finds his target with them reliably.",
+    "wishes": [
+      {
+        "wish": "many successful crosses",
+        "statistics": [
+          {
+            "statistic": "crosses_per_90",
+            "preferred": "high"
+          },
+          {
+            "statistic": "cross_accuracy",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 3128,
+    "output_tokens": 179,
+    "cost_usd": "0.0042816"
+  }
+}

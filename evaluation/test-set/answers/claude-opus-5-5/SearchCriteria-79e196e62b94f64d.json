@@ -1,0 +1,43 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Fast, tall centre-back who is strong in duels\"",
+  "answer": {
+    "positions": [
+      "centre_back"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is strong in duels.",
+    "wishes": [
+      {
+        "wish": "strong in duels",
+        "statistics": [
+          {
+            "statistic": "defensive_duel_win_rate",
+            "preferred": "high"
+          },
+          {
+            "statistic": "aerial_duel_win_rate",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "fast",
+      "tall"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3133,
+    "output_tokens": 186,
+    "cost_usd": "0.0044416"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Brazilian right winger under 30 who dribbles a lot and puts in many crosses.\"",
+  "answer": {
+    "positions": [
+      "forward"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": 29,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He dribbles a lot and puts in many crosses.",
+    "wishes": [
+      {
+        "wish": "dribbles a lot",
+        "statistics": [
+          {
+            "statistic": "dribbles_per_90",
+            "preferred": "high"
+          }
+        ]
+      },
+      {
+        "wish": "puts in many crosses",
+        "statistics": [
+          {
+            "statistic": "crosses_per_90",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "Brazilian",
+      "right wing"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3144,
+    "output_tokens": 213,
+    "cost_usd": "0.0050256"
+  }
+}

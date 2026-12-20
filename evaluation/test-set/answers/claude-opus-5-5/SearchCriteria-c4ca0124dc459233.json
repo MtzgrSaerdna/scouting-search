@@ -1,0 +1,42 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Großer Torhüter, der viele sichere Tore verhindert\"",
+  "answer": {
+    "positions": [
+      "goalkeeper"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": null,
+    "max_age": null,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He is an excellent shot-stopper who prevents many goals.",
+    "wishes": [
+      {
+        "wish": "verhindert viele Tore",
+        "statistics": [
+          {
+            "statistic": "save_rate",
+            "preferred": "high"
+          },
+          {
+            "statistic": "goals_conceded_per_90",
+            "preferred": "low"
+          }
+        ]
+      }
+    ],
+    "not_applied": [
+      "groß"
+    ]
+  },
+  "usage": {
+    "input_tokens": 3138,
+    "output_tokens": 193,
+    "cost_usd": "0.0046016"
+  }
+}

@@ -57,7 +57,7 @@ def criteria(**values: Any) -> SearchCriteria:
         "min_minutes": None,
         "max_minutes": None,
         "style": "",
-        "statistics": (),
+        "wishes": (),
         "not_applied": (),
     }
     return SearchCriteria(**unrestricted | values)

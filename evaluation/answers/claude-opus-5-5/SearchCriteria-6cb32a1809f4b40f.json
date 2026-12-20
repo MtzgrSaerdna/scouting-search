@@ -1,0 +1,36 @@
+{
+  "about": "Answer of a language model to synthetic data. Not written by a scout.",
+  "model": "claude-opus-5-5",
+  "content": "\"Torhüter zwischen 25 und 30 Jahren, der einen großen Teil der Schüsse auf sein Tor hält.\"",
+  "answer": {
+    "positions": [
+      "goalkeeper"
+    ],
+    "competitions": [],
+    "feet": [],
+    "min_age": 25,
+    "max_age": 30,
+    "min_height_cm": null,
+    "max_height_cm": null,
+    "min_minutes": null,
+    "max_minutes": null,
+    "style": "He saves a large share of the shots on his goal.",
+    "wishes": [
+      {
+        "wish": "hält einen großen Teil der Schüsse",
+        "statistics": [
+          {
+            "statistic": "save_rate",
+            "preferred": "high"
+          }
+        ]
+      }
+    ],
+    "not_applied": []
+  },
+  "usage": {
+    "input_tokens": 3160,
+    "output_tokens": 165,
+    "cost_usd": "0.0041296"
+  }
+}

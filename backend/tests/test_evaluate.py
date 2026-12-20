@@ -13,7 +13,7 @@ from profiles import criteria, profile
 from scouting_search.application.language_model import InvalidAnswer, LanguageModelUnavailable
 from scouting_search.application.search_players import DraftClaim, DraftRationale, Justification
 from scouting_search.domain.player import Position
-from scouting_search.domain.search_criteria import StatisticPreference
+from scouting_search.domain.search_criteria import StatisticPreference, Wish
 from scouting_search.domain.statistics import Level, Statistic, StatisticValue
 from scouting_search.domain.synthetic_report import Passage, SyntheticReport
 from scouting_search.infrastructure.onnx_embedder import OnnxEmbedder
@@ -32,7 +32,7 @@ german = "Schneller Linksverteidiger, der viel flankt"
 [query.criteria]
 positions = ["left_back"]
 style = "He crosses a lot."
-statistics = { crosses_per_90 = "high" }
+wishes = [{ wish = "crosses a lot", statistics = { crosses_per_90 = "high" } }]
 
 [query.expected]
 rule = { crosses_per_90 = "high" }
@@ -48,7 +48,7 @@ CROSSES = StatisticPreference(Statistic.CROSSES_PER_90, Level.HIGH)
 UNDERSTOOD = criteria(
     positions=(Position.LEFT_BACK,),
     style="He crosses a lot.",
-    statistics=(CROSSES,),
+    wishes=(Wish("crosses a lot", (CROSSES,)),),
     not_applied=("fast",),
 )
 

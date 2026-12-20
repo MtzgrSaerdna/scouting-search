@@ -98,7 +98,6 @@ For each query, please check:
 - German: Torhüter zwischen 25 und 30 Jahren, der einen großen Teil der Schüsse auf sein Tor hält.
 - Filters: goalkeeper; age at least 25; age at most 30
 - Rule: save rate\* from 70
-- Also used to rank without a language model: goals conceded per 90 (low)
 
 **8 expected, of 22 who match the filters.**
 
@@ -139,7 +138,6 @@ For each query, please check:
 - Filters: forward
 - To be reported as not applied: Speed, Price
 - Rule: goals per 90\* from 70
-- Also used to rank without a language model: shots per 90 (high)
 - Note: The number in the price must not become a filter.
 
 **6 expected, of 33 who match the filters.**
