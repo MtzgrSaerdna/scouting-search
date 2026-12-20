@@ -243,8 +243,8 @@ that use statistics and master data, but neither the ranking nor the reports.
 
 These queries only show regressions. The high recall does not show that the ranking is good, because it
 uses the same percentiles as the rules behind the expected results. Whether it is better than the
-previous one is decided by the [Test Set](#comparing-versions-of-the-ranking), which nobody has judged
-yet.
+previous one is decided by the [Test Set](#comparing-versions-of-the-ranking), where it is only slightly
+ahead.
 
 **Whole search**, measured on 2026-12-19 with Claude Opus 5.5, after the maintainer had reviewed the
 expected results. The weights of the ranking are not tuned. The run cost $1.07.
@@ -346,7 +346,38 @@ ranking is better is decided by a person, who judges the players that both versi
 [Test Set](evaluation/test-set/queries.toml) without knowing who they are, where they were ranked, or
 which version found them. The Test Set is fixed, and what the
 previous ranking and the current one find for it was recorded on 2026-12-19 as `before` and `after`.
-**Nobody has judged them yet, so there is no result.**
+
+**The current ranking is slightly ahead, which is too little to show that it is better.** The maintainer
+judged the players on 2026-12-20:
+
+| 10 of the 13 judged queries | Previous ranking | Current ranking |
+|---|---|---|
+| Points, of 100% | 34.0% | 36.5% |
+| Queries won | 3 | 4 |
+
+Three queries are tied. This meets the rule below, so the current ranking was adopted. It also has
+[reasons](docs/adr/0004-statistics-rank-and-the-weakest-wish-counts.md) that do not depend on this result.
+
+- **Three queries are left out**, because the maintainer could not judge them from the data: the
+  low-budget striker who guarantees goals, the striker who creates his own chances, and the
+  press-resistant build-up player. This was decided for all of their players and both versions before the
+  result was computed. Counting them as 0 leads to the same decision, but real verdicts could have
+  changed it.
+- **The lead is small:** 5 of 200 possible points.
+- **Both rankings get few points.** The test does not tell whether the ranking is to blame, or whether
+  too few of the 198 players with a report fit these queries.
+- **The current ranking admits less.** The query for speed and intelligent runs, which the data does not
+  contain, is not judged. The previous version reported both wishes as not applied in German and
+  English. The current one reports only speed, and not the runs.
+- **The languages agree as little as before:** 61% of the players found in German or English are found in
+  both, with either version.
+- **The sheet had additional columns**, added before the first verdict because the statistics alone were
+  hard to judge: expected goals, goals compared with them, goals prevented by goalkeepers, headed goals,
+  and successful crosses, dribbles and duels per 90 minutes. The expected goals come from a simple model
+  of the shots in the dataset. Neither ranking uses these values.
+
+`rate-judgements` needs a verdict for every player, so this result was computed with the same comparison,
+but without the three queries. The verdicts and the additional columns are not in the repository.
 
 ```sh
 cd backend
@@ -367,7 +398,7 @@ this query. Then save it as CSV.
 - A version gets the mean of these points over the ten places and the queries, as a share of the
   maximum. Empty places count 0.
 - The new version is adopted only if its mean is higher **and** it wins more queries than it loses.
-- 13 queries are judged. That shows a tendency, not proof.
+- 13 queries are meant to be judged. Even all of them show a tendency, not proof.
 - Only the German shortlists are judged. How far they overlap with the English ones is measured without
   judgements.
 - A query with `judged = false` asks for something that the data does not contain. It does not count, and
