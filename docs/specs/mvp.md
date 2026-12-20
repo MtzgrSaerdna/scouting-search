@@ -34,6 +34,15 @@ If the LLM is unavailable or the budget is spent, the app says so clearly. If th
 
 The API says such things as stable codes, with their values as separate fields, and the frontend puts them into words. This covers failures, warnings, missing rationales and the label of synthetic reports, but not the texts by the LLM.
 
+## Languages of the interface
+
+The interface is in German or English. On the first visit the language of the browser decides, with English as the fallback, and the choice made in the header is remembered in the browser.
+
+- Everything that the app writes follows the interface: messages, the names of statistics, positions and traits, and the format of numbers. Both languages share one type, so a text that is missing in one fails the type check.
+- Rationales, wishes and what was not applied keep the language of the query. Report passages and the style description stay in English, because passages are evidence and a translation would change them. The German interface marks both as English originals.
+- `lang` marks these texts. The API does not say in which language a query is written, because asking the LLM would change its instructions and make the recorded evaluation answers unusable. The frontend therefore recognizes it from common words, and marks the language as unknown if they are not clear, as for a query of a single rare word.
+- In German, a shortlist is a "Shortlist", a wish a "Wunsch", a rationale a "Begründung" and evidence a "Beleg". Traits are called "Stärken und Schwächen", and a single one an "Eigenschaft".
+
 ## Architecture
 
 Dependencies point inwards:

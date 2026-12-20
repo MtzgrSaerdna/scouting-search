@@ -9,8 +9,36 @@ export interface PlayerSummary {
   competition: string;
 }
 
+/** The controlled vocabulary of the backend. */
+export type TraitName =
+  | "goalscoring"
+  | "assisting"
+  | "chance_creation"
+  | "progressive_passing"
+  | "through_balls"
+  | "accurate_shooting"
+  | "inaccurate_shooting"
+  | "accurate_passing"
+  | "inaccurate_passing"
+  | "accurate_long_passing"
+  | "inaccurate_long_passing"
+  | "accurate_crossing"
+  | "inaccurate_crossing"
+  | "successful_dribbling"
+  | "unsuccessful_dribbling"
+  | "few_dangerous_losses"
+  | "many_dangerous_losses"
+  | "wins_defensive_duels"
+  | "loses_defensive_duels"
+  | "wins_aerial_duels"
+  | "loses_aerial_duels"
+  | "few_fouls"
+  | "many_fouls"
+  | "high_save_rate"
+  | "low_save_rate";
+
 export interface Trait {
-  name: string;
+  name: TraitName;
   kind: "strength" | "weakness";
   /** Part of a synthetic report. Show it together with the source. */
   passage: string;

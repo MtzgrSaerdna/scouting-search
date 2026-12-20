@@ -1,40 +1,42 @@
+import { useTexts } from "../i18n/context";
+import type { Language } from "../i18n/language";
 import type { Criteria, Evidence, Player, SearchResult } from "./api";
-import { activeFilters, positionLabel, statisticLabel } from "./labels";
-import {
-  justificationErrorMessage,
-  rationaleProblemMessage,
-  sourceLabel,
-  warningMessage,
-} from "./messages";
+import { activeFilters, footLabel, positionLabel, statisticLabel } from "./labels";
+import { justificationErrorMessage, rationaleProblemMessage, warningMessage } from "./messages";
+import { Passage } from "./Passage";
+import { QueryText } from "./QueryText";
 import { traitsHref } from "../traits/route";
 
-export function Shortlist({ result }: { result: SearchResult }) {
+interface Props {
+  result: SearchResult;
+  queryLanguage: Language | null;
+}
+
+export function Shortlist({ result, queryLanguage }: Props) {
+  const t = useTexts();
   const { criteria, shortlist, justification_error, warning } = result;
   return (
     <section aria-labelledby="shortlist">
-      <h2 id="shortlist">Shortlist</h2>
+      <h2 id="shortlist">{t.shortlist.title}</h2>
       {shortlist.length === 0 ? (
         <NoMatch criteria={criteria} />
       ) : (
         <>
-          <p className="hint">
-            Best match first. Ages refer to 30 June 2018. A comparison with other players says how
-            high a value is, not how good.
-          </p>
+          <p className="hint">{t.shortlist.hint}</p>
           {warning && (
             <p role="alert" className="notice">
-              {warningMessage(warning)}
+              {warningMessage(warning, t)}
             </p>
           )}
           {justification_error && (
             <p role="alert" className="notice">
-              {justificationErrorMessage(justification_error)}
+              {justificationErrorMessage(justification_error, t)}
             </p>
           )}
           <ol>
             {shortlist.map((player) => (
               <li key={`${player.id} ${player.competition}`}>
-                <PlayerView player={player} />
+                <PlayerView player={player} queryLanguage={queryLanguage} />
               </li>
             ))}
           </ol>
@@ -45,13 +47,14 @@ export function Shortlist({ result }: { result: SearchResult }) {
 }
 
 function NoMatch({ criteria }: { criteria: Criteria }) {
+  const t = useTexts();
   return (
     <div className="notice">
-      <p>No player passes all of these filters, and none of them was relaxed:</p>
+      <p>{t.shortlist.nobody}</p>
       <ul>
-        {activeFilters(criteria).map(({ name, value }) => (
+        {activeFilters(criteria, t).map(({ name, label, value }) => (
           <li key={name}>
-            {name}: {value}
+            {label}: {value}
           </li>
         ))}
       </ul>
@@ -59,30 +62,33 @@ function NoMatch({ criteria }: { criteria: Criteria }) {
   );
 }
 
-function PlayerView({ player }: { player: Player }) {
+function PlayerView({ player, queryLanguage }: { player: Player; queryLanguage: Language | null }) {
+  const t = useTexts();
   const facts = [
-    positionLabel(player.position),
-    `${player.age} years`,
+    positionLabel(player.position, t),
+    t.shortlist.age(player.age),
     player.height_cm && `${player.height_cm} cm`,
-    player.foot && `preferred foot: ${player.foot}`,
-    `${player.minutes} minutes`,
+    player.foot && t.shortlist.foot(footLabel(player.foot, t)),
+    t.shortlist.minutes(player.minutes),
   ];
   return (
     <article>
       <h3>
-        {player.name}, {player.clubs.join(" and ")} ({player.competition})
+        {player.name}, {t.format.and(player.clubs)} ({player.competition})
       </h3>
       <p>{facts.filter(Boolean).join(" · ")}</p>
       <p>
         <a href={traitsHref({ player_id: player.id, competition: player.competition })}>
-          Strengths and weaknesses of {player.name}
+          {t.shortlist.traitsOf(player.name)}
         </a>
       </p>
-      {player.problem && <p className="hint">{rationaleProblemMessage(player.problem)}</p>}
+      {player.problem && <p className="hint">{rationaleProblemMessage(player.problem, t)}</p>}
       {player.rationale?.map((claim, index) => (
         <div key={index} className="claim">
-          <p>{claim.text}</p>
-          <ul aria-label="Evidence">
+          <p>
+            <QueryText language={queryLanguage}>{claim.text}</QueryText>
+          </p>
+          <ul aria-label={t.shortlist.evidence}>
             {claim.evidence.map((evidence, position) => (
               <li key={position}>
                 <EvidenceView evidence={evidence} player={player} />
@@ -96,19 +102,15 @@ function PlayerView({ player }: { player: Player }) {
 }
 
 function EvidenceView({ evidence, player }: { evidence: Evidence; player: Player }) {
+  const t = useTexts();
   if (evidence.type === "passage") {
-    return (
-      <figure>
-        <blockquote>{evidence.text}</blockquote>
-        <figcaption>{sourceLabel(evidence.source)}</figcaption>
-      </figure>
-    );
+    return <Passage text={evidence.text} source={evidence.source} />;
   }
   const { statistic, value, is_rate, percentile } = evidence;
   return (
     <>
-      {statisticLabel(statistic)}: {value}
-      {is_rate && "%"} (higher than {percentile}% of the other {positionLabel(player.position)}s)
+      {statisticLabel(statistic, t)}: {is_rate ? t.format.percent(value) : t.format.number(value)} (
+      {t.shortlist.comparison(percentile, positionLabel(player.position, t))})
     </>
   );
 }
