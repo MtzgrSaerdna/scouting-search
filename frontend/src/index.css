@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* The only colours and typeface of the app. Text needs a contrast of at least 4.5:1, so `muted`,
+   `accent` and `warning` may be used on `ground`, `panel` and `raised`, and `line` not for text. */
+@theme {
+  --color-*: initial;
+  --color-ground: #17191b;
+  --color-panel: #202326;
+  --color-raised: #2b2f33;
+  --color-line: #3a3f44;
+  /* The outline of fields and buttons, which has to stand out with 3:1. */
+  --color-edge: #7d848a;
+  --color-ink: #f3f2ee;
+  --color-muted: #a9aeb2;
+  /* Never for errors. */
+  --color-accent: #ff6753;
+  --color-on-accent: #1b0c09;
+  /* Warnings and errors, always with an icon and text. */
+  --color-warning: #f2c46d;
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --radius-*: initial;
+  --radius-card: 6px;
+  --radius-control: 4px;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  /* From here on, the selected player is shown next to the list. See useIsWide.ts. */
+  --breakpoint-wide: 60rem;
+}
+
+/* Headings: wider and heavier than the text. */
+@utility display {
+  font-weight: 750;
+  font-stretch: 115%;
+  line-height: 1.15;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  button:enabled,
+  summary {
+    cursor: pointer;
+  }
+}

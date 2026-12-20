@@ -25,7 +25,7 @@ Out of scope: Football Manager data, Transfermarkt scraping, additional LLM prov
 
 1. **Interpret.** The LLM turns the scouting query into search criteria, returned as schema-validated structured output. The UI displays them so the scout can see how the query was understood, including every wish that could not be applied. The playing style is split into wishes, and each wish gets at most two statistics, only those that show it directly. A wish without any is listed as not applied, unless the style ranks alone. Words without a clear limit, such as "young", are listed there instead of becoming a filter.
 2. **Filter.** SQL applies the hard filters: position, age, competition, minutes played, preferred foot and height.
-3. **Rank.** The statistics decide, expressed as percentiles within the position and reversed if a low value is wanted. The score of a wish is the mean of its statistics, and a statistic with too few attempts counts as 0. The total is half the weakest wish and half the mean of all wishes. The vector similarity between the style description and the reports only breaks ties. If no statistic covers any wish, it ranks alone, and the app says that the result is less reliable. The similarities are close together, so each counts as the share of the other matching players whose report is less similar. The shortlist has at most ten players. [ADR 0004](../adr/0004-statistics-rank-and-the-weakest-wish-counts.md) gives the reasons.
+3. **Rank.** The statistics decide, expressed as percentiles within the position and reversed if a low value is wanted. The points of a wish are the mean of its statistics, and a statistic with too few attempts counts as 0. The total, called [fit](../../GLOSSARY.md), is half the weakest wish and half the mean of all wishes. The vector similarity between the style description and the reports only breaks ties. If no statistic covers any wish, it ranks alone, and the app says that the result is less reliable. The similarities are close together, so each counts as the share of the other matching players whose report is less similar. The shortlist has at most ten players. [ADR 0004](../adr/0004-statistics-rank-and-the-weakest-wish-counts.md) gives the reasons.
 4. **Justify.** The LLM writes a rationale for the top players using only the evidence supplied to it. The evidence consists of the statistics in the search criteria and the passages of the player's report, and the LLM is not told who the player is. The application rejects a rationale that refers to evidence that was not supplied, that states a number which its evidence does not contain in the same unit, or that writes a number as a word. For a percentage of players, such as "more than 81% of the other left-backs", the percentile counts. The check covers English and German, and is shared with the validation of reports. It cannot tell which statistic a number is about. The player then stays on the shortlist without a rationale.
 
 While the search runs, the UI shows what each finished step did: the number of players left after each filter, the points of each player on the shortlist for each wish and the style, how many rationales passed the check, and the time, tokens and cost. `POST /api/search/steps` sends this as one line of JSON per step; `POST /api/search` only returns the result.
@@ -33,6 +33,16 @@ While the search runs, the UI shows what each finished step did: the number of p
 If the LLM is unavailable or the budget is spent, the app says so clearly. If that happens only after the ranking, the shortlist is shown without rationales. If no player matches the filters, it returns an empty shortlist and names the active filters; it never relaxes them silently.
 
 The API says such things as stable codes, with their values as separate fields, and the frontend puts them into words. This covers failures, warnings, missing rationales and the label of synthetic reports, but not the texts by the LLM.
+
+## Presentation
+
+The interface is always dark, with one red accent. Red never means an error: warnings and errors are yellow, with an icon and text. The colours and the typeface are tokens in `frontend/src/index.css`. The app serves the typeface itself, and the browser sends no request to a third party. There are no photos of players and no club logos, because the data has none and the rights are unclear.
+
+- The steps run where the shortlist will appear. Once the players are ranked, the shortlist takes that place with names and points, and the steps become one line that can be opened. Clubs, ages and rationales follow with the result.
+- On a wide screen, the selected player is shown next to the list. On a narrow one, each player opens within the list.
+- The list shows the points of at most three wishes per player, the weakest ones. The details show all. The weakest wish is named in words, unless all have equal points.
+- The total is called fit, "Passung zur Anfrage" in German. If no statistic covers a wish there is no fit, only the order and the reason for it.
+- The state of the backend is only shown if something is wrong.
 
 ## Languages of the interface
 

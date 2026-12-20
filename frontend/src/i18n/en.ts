@@ -170,10 +170,8 @@ export const en = {
 
   app: {
     language: "Language",
-    checking: "Checking the backend…",
     unreachable: "Backend unreachable",
     databaseUnavailable: "Database unavailable",
-    healthy: (version: string) => `Backend healthy (version ${version})`,
     exploreTraits: "Explore strengths and weaknesses",
     /** Followed by the name of the dataset. */
     dataFrom: "Historical data from the 2017/18 season, aggregated from the",
@@ -184,7 +182,14 @@ export const en = {
 
   search: {
     label: "Which player are you looking for?",
-    example: "Left-back under 23 who crosses a lot and is comfortable in build-up play",
+    examples: "Examples",
+    exampleQueries: [
+      "Left-back under 23 who crosses a lot and is comfortable in build-up play",
+      "Centre-back, at least 1.88 m tall, who dominates in the air",
+      "Goalkeeper who is involved in the build-up and passes reliably",
+    ],
+    about:
+      "Covers the 2017/18 season of the Bundesliga, Premier League, La Liga, Serie A and Ligue 1, with statistics from the Wyscout open dataset. The scouting reports are synthetic: generated from these statistics, not written by scouts.",
     hint: "In English or German. The query is sent to Claude, a language model by Anthropic.",
     missing: "Please describe a player first.",
     submit: "Search",
@@ -248,7 +253,9 @@ export const en = {
       `Reports are compared by meaning: ${name} turns texts into vectors, and pgvector computes how close they are. The graph of strengths and weaknesses is not used.`,
     points: "Points of each player",
     player: "Player",
-    total: "Total",
+    /** The steps in one line. */
+    summary: (searchable: number, matching: number, shown: number) =>
+      `${format.number(searchable)} players with a report · ${format.number(matching)} matching · ${format.number(shown)} on the shortlist`,
     style: "Style",
     pointsHint:
       "From 0 to 100, and more always fits better. A statistic counts as its percentile, reversed if a low value is wanted, and as 0 if there were too few attempts. A wish with two statistics counts as their mean, and they follow in brackets. Style: the share of the other matching players whose report is less similar.",
@@ -261,6 +268,22 @@ export const en = {
     age: (years: number) => `${years} years`,
     foot: (foot: string) => `preferred foot: ${foot}`,
     minutes: (minutes: number) => `${format.number(minutes)} minutes`,
+    players: "Players, best match first",
+    fit: "Fit",
+    fitOf: (points: number) => `Fit: ${points} of 100`,
+    fitHint: "Fit from 0 to 100: how well a player meets the wishes, not how good the player is.",
+    wishes: "Wishes",
+    weakest: "weakest wish",
+    weakestOf: (all: number) =>
+      `The list shows each player's three weakest of ${all} wishes, and the details show all.`,
+    pointsHint:
+      "Points from 0 to 100 compare a player with others in the same position, and more always fits the wish better. 0 can also mean that there were too few attempts.",
+    rationale: "Rationale",
+    detailsOf: (player: string) => `Details of ${player}`,
+    rationalePending: "The rationale is being written and checked.",
+    noRationale: "No rationale",
+    orderUnaffected: "The order and the points do not depend on it.",
+    statisticsOnly: "This rationale rests on statistics alone and cites no report.",
     traitsOf: (player: string) => `Strengths and weaknesses of ${player}`,
     evidence: "Evidence",
     comparison: (percentile: number, position: string) =>

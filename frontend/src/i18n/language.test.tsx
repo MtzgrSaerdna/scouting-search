@@ -39,17 +39,15 @@ test.each([
   expect(shownLanguage()).toBe(expected);
 });
 
-test("the switch changes the language of the page and is remembered", async () => {
+test("the switch changes the language of the page and is remembered", () => {
   browserPrefers("en");
   render(<App />);
-  expect(await screen.findByText("Backend healthy (version abc123)")).toBeTruthy();
   expect(screen.getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("true");
 
   fireEvent.click(screen.getByRole("button", { name: "Deutsch" }));
 
   expect(shownLanguage()).toBe("de");
   expect(screen.getByRole("button", { name: "Deutsch" }).getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByText("Backend erreichbar (Version abc123)")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Stärken und Schwächen erkunden" })).toBeTruthy();
   expect(screen.getByRole("contentinfo").textContent).toContain("Historische Daten");
   expect(screen.getByRole("link", { name: "Soccer match event dataset" }).lang).toBe("en");

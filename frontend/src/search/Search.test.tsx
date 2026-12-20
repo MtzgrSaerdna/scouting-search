@@ -153,6 +153,36 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test("an example only fills in the field, and is gone once a search has started", async () => {
+  const fetch = backendAnswers(AVAILABLE, 200, result({}));
+  render(<Search />);
+  const examples = within(screen.getByRole("list", { name: "Examples" })).getAllByRole("button");
+  expect(examples).toHaveLength(3);
+
+  fireEvent.click(examples[1]!);
+
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox");
+  expect(field.value).toBe(examples[1]!.textContent);
+  expect(document.activeElement).toBe(field);
+  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+  expect(screen.queryByRole("list", { name: "Examples" })).toBeNull();
+  expect(await screen.findByRole("region", { name: "Shortlist" })).toBeTruthy();
+});
+
+test("says beforehand where the data comes from and that the reports are synthetic", () => {
+  backendAnswers(AVAILABLE);
+
+  render(<Search />);
+
+  const note = screen.getByRole("note").textContent;
+  expect(note).toContain("2017/18 season");
+  expect(note).toContain("Wyscout");
+  expect(note).toContain("reports are synthetic");
+});
+
 test("sends the query and shows how it was understood", async () => {
   const fetch = backendAnswers(AVAILABLE, 200, result({}));
 
@@ -176,9 +206,8 @@ test("shows each player with club, rationale and labelled evidence", async () =>
   searchFor("left-back");
 
   const player = await screen.findByRole("article");
-  expect(within(player).getByRole("heading").textContent).toBe(
-    "F. Example, Old Club and New Club (Serie A)",
-  );
+  expect(within(player).getByRole("heading", { name: "F. Example" })).toBeTruthy();
+  expect(player.textContent).toContain("Old Club and New Club, Serie A");
   expect(player.textContent).toContain("20 years");
   expect(player.textContent).toContain("He often crosses.");
   const evidence = within(player).getByRole("list", { name: "Evidence" });
@@ -226,6 +255,11 @@ test("warns if only the style could be used for the order", async () => {
     "This order is less reliable. No statistic shows directly what the query asks for, so the players are only ranked by how similar their synthetic reports are to the playing style.",
   );
   expect(screen.getByText(/Only the style counts/)).toBeDefined();
+  expect(shortlist.textContent).not.toContain("Fit");
+  expect([...document.querySelectorAll("thead th")].map((header) => header.textContent)).toEqual([
+    "Player",
+    "Style",
+  ]);
   const understood = screen.getByRole("region", { name: "How the query was understood" });
   expect(understood.textContent).toContain("abgeklärt: no statistic shows this directly");
 });
@@ -348,7 +382,7 @@ test.each([
   searchFor("left-back");
 
   expect((await screen.findByRole("alert")).textContent).toBe(text);
-  expect(screen.getByRole("button").hasAttribute("disabled")).toBe(false);
+  expect(screen.getByRole("button", { name: "Search" }).hasAttribute("disabled")).toBe(false);
 });
 
 test("a failure without a readable reason is still reported", async () => {
@@ -369,7 +403,7 @@ test.each([
   render(<Search />);
 
   expect((await screen.findByRole("alert")).textContent).toBe(text);
-  expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "Search" }).hasAttribute("disabled")).toBe(true);
 });
 
 test("a search in progress cannot be started again", async () => {
@@ -378,7 +412,7 @@ test("a search in progress cannot be started again", async () => {
   searchFor("left-back");
 
   expect(screen.getByRole("status").textContent).toContain("Searching");
-  expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "Search" }).hasAttribute("disabled")).toBe(true);
 });
 
 test("shows each step as soon as it is finished", async () => {
@@ -412,18 +446,17 @@ test("shows each step as soon as it is finished", async () => {
   const cells = (row?: Element) => [...(row?.children ?? [])].map((cell) => cell.textContent);
   expect(cells(rows[0])).toEqual([
     "Player",
-    "Total",
+    "Fit",
     "flankt viel (high crosses per 90 minutes)",
     "sicher im Spielaufbau (high pass accuracy, low dangerous losses per 90 minutes)",
     "Style",
   ]);
   expect(cells(rows[1])).toEqual(["F. Example", "66", "81", "60 (90, 30)", "100"]);
   expect(step(4)).toContain("running…");
-  expect(screen.queryByRole("region", { name: "Shortlist" })).toBeNull();
 
   backend.send({ type: "justified", seconds: 8, usage: USAGE, accepted: 1 });
   backend.send({ type: "finished", result: result({}) });
-  await screen.findByRole("region", { name: "Shortlist" });
+  await screen.findByText("He often crosses.");
   expect(step(4)).toContain("1 of 1 rationales passed the check");
   expect(steps.textContent).not.toContain("running…");
 });

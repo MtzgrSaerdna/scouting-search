@@ -207,7 +207,8 @@ test("shows a player in German, with the passages as English originals", async (
   searchInGerman("Außenverteidiger, der viel flankt");
 
   const player = await screen.findByRole("article");
-  expect(player.textContent).toContain("F. Example, Old Club und New Club (Serie A)");
+  expect(player.textContent).toContain("Old Club und New Club, Serie A");
+  expect(player.textContent).toContain("Passung zur Anfrage: 60 von 100");
   expect(player.textContent).toContain(
     "Linksverteidiger · 20 Jahre · 181 cm · bevorzugter Fuß: links · 1.500 Minuten",
   );

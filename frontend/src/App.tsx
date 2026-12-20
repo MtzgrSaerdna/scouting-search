@@ -6,6 +6,7 @@ import { initialLanguage, rememberLanguage, type Language } from "./i18n/languag
 import { LanguageSwitch } from "./i18n/LanguageSwitch";
 import { Search } from "./search/Search";
 import { TraitExplorer } from "./traits/TraitExplorer";
+import { Notice } from "./ui/Notice";
 import { allTraitsHref, useTraitRoute } from "./traits/route";
 
 export function App() {
@@ -13,6 +14,7 @@ export function App() {
   const [health, setHealth] = useState<Health | "unreachable">();
   const traitRoute = useTraitRoute();
   const t = TEXTS[language];
+  const problem = problemOf(health, t);
 
   useLayoutEffect(() => {
     document.documentElement.lang = language;
@@ -35,36 +37,44 @@ export function App() {
 
   return (
     <TextsContext value={t}>
-      <header>
-        <LanguageSwitch onChoose={choose} />
-      </header>
-      <main>
-        <h1>Scouting Search</h1>
-        <p role="status">{describe(health, t)}</p>
-        {/* Only hidden, because a search costs money and its result should not be lost. */}
-        <div hidden={traitRoute !== null}>
-          <p>
-            <a href={allTraitsHref}>{t.app.exploreTraits}</a>
+      <div className="mx-auto flex min-h-dvh max-w-[82rem] flex-col px-4 sm:px-8">
+        <header className="flex flex-wrap items-center gap-x-8 gap-y-1 py-4">
+          <h1 className="display text-xl">Scouting Search</h1>
+          <a
+            href={allTraitsHref}
+            aria-current={traitRoute ? "page" : undefined}
+            className="order-last w-full py-2 text-muted hover:text-ink aria-[current]:text-ink sm:order-none sm:w-auto"
+          >
+            {t.app.exploreTraits}
+          </a>
+          <LanguageSwitch onChoose={choose} />
+        </header>
+        <main className="flex-1 py-4">
+          <div role="status" className="mb-6 empty:hidden">
+            {problem && <Notice>{problem}</Notice>}
+          </div>
+          {/* Only hidden, because a search costs money and its result should not be lost. */}
+          <div hidden={traitRoute !== null}>
+            <Search />
+          </div>
+          {traitRoute && <TraitExplorer route={traitRoute} />}
+        </main>
+        <footer className="mt-12 border-t border-line py-6 text-sm text-muted">
+          <p className="max-w-[75ch]">
+            {t.app.dataFrom}{" "}
+            <a lang="en" href="https://doi.org/10.6084/m9.figshare.c.4415000">
+              Soccer match event dataset
+            </a>{" "}
+            {t.app.dataBy} <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
-          <Search />
-        </div>
-        {traitRoute && <TraitExplorer route={traitRoute} />}
-      </main>
-      <footer>
-        <p>
-          {t.app.dataFrom}{" "}
-          <a lang="en" href="https://doi.org/10.6084/m9.figshare.c.4415000">
-            Soccer match event dataset
-          </a>{" "}
-          {t.app.dataBy} <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-        </p>
-      </footer>
+        </footer>
+      </div>
     </TextsContext>
   );
 }
 
-function describe(health: Health | "unreachable" | undefined, t: Texts): string {
-  if (health === undefined) return t.app.checking;
+/** Null as long as nothing is known to be wrong. */
+function problemOf(health: Health | "unreachable" | undefined, t: Texts): string | null {
   if (health === "unreachable") return t.app.unreachable;
-  return health.database === "ok" ? t.app.healthy(health.version) : t.app.databaseUnavailable;
+  return health && health.database !== "ok" ? t.app.databaseUnavailable : null;
 }

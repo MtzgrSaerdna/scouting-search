@@ -1,9 +1,11 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 
 function backendAnswers(status: number, body: unknown) {
-  vi.stubGlobal("fetch", () => Promise.resolve(Response.json(body, { status })));
+  const fetch = vi.fn(() => Promise.resolve(Response.json(body, { status })));
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
 }
 
 afterEach(() => {
@@ -11,14 +13,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("shows that the backend is healthy and which version is running", async () => {
-  backendAnswers(200, { status: "ok", version: "abc123", database: "ok" });
+/** The app has several status messages. */
+const statusOf = (element: HTMLElement) => element.closest("[role=status]");
+
+test("says nothing about the backend as long as it is healthy", async () => {
+  const fetch = backendAnswers(200, { status: "ok", version: "abc123", database: "ok" });
 
   render(<App />);
 
-  expect((await screen.findByText("Backend healthy (version abc123)")).getAttribute("role")).toBe(
-    "status",
-  );
+  await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/health", expect.anything()));
+  await act(async () => {});
+  expect(screen.queryByText(/backend|abc123/i)).toBeNull();
 });
 
 test("names the data source, its licence and the season it describes", () => {
@@ -40,7 +45,7 @@ test("says that the database is unavailable when the backend reports it", async 
 
   render(<App />);
 
-  expect((await screen.findByText("Database unavailable")).getAttribute("role")).toBe("status");
+  expect(statusOf(await screen.findByText("Database unavailable"))).toBeTruthy();
 });
 
 test("says that the backend is unreachable when the request fails", async () => {
@@ -48,7 +53,7 @@ test("says that the backend is unreachable when the request fails", async () => 
 
   render(<App />);
 
-  expect((await screen.findByText("Backend unreachable")).getAttribute("role")).toBe("status");
+  expect(statusOf(await screen.findByText("Backend unreachable"))).toBeTruthy();
 });
 
 test("says that the backend is unreachable when the proxy answers instead", async () => {
@@ -56,5 +61,5 @@ test("says that the backend is unreachable when the proxy answers instead", asyn
 
   render(<App />);
 
-  expect((await screen.findByText("Backend unreachable")).getAttribute("role")).toBe("status");
+  expect(statusOf(await screen.findByText("Backend unreachable"))).toBeTruthy();
 });
