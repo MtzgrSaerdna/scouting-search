@@ -5,8 +5,8 @@ The result is a ranked shortlist in which every claim is backed by a statistic o
 
 The project is being built in steps. So far, player profiles can be imported, synthetic reports can be
 generated and embedded, players can be searched, and their strengths and weaknesses can be explored as
-a graph. The quality of the search has been [measured](#evaluation), that of the strengths and weaknesses
-not yet. See also the [MVP specification](docs/specs/mvp.md), the
+a graph. The quality of [the search](#evaluation) and of the [strengths and weaknesses](#quality-of-the-traits)
+has been measured. See also the [MVP specification](docs/specs/mvp.md), the
 [glossary](GLOSSARY.md) and the [architecture decisions](docs/adr/).
 
 ## Structure
@@ -214,6 +214,27 @@ To check the quality, a person has to review a sample:
    ```sh
    uv run scouting-search rate-traits ../data/trait-review.csv
    ```
+
+#### Quality of the traits
+
+Measured on 2026-12-20, for the traits that Claude Sonnet 5.5 extracted. The sample has 20 of the 198
+reports, with 84 passages and 105 traits.
+
+| | |
+|---|---|
+| Precision: extracted traits that their passage expresses | 105 of 105 |
+| Recall: expressed traits that were extracted | 105 of 105 |
+
+- **The two were checked differently.** The maintainer judged the extracted traits and found all of them
+  right. Missing traits were looked for by a script: it found no statistic that a passage of the sample
+  cites, whose percentile would allow a trait, and whose trait is not listed.
+- **Not every report is this clean.** The same script found 5 gaps in all 198 reports, next to 1,043
+  extracted traits. In two of them Claude missed a weakness that the passage states. In the other three
+  the report itself is wrong: it calls a player secure on the ball although his dangerous losses are
+  high, and Claude did not list the weakness. Their reports have not been corrected.
+- **The task is easy.** The reports state the percentile of each statistic, and the application rejects
+  a trait that does not match it. The result does not predict the quality on real reports.
+- **The sample is small and has a single judge**, who is also the maintainer.
 
 ### Database schema
 
