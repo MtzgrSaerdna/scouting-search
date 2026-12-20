@@ -118,7 +118,7 @@ About 20 scouting queries, a mix of English and German, with expected results de
 | Evidence validity | Does every claim refer to supplied evidence that supports it? |
 | Language gap | Do German queries perform as well as their English equivalents? |
 
-Results are published in the README, including weaknesses. They come from synthetic reports and do not predict quality on real ones. Evaluations that call the LLM run on demand, not on every commit.
+Results are published in [Evaluation](../evaluation.md), including weaknesses, and summed up in the README. They come from synthetic reports and do not predict quality on real ones. Evaluations that call the LLM run on demand, not on every commit.
 
 ## Deployment
 
@@ -146,5 +146,5 @@ It finds English reports less reliably for German descriptions than for English 
 
 - The example query returns a justified shortlist on the deployed site, in English and German.
 - A merge to `main` reaches the server without manual steps.
-- Evaluation results are in the README, together with screenshots, an architecture overview, setup instructions and the data attribution.
+- Evaluation results are in the README, together with screenshots, an architecture overview, the data attribution and links to the setup instructions.
 - The repository and its history have been checked for secrets before it is made public.
